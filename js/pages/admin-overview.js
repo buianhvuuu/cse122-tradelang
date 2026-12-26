@@ -7,6 +7,12 @@
   // Đếm số người dùng thỏa một điều kiện
   function count(test) { return TL.db.users.filter(test).length; }
 
+  // Tài khoản này có được tạo trong 7 ngày gần nhất không (hôm nay và 6 ngày trước)
+  function isNew(u) {
+    var days = Math.round((Date.parse(TL.today()) - Date.parse(u.created)) / 86400000); // 86400000 mili giây = 1 ngày
+    return days >= 0 && days < 7;
+  }
+
   TL.page({
     // Rỗng khi chưa có ai ngoài quản trị viên
     isEmpty: function () {
@@ -19,8 +25,9 @@
       var tea = count(function (u) { return u.role === 'teacher'; });
       var adm = count(function (u) { return u.role === 'admin'; });
 
-      // 1. Bốn thẻ số liệu
+      // 1. Năm thẻ số liệu
       document.getElementById('st-total').textContent = users.length;
+      document.getElementById('st-new').textContent = count(isNew);
       document.getElementById('st-students').textContent = stu;
       document.getElementById('st-teachers').textContent = tea;
       document.getElementById('st-locked').textContent = count(function (u) { return u.status === 'locked'; });
