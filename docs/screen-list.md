@@ -6,7 +6,7 @@ File Canva có 45 trang: trang 1-22 là bản PC (1440x900), trang 23-45 là b�
 ## Mockup cập nhật 26/12/2026
 Vẽ lại theo web sau khi code, không thay thế mockup ban đầu. Số trang trong các bảng bên dưới là của **mockup ban đầu**.
 
-| Vai trò | [Bản PC](https://www.canva.com/design/DAHe19TjjZo/view) (36 trang) | [Bản mobile](https://www.canva.com/design/DAHe15Bqh8A/view) (37 trang) |
+| Vai trò | [Bản PC](https://canva.link/4piqgkbxuef972l) (36 trang) | [Bản mobile](https://canva.link/ror138jfcpdlzyv) (37 trang) |
 |---|---|---|
 | Khách | 1-5 | 1-5 |
 | Sinh viên | 6-17 | 6-18 |

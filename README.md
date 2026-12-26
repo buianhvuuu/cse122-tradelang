@@ -82,7 +82,7 @@ node tools/test-practice.js   # đề tự luyện và cách chấm
 - [Tự luyện](docs/exams.md), [Mock API](docs/api.md)
 - [Đề xuất đề tài](docs/project-proposal.md), [Phân công nhóm](docs/team-assignment.md)
 - Mockup ban đầu, vẽ trước khi code (45 trang: 22 PC, 23 mobile): https://www.canva.com/design/DAHb5nH_Dps/3aBsNhRv_cvwFh5qqYRRVQ/view
-- Mockup cập nhật 26/12/2026, vẽ lại theo web: [PC (36 trang)](https://www.canva.com/design/DAHe19TjjZo/view), [mobile (37 trang)](https://www.canva.com/design/DAHe15Bqh8A/view)
+- Mockup cập nhật 26/12/2026, vẽ lại theo web: [PC (36 trang)](https://canva.link/4piqgkbxuef972l), [mobile (37 trang)](https://canva.link/ror138jfcpdlzyv)
 
 ## Nhóm thực hiện
 | Thành viên | GitHub | Phụ trách |
