@@ -94,16 +94,16 @@
 
   // Bảng điểm: mỗi sinh viên một dòng, mỗi bài tập một cột, theo lớp đang chọn
   function exportGrades() {
-    var works = TL.db.assignments.filter(function (a) { return a.published; });
+    var works = TL.myWorks().filter(function (a) { return TL.givenClasses(a).length; });
     var rows = [['Họ tên', 'Email', 'Lớp'].concat(works.map(function (a) { return a.title + ' L' + a.level + ' (' + TL.totalPoints(a) + ' điểm)'; }), 'Trung bình bài tập (%)', 'Trung bình kiểm tra (%)', 'Bài đã học')];
     rep.people.slice().sort(byName).forEach(function (x) {
-      rows.push([x.user.name, x.user.email, x.user.group || ''].concat(works.map(function (a) {
+      rows.push([x.user.name, x.user.email, TL.className(x.user.id)].concat(works.map(function (a) {
         var s = x.work[a.id];
         return !s ? '' : TL.isPending(s) ? 'chờ chấm' : s.score;
       }), x.workAvg, x.quizAvg, x.learned));
     });
-    var c = TL.classPicked();
-    TL.csv.download('bang-diem' + (c === '-' ? '-chua-xep-lop' : c ? '-' + TL.slug(TL.noAccent(c)) : '') + '-' + TL.today() + '.csv', rows);
+    var c = TL.classById(TL.classPicked());
+    TL.csv.download('bang-diem' + (c ? '-' + TL.slug(TL.noAccent(c.name)) : '') + '-' + TL.today() + '.csv', rows);
     TL.toast('Đã tải bảng điểm ' + (rows.length - 1) + ' sinh viên', 'ok');
   }
   $('btn-export').addEventListener('click', exportGrades);
@@ -139,7 +139,7 @@
     $('h-dlg-student').textContent = x.user.name;
     praising = id;
     drawKudos();
-    $('ds-sub').textContent = (x.user.group || 'Chưa xếp lớp') + ' · ' + x.user.email + ' · học lần cuối: ' + TL.agoText(x.last).toLowerCase();
+    $('ds-sub').textContent = TL.className(id) + ' · ' + x.user.email + ' · học lần cuối: ' + TL.agoText(x.last).toLowerCase();
     // Điểm từ đâu ra: đã học mấy bài, làm kiểm tra mấy lượt, lượt đầu được bao nhiêu
     $('ds-learned').textContent = x.learned + ' / ' + TL.db.lessons.filter(function (l) { return l.published; }).length;
     $('ds-quiz').textContent = pctText(x.quizAvg);
@@ -148,15 +148,15 @@
     $('ds-work').textContent = pctText(x.workAvg);
     $('ds-why').hidden = !x.why.length;
     $('ds-why').textContent = 'Cần để ý: ' + x.why.join(' · ');
-    TL.fillList($('ds-list'), TL.db.assignments.filter(function (a) { return a.published || x.work[a.id]; }).map(function (a) {
-      var s = x.work[a.id], late = !s && a.due < TL.today() && a.due >= x.user.created;
+    TL.fillList($('ds-list'), TL.db.assignments.filter(function (a) { return TL.isGivenTo(a, id) || x.work[a.id]; }).map(function (a) {
+      var s = x.work[a.id], due = TL.dueOf(a, id), late = !s && due < TL.today() && !TL.beforeJoin(id, due);
       var shut = !s && a.level > TL.unlockedLevel(id, a.topic); // chưa qua level nên chưa mở được đề
       var li = TL.fromTemplate('tpl-work', { title: a.title });
       TL.setBadge(li.querySelector('.badge'),
         !s ? (late ? 'Quá hạn' : 'Chưa nộp') + (shut ? ' · chưa mở level' : '') : TL.isPending(s) ? 'Chờ chấm' : s.score + '/' + TL.totalPoints(a),
         !s ? (late ? 'bad' : '') : TL.isPending(s) ? 'warn' : s.score / TL.totalPoints(a) * 100 < TL.passScore() ? 'bad' : 'ok');
       var link = li.querySelector('a');
-      if (s) { link.href = 'assignments.html?grade=' + encodeURIComponent(s.id); link.textContent = TL.isPending(s) ? 'Chấm' : 'Xem bài'; }
+      if (s && a.owner === TL.me.id) { link.href = 'assignments.html?grade=' + encodeURIComponent(s.id); link.textContent = TL.isPending(s) ? 'Chấm' : 'Xem bài'; }
       else link.remove();
       return li;
     }));

@@ -16,6 +16,8 @@
   <header class="topbar">
     <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
     <a class="brand" href="overview.html"><span class="logo" aria-hidden="true"></span><span class="brand-name">TradeLang</span></a>
+    <!-- Lớp đang xem: đổi ở đây thì mọi số liệu, danh sách bài nộp trong trang tính theo lớp đó -->
+    <label class="class-pick" hidden><span class="ico i-users" aria-hidden="true"></span><select data-class-pick aria-label="Lớp đang xem"></select></label>
     <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
       <button type="button" class="who" data-act="account" aria-label="Tài khoản" aria-expanded="false">
@@ -30,6 +32,7 @@
     <aside class="sidebar" id="sidebar" aria-label="Menu chính">
       <nav>
         <a href="overview.html"><span class="ico i-home" aria-hidden="true"></span>Tổng quan</a>
+        <a href="classes.html"><span class="ico i-users" aria-hidden="true"></span>Lớp của tôi</a>
         <a href="glossary.html"><span class="ico i-term" aria-hidden="true"></span>Glossary &amp; hội thoại</a>
         <a href="theory.html"><span class="ico i-doc" aria-hidden="true"></span>Quản lý lý thuyết</a>
         <a href="assignments.html"><span class="ico i-grade" aria-hidden="true"></span>Soạn &amp; chấm bài tập <span class="nav-n" data-badge="grade" hidden></span></a>
@@ -45,10 +48,9 @@
       <header class="page-head">
         <div>
           <h1>Phân tích lớp</h1>
-          <p class="muted">Tính từ bài kiểm tra, bài tập đã chấm và hội thoại của cả lớp. Bạn chấm thêm bài thì số liệu đổi theo.</p>
+          <p class="muted"><span data-class-now></span> Tính từ bài kiểm tra, bài tập đã chấm và hội thoại. Bạn chấm thêm bài thì số liệu đổi theo.</p>
         </div>
-        <div class="page-actions"><select data-class-pick aria-label="Chọn lớp"></select></div>
-      </header>
+              </header>
 
       <!-- Trạng thái 1: Đang tải (khung xương) -->
       <section class="card" data-state="loading" aria-label="Đang tải dữ liệu">

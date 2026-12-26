@@ -16,6 +16,8 @@
   <header class="topbar">
     <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
     <a class="brand" href="overview.html"><span class="logo" aria-hidden="true"></span><span class="brand-name">TradeLang</span></a>
+    <!-- Lớp đang xem: đổi ở đây thì mọi số liệu, danh sách bài nộp trong trang tính theo lớp đó -->
+    <label class="class-pick" hidden><span class="ico i-users" aria-hidden="true"></span><select data-class-pick aria-label="Lớp đang xem"></select></label>
     <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
       <button type="button" class="who" data-act="account" aria-label="Tài khoản" aria-expanded="false">
@@ -30,6 +32,7 @@
     <aside class="sidebar" id="sidebar" aria-label="Menu chính">
       <nav>
         <a href="overview.html"><span class="ico i-home" aria-hidden="true"></span>Tổng quan</a>
+        <a href="classes.html"><span class="ico i-users" aria-hidden="true"></span>Lớp của tôi</a>
         <a href="glossary.html"><span class="ico i-term" aria-hidden="true"></span>Glossary &amp; hội thoại</a>
         <a href="theory.html"><span class="ico i-doc" aria-hidden="true"></span>Quản lý lý thuyết</a>
         <a href="assignments.html" class="on" aria-current="page"><span class="ico i-grade" aria-hidden="true"></span>Soạn &amp; chấm bài tập <span class="nav-n" data-badge="grade" hidden></span></a>
@@ -45,10 +48,9 @@
       <header class="page-head">
         <div>
           <h1>Soạn &amp; chấm bài tập</h1>
-          <p class="muted">Tạo đề từ vựng hoặc hội thoại, chấm điểm và gửi phản hồi cho sinh viên.</p>
+          <p class="muted">Tạo đề từ vựng hoặc hội thoại, chấm điểm và gửi phản hồi cho sinh viên. <span data-class-now></span></p>
         </div>
         <div class="page-actions">
-          <select data-class-pick aria-label="Chọn lớp"></select>
           <a class="btn" href="practice.html?give=1">Giao bài luyện</a>
           <button type="button" class="btn primary" id="btn-new">+ Tạo bài tập mới</button>
         </div>
@@ -69,8 +71,8 @@
       <!-- Trạng thái 2: Rỗng -->
       <section class="card state" data-state="empty" hidden>
         <svg class="state-art" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><circle class="art-bg" cx="48" cy="48" r="46"/><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="28" y="22" width="40" height="54" rx="4"/><rect x="38" y="17" width="20" height="10" rx="3" class="art-fill"/><path class="art-dash" d="M37 40h4M46 40h14M37 51h4M46 51h14M37 62h4M46 62h10"/></g></svg>
-        <h2>Lớp chưa có bài tập nào</h2>
-        <p class="muted">Bấm "+ Tạo bài tập mới" để soạn đề đầu tiên cho lớp.</p>
+        <h2>Bạn chưa soạn bài tập nào</h2>
+        <p class="muted">Bấm "+ Tạo bài tập mới" để soạn đề đầu tiên. Một đề giao được cho nhiều lớp, mỗi lớp một hạn nộp.</p>
         <button type="button" class="btn primary" data-empty-new>+ Tạo bài tập mới</button>
       </section>
 
@@ -86,8 +88,13 @@
       <div class="split split-1-2" data-state="success" hidden>
         <!-- Cột trái: danh sách bài tập -->
         <nav class="card" aria-labelledby="h-list">
-          <div class="card-head"><h2 id="h-list">Bài tập của lớp</h2></div>
+          <div class="card-head"><h2 id="h-list">Bài tập của bạn</h2></div>
           <ul class="plain-list assign-list" id="assign-list"></ul>
+          <!-- Chỉ hiện khi đang xem một lớp: các đề còn lại, bấm vào để giao thêm cho lớp này -->
+          <div id="other-box" hidden>
+            <h3 class="mt">Chưa giao cho lớp này</h3>
+            <ul class="plain-list assign-list" id="other-list"></ul>
+          </div>
           <p class="notice warn mt-s text-center" id="pending-total"></p>
         </nav>
 
@@ -99,12 +106,14 @@
                 <h2 id="h-editor">Soạn đề: <span id="ed-title"></span></h2>
                 <div class="row">
                   <span class="badge" id="ed-status">Bản nháp</span>
-                  <button type="button" class="btn" id="btn-draft">Lưu nháp</button>
-                  <button type="submit" class="btn primary" id="btn-publish">Giao bài</button>
+                  <button type="submit" class="btn" id="btn-save">Lưu đề</button>
+                  <button type="button" class="btn primary" id="btn-give">Giao bài</button>
                   <button type="button" class="btn danger" id="btn-del">Xóa</button>
                 </div>
               </div>
-              <div class="form-grid form-grid-3">
+              <!-- Bài này đang giao cho lớp nào, hạn mỗi lớp -->
+              <ul class="given" id="ed-given" aria-label="Lớp được giao"></ul>
+              <div class="form-grid">
                 <div class="field">
                   <label for="a-title">Tên bài tập</label>
                   <input id="a-title" type="text" required maxlength="80">
@@ -112,10 +121,6 @@
                 <div class="field">
                   <label for="a-type">Loại đề</label>
                   <select id="a-type"><option value="vocab">Từ vựng</option><option value="dialog">Hội thoại</option></select>
-                </div>
-                <div class="field">
-                  <label for="a-due">Hạn nộp</label>
-                  <input id="a-due" type="date" required>
                 </div>
                 <div class="field">
                   <label for="a-topic">Chủ đề</label>
@@ -168,7 +173,7 @@
 
             <!-- Khung chấm 1 bài: hiện khi bấm "Chấm" -->
             <form class="card card-muted mt stack tight" id="form-grade" novalidate hidden>
-              <h3>Đang chấm: <span id="g-student"></span></h3>
+              <h3>Đang chấm: <span id="g-student"></span> <span class="badge info" id="g-class"></span></h3>
               <div id="g-answers"></div>
               <div class="field field-160">
                 <label for="g-score">Điểm (tối đa <span id="g-max">10</span>)</label>
@@ -187,7 +192,7 @@
 
             <!-- Sinh viên chưa nộp đề đang chọn -->
             <details class="missing mt" id="missing" hidden>
-              <summary>Chưa nộp: <span id="missing-count">0</span> sinh viên <span class="muted small">(<span id="missing-due"></span>)</span></summary>
+              <summary>Chưa nộp: <span id="missing-count">0</span> sinh viên</summary>
               <ul class="plain-list missing-list" id="missing-list"></ul>
             </details>
           </section>
@@ -195,6 +200,22 @@
       </div>
     </main>
   </div>
+
+  <!-- Hộp giao bài: chọn lớp và hạn của từng lớp (js/give.js vẽ danh sách lớp) -->
+  <dialog class="modal" id="dlg-give" aria-labelledby="h-give">
+    <form id="form-give" novalidate>
+      <div>
+        <h2 id="h-give"></h2>
+        <p class="muted" id="give-sub"></p>
+      </div>
+      <div data-give></div>
+      <p class="err" role="alert" data-err></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close>Hủy</button>
+        <button type="submit" class="btn primary" id="give-ok"></button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- Hộp thoại thêm / sửa câu hỏi -->
   <dialog class="modal wide" id="dlg-question" aria-labelledby="h-dlg-q">
@@ -280,7 +301,7 @@
 
   <template id="tpl-sub">
     <tr>
-      <td data-label="Sinh viên" data-f="student"></td>
+      <td data-label="Sinh viên"><span class="cell-user"><span data-f="student"></span><small data-f="group"></small></span></td>
       <td data-label="Nộp lúc"><time data-f="at"></time></td>
       <td data-label="Điểm"><strong data-f="score"></strong></td>
       <td data-label="Thao tác"><button type="button" class="link" data-grade data-f="action"></button></td>
@@ -288,7 +309,7 @@
   </template>
 
   <template id="tpl-missing">
-    <li class="cell-user"><strong data-f="name"></strong><small data-f="email"></small><span class="badge bad" hidden>Bị khóa</span></li>
+    <li class="cell-user"><strong data-f="name"></strong><small data-f="email"></small><small data-f="due"></small><span class="badge bad" hidden>Bị khóa</span></li>
   </template>
 
   <template id="tpl-copy"><p class="notice warn mt-s"><span data-f="text"></span></p></template>
@@ -302,6 +323,7 @@
   <script src="../../js/ui.js"></script>
   <script src="../../js/page.js"></script>
   <script src="../../js/account.js"></script>
+  <script src="../../js/give.js"></script>
   <script src="../../js/search.js"></script>
   <script src="../../js/pages/teacher-assignments.js"></script>
   <template id="page-end"></template>

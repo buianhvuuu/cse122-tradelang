@@ -332,7 +332,7 @@
     $('p-back').hidden = false;
     document.title = 'Kết quả ' + exam.name + ' · TradeLang';
     $('r-score').textContent = TL.point(mark.got) + ' / ' + TL.point(mark.total) + ' điểm' + (wait.length ? ' (tạm tính)' : '');
-    $('r-sub').textContent = 'Lượt ' + no + ', nộp ' + TL.fmtDM(t.at) + (t.used ? ', làm trong ' + t.used + ' phút' : '') + '.' + (task ? ' Bài giảng viên giao, hạn ' + TL.fmtDate(task.due) + (TL.isLate(t, task) ? ', nộp muộn.' : '.') : '') + (TL.query('late') ? ' Hết giờ nên bài tự nộp.' : '');
+    $('r-sub').textContent = 'Lượt ' + no + ', nộp ' + TL.fmtDM(t.at) + (t.used ? ', làm trong ' + t.used + ' phút' : '') + '.' + (task ? ' Bài giảng viên giao, hạn ' + TL.fmtDate(task.due) + (TL.isLate(t, task.due) ? ', nộp muộn.' : '.') : '') + (TL.query('late') ? ' Hết giờ nên bài tự nộp.' : '');
     $('r-wait').hidden = !wait.length;
     $('r-wait').textContent = TL.tryWaits(t) ? 'Còn ' + wait.length + ' câu chờ giảng viên chấm, tối đa thêm ' + TL.point(wait.reduce(function (s, x) { return s + x.max; }, 0)) + ' điểm. Câu mẫu có sẵn ở dưới để bạn tự so trước.'
       : 'Lượt này còn câu chưa chấm. Bạn đã làm lại, nên giảng viên chỉ chấm lượt mới nhất.';

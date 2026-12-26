@@ -206,8 +206,7 @@
       </div>
       <div class="field" id="u-group-field">
         <label for="u-group">Lớp</label>
-        <input id="u-group" name="group" type="text" list="class-list" maxlength="30" autocomplete="off" placeholder="Chưa xếp lớp">
-        <span class="hint">Chọn lớp đang có, hoặc gõ tên mới để tạo lớp.</span>
+        <select id="u-group" name="group"></select>
       </div>
       <div class="field" id="u-pass-field">
         <label for="u-pass" id="u-pass-label">Mật khẩu ban đầu</label>
@@ -222,16 +221,14 @@
     </form>
   </dialog>
 
-  <datalist id="class-list"></datalist>
-
   <!-- Hộp thoại xếp nhiều sinh viên vào một lớp -->
   <dialog class="modal small" id="dlg-class" aria-labelledby="h-dlg-class">
     <form id="form-class" novalidate>
       <h2 id="h-dlg-class">Xếp lớp</h2>
       <div class="field">
         <label for="class-name">Lớp</label>
-        <input id="class-name" type="text" list="class-list" maxlength="30" autocomplete="off">
-        <span class="hint">Chọn lớp đang có, hoặc gõ tên mới để tạo lớp.</span>
+        <select id="class-name"></select>
+        <span class="hint">Giảng viên tạo lớp ở trang "Lớp của tôi".</span>
       </div>
       <p class="err" role="alert" data-err></p>
       <div class="modal-actions">

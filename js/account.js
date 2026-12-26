@@ -28,11 +28,11 @@
         ['Thêm thuật ngữ và hội thoại', 'Từ bạn thêm sẽ có trong flashcard và bài kiểm tra của sinh viên. Có sẵn danh sách trong Excel thì bấm "Nhập từ file CSV".', 'glossary'],
         ['Giao và chấm bài tập', 'Tạo bài tập, giao cho lớp, rồi chấm điểm và gửi nhận xét. Con số cạnh menu là số bài chờ chấm.', 'assignments'],
         ['Giao và chấm bài luyện', 'Ở tab Bài luyện: giao đề nghe, đọc, viết hoặc chép chính tả cho một lớp, đặt hạn, xem ai chưa làm. Máy chấm phần trắc nghiệm. Bạn chấm câu tự viết, có gợi ý câu đó đủ ý chưa.', 'practice'],
-        ['Xem lớp đang yếu chỗ nào', 'Chọn lớp ở góc trên. Có bảng điểm từng sinh viên để tải về, bấm tên một bạn để xem chi tiết hoặc gửi lời khen.', 'analytics']
+        ['Xem lớp đang yếu chỗ nào', 'Chọn lớp ở thanh trên cùng. Có bảng điểm từng sinh viên để tải về, bấm tên một bạn để xem chi tiết hoặc gửi lời khen.', 'analytics']
       ],
       admin: [
         ['Duyệt tài khoản mới', 'Con số cạnh mục Người dùng là số tài khoản đang chờ duyệt.', 'users'],
-        ['Xếp lớp', 'Đánh dấu các sinh viên rồi bấm "Xếp lớp". Gõ tên mới là có lớp mới, giảng viên lọc số liệu theo lớp này.', 'users'],
+        ['Xếp lớp', 'Đánh dấu các sinh viên rồi bấm "Xếp lớp" và chọn lớp giảng viên đã tạo.', 'users'],
         ['Khóa hoặc sửa tài khoản', 'Tìm theo tên, email hoặc lớp. Khi khóa hãy ghi lý do, người bị khóa sẽ đọc được lúc đăng nhập.', 'users'],
         ['Đặt điểm đạt và đăng ký', 'Đổi điểm tối thiểu để lên level (đang là ' + pass + '%), mở hoặc đóng đăng ký tài khoản mới.', 'settings']
       ]
@@ -107,7 +107,7 @@
     if (me.role === 'student') {
       var lessons = TL.db.topics.reduce(function (n, t) { return n + TL.learnedIn(me.id, t.id).length; }, 0);
       rows.push(['Đã học', lessons + ' bài, thuộc ' + TL.knownTermIds(me.id).length + ' từ']);
-      if (me.group) rows.push(['Lớp', me.group]);
+      if (TL.classOf(me.id)) rows.push(['Lớp', TL.className(me.id)]);
       var praise = TL.kudosOf(me.id).map(function (k) { return k.badge; });
       if (praise.length) rows.push(['Lời khen', praise.join(', ')]);
     }

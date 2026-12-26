@@ -145,6 +145,7 @@
   TL.dialog = function (id) { return find(TL.db.dialogs, id); };
   TL.assignment = function (id) { return find(TL.db.assignments, id); };
   TL.user = function (id) { return find(TL.db.users, id); };
+  TL.classById = function (id) { return find(TL.db.classes, id); };
   TL.nextId = function (prefix) { return prefix + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); };
   TL.levelName = function (n) { return ['', 'Cơ bản', 'Trung cấp', 'Nâng cao'][n] || ''; };
   TL.nowIso = function () {
@@ -523,14 +524,25 @@
     if (s) return s.score === null || s.score === undefined ? 'submitted' : 'graded';
     return TL.progress(uid).work[a.id] ? 'draft' : 'todo';
   };
+  // Hạn nộp của bài này đối với một sinh viên, theo lớp bạn đó đang học. '' = lớp chưa được giao.
+  TL.dueOf = function (a, uid) {
+    var u = TL.user(uid);
+    return (a && u && u.classId && a.classes[u.classId]) || '';
+  };
+  // Đang được giao và lớp chưa kết thúc, tức là còn làm được
+  TL.isGivenTo = function (a, uid) { return !!TL.dueOf(a, uid) && !!TL.classOf(uid); };
+  // Trong các lớp giảng viên đang xem, những lớp nào được giao bài này
+  TL.givenClasses = function (a) { return TL.scope().filter(function (c) { return a.classes[c.id]; }); };
+  // Hạn đã qua trước khi bạn đó đăng ký hoặc vào lớp: không tính là nợ bài
+  TL.beforeJoin = function (uid, due) { var u = TL.user(uid); return due < (u.joined && u.joined > u.created ? u.joined : u.created); };
   // Bài tập còn phải nộp: đang giao, level đã mở, chưa nộp. Hạn gần nhất lên đầu.
   // Chủ đề chưa học bài nào thì chỉ nhắc khi hạn còn từ 7 ngày trở xuống, để người mới không thấy cả đống việc.
   TL.todoWork = function (uid) {
     var soon = new Date(Date.parse(TL.today()) + 7 * 86400000).toISOString().slice(0, 10);
     return TL.db.assignments.filter(function (a) {
-      var ws = TL.workStatus(uid, a);
-      return a.published && a.level <= TL.unlockedLevel(uid, a.topic) && (a.due <= soon || TL.learnedIn(uid, a.topic).length > 0) && (ws === 'todo' || ws === 'draft');
-    }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
+      var ws = TL.workStatus(uid, a), due = TL.dueOf(a, uid);
+      return TL.isGivenTo(a, uid) && !TL.beforeJoin(uid, due) && a.level <= TL.unlockedLevel(uid, a.topic) && (due <= soon || TL.learnedIn(uid, a.topic).length > 0) && (ws === 'todo' || ws === 'draft');
+    }).sort(function (a, b) { return TL.dueOf(a, uid) < TL.dueOf(b, uid) ? -1 : 1; });
   };
   TL.submitWork = function (uid, a, answers) {
     var u = TL.user(uid);
@@ -541,8 +553,15 @@
     return s; // trang làm bài gọi TL.commit để lưu
   };
   TL.isPending = function (s) { return s.score === null || s.score === undefined; };
-  TL.pendingCount = function (aid) { // không truyền aid: đếm mọi bài tập
-    return TL.db.submissions.filter(function (s) { return TL.isPending(s) && TL.inClass(s.userId) && (!aid || s.assignmentId === aid); }).length;
+  // Bài nộp giảng viên đang mở trang được xem: đề của mình, sinh viên lớp mình. cid: chỉ một lớp (bỏ trống: theo lớp đang chọn)
+  TL.mySubs = function (cid) {
+    var mine = {}, here = {};
+    TL.myWorks().forEach(function (a) { mine[a.id] = 1; });
+    TL.students(cid).forEach(function (u) { here[u.id] = 1; }); // gom sẵn một lần, dạy 20 lớp vẫn nhanh
+    return TL.db.submissions.filter(function (s) { return mine[s.assignmentId] && here[s.userId]; });
+  };
+  TL.pendingCount = function (aid, cid) { // không truyền aid: đếm mọi bài tập
+    return TL.mySubs(cid).filter(function (s) { return TL.isPending(s) && (!aid || s.assignmentId === aid); }).length;
   };
   // ---------- Luyện thi ----------
   // TL.db.examTries: mỗi lượt nộp một bản ghi { id, examId, userId, studentName, at, used, answers, wait, graded, given, feedback }.
@@ -553,13 +572,13 @@
   // Làm lại rồi thì chỉ cần chấm lượt mới nhất, giảng viên không phải chấm cả chuỗi lượt cũ
   // Trừ lượt nộp cho bài được giao: lượt đó lấy điểm nên luôn phải chấm
   TL.tryWaits = function (t) { return t.wait && !t.graded && (TL.triesOf(t.userId, t.examId)[0] === t || !!TL.taskOfTry(t)); };
-  TL.waitingTries = function () { return TL.db.examTries.filter(function (t) { return TL.inClass(t.userId) && TL.tryWaits(t); }); };
+  TL.waitingTries = function (cid) { return TL.db.examTries.filter(function (t) { return TL.inClass(t.userId, cid) && TL.tryWaits(t); }); };
 
   // ---------- Bài luyện giảng viên giao ----------
-  // TL.db.examTasks: { id, examId, dict: true nếu là chép chính tả, lines: số câu phải chép, title, group: lớp ('' = mọi sinh viên), due, at: lúc giao }.
+  // TL.db.examTasks: { id, examId, dict: true nếu là chép chính tả, lines: số câu phải chép, title, classId, due, at: lúc giao }. Giao nhiều lớp thì mỗi lớp một dòng.
   // Không cất bài nộp riêng: bài nộp là lượt làm đầu tiên kể từ lúc giao (lượt sau đã xem đáp án nên không tính).
   // Chép chính tả: progress.dictDone[mã đề] = [{ at, right }], mỗi lần chép hết là một dòng.
-  TL.taskFor = function (k, uid) { var u = TL.user(uid); return !!u && (!k.group || u.group === k.group); };
+  TL.taskFor = function (k, uid) { var u = TL.user(uid); return !!u && u.classId === k.classId; };
   TL.tasksOf = function (uid) { return TL.db.examTasks.filter(function (k) { return TL.taskFor(k, uid); }); };
   TL.taskDone = function (uid, k) {
     if (k.dict) return ((TL.progress(uid).dictDone || {})[k.examId] || []).filter(function (r) { return r.at >= k.at; })[0] || null;
@@ -574,7 +593,7 @@
     n = Object.keys((p.dict || {})[k.examId] || {}).length;
     return n && n < k.lines ? 'draft' : 'todo';
   };
-  TL.todoTasks = function (uid) { return TL.tasksOf(uid).filter(function (k) { return !TL.taskDone(uid, k); }).sort(function (a, b) { return a.due < b.due ? -1 : 1; }); };
+  TL.todoTasks = function (uid) { return TL.tasksOf(uid).filter(function (k) { return TL.classOf(uid) && !TL.beforeJoin(uid, k.due) && !TL.taskDone(uid, k); }).sort(function (a, b) { return a.due < b.due ? -1 : 1; }); };
   // Trang mở ra khi bấm vào bài luyện được giao
   TL.taskLink = function (uid, k) {
     var r = TL.taskDone(uid, k), id = encodeURIComponent(k.examId);
@@ -582,28 +601,55 @@
   };
 
   // ---------- Lớp học ----------
-  // Lớp là một chữ ghi ở từng sinh viên (user.group), quản trị viên xếp ở trang Người dùng.
-  // Giảng viên chọn lớp ở đầu trang; danh sách sinh viên, bài nộp, số liệu đều chỉ tính lớp đó. '' = tất cả, '-' = chưa xếp lớp.
-  TL.classNames = function () {
-    var seen = {};
-    TL.db.users.forEach(function (u) { if (u.role === 'student' && u.group) seen[u.group] = 1; });
-    return Object.keys(seen).sort(function (a, b) { return a.localeCompare(b, 'vi', { numeric: true }); });
+  // TL.db.classes và cách sinh viên gắn với lớp: xem js/data.js. Giảng viên chỉ thấy lớp của mình.
+  // Chọn một lớp ở thanh trên thì mọi trang chỉ tính lớp đó, '' = tất cả lớp của mình.
+  function byName(a, b) { return a.name.localeCompare(b.name, 'vi', { numeric: true }); }
+  TL.classesOf = function (teacherId, ended) {
+    return TL.db.classes.filter(function (c) { return c.owner === teacherId && !!c.ended === !!ended; }).sort(byName);
   };
-  TL.noClass = function () { return TL.db.users.filter(function (u) { return u.role === 'student' && !u.group; }).length; };
+  TL.myClasses = function () { return TL.me ? TL.classesOf(TL.me.id) : []; };
+  TL.myWorks = function () { return TL.db.assignments.filter(function (a) { return TL.me && a.owner === TL.me.id; }); };
+  // Lớp đang học của một sinh viên, null nếu chưa vào lớp hoặc lớp đã kết thúc
+  TL.classOf = function (uid) {
+    var u = TL.user(uid), c = u && u.classId ? TL.classById(u.classId) : null;
+    return c && !c.ended ? c : null;
+  };
+  TL.className = function (uid) { var u = TL.user(uid), c = u && u.classId && TL.classById(u.classId); return c ? c.name : ''; };
   TL.classPicked = function () {
     if (!TL.me || TL.me.role !== 'teacher') return '';
-    var c = '';
+    var mine = TL.myClasses(), c = '';
+    if (mine.length === 1) return mine[0].id; // chỉ dạy một lớp thì khỏi phải chọn
     try { c = window.sessionStorage.getItem('tradelang.class') || ''; } catch (e) { /* bỏ qua */ }
-    return TL.classNames().indexOf(c) >= 0 || (c === '-' && TL.noClass()) ? c : ''; // lớp vừa bị xóa hết sinh viên: về tất cả
+    return mine.some(function (x) { return x.id === c; }) ? c : '';
   };
   TL.pickClass = function (c) { try { window.sessionStorage.setItem('tradelang.class', c); } catch (e) { /* bỏ qua */ } };
-  TL.inClass = function (uid) {
-    var c = TL.classPicked(), u = c && TL.user(uid);
-    return !c || (!!u && (u.group || '-') === c);
-  };
-  TL.students = function () {
+  // Các lớp đang xem: lớp đang chọn, hoặc mọi lớp của mình
+  TL.scope = function () {
     var c = TL.classPicked();
-    return TL.db.users.filter(function (u) { return u.role === 'student' && (!c || (u.group || '-') === c); });
+    return c ? [TL.classById(c)] : TL.myClasses();
+  };
+  TL.inClass = function (uid, cid) {
+    var u = TL.user(uid);
+    return !!u && !!u.classId && (cid ? u.classId === cid : TL.scope().some(function (c) { return c.id === u.classId; }));
+  };
+  TL.students = function (cid) {
+    var ids = cid ? [cid] : TL.scope().map(function (c) { return c.id; });
+    return TL.db.users.filter(function (u) { return u.role === 'student' && ids.indexOf(u.classId) >= 0; });
+  };
+  // Vào lớp, chuyển lớp, rời lớp (id rỗng). Điểm và bài đã nộp gắn với sinh viên nên không mất.
+  TL.setClass = function (u, id) {
+    if (id) { u.classId = id; u.joined = TL.today(); } else { delete u.classId; delete u.joined; }
+  };
+  TL.newCode = function () {
+    var code;
+    do { code = TL.makeCode(Math.random); } while (TL.db.classes.some(function (c) { return c.code === code; }));
+    return code;
+  };
+  // Tên lớp dùng được không ('' = được). Hai lớp trùng tên thì nhìn vào không biết đang giao bài cho lớp nào.
+  TL.classNameError = function (name, exceptId) {
+    if (!name) return 'Nhập tên lớp.';
+    var same = TL.classesOf(TL.me.id).some(function (c) { return c.id !== exceptId && TL.fold(c.name) === TL.fold(name); });
+    return same ? 'Bạn đã có lớp tên này. Đặt tên khác để khỏi nhầm.' : '';
   };
 
   // ---------- Lời khen của giảng viên ----------
@@ -627,15 +673,16 @@
     var list = TL.db.submissions.filter(function (s) { return s !== sub && s.assignmentId === sub.assignmentId && key(s) === mine; });
     return list.length > 5 ? [] : list;
   };
-  // Chia lớp thành đã nộp / chưa nộp một bài tập
-  TL.whoSubmitted = function (aid) {
+  // Chia sinh viên các lớp được giao thành đã nộp / chưa nộp một bài tập
+  TL.whoSubmitted = function (aid, cid) {
     var done = {};
+    var a = TL.assignment(aid);
     TL.db.submissions.forEach(function (s) { if (s.assignmentId === aid) done[s.userId] = 1; });
-    var all = TL.students();
-    return { yes: all.filter(function (u) { return done[u.id]; }), no: all.filter(function (u) { return !done[u.id]; }) };
+    var all = TL.students(cid);
+    return { yes: all.filter(function (u) { return done[u.id]; }), no: all.filter(function (u) { return !done[u.id] && TL.dueOf(a, u.id); }) };
   };
   // Nộp sau ngày hạn (hạn tính hết ngày)
-  TL.isLate = function (s, a) { return !!a && s.at.slice(0, 10) > a.due; };
+  TL.isLate = function (s, due) { return !!due && s.at.slice(0, 10) > due; };
 
   // ---------- Thống kê sinh viên ----------
   TL.studentStats = function (uid) {
@@ -651,7 +698,7 @@
     return { avg: avg, submitted: mine.length, known: TL.knownTermIds(uid).length, topicsDone: done };
   };
   TL.classAverage = function () {
-    var graded = TL.db.submissions.filter(function (s) { return TL.inClass(s.userId) && s.score !== null && s.score !== undefined; });
+    var graded = TL.mySubs().filter(function (s) { return !TL.isPending(s); });
     if (!graded.length) return null;
     var sum = graded.reduce(function (x, s) {
       var a = TL.assignment(s.assignmentId);
@@ -793,4 +840,6 @@
     TL.db.rules = 2;
     TL.save();
   }
+  // Bản cũ chưa có danh sách lớp: vừa chuyển xong lúc đọc (moveToClasses trong js/data.js) thì lưu lại luôn
+  if (!TL.loadError && lastRaw && !JSON.parse(lastRaw).classes) TL.save();
 })();

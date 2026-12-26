@@ -45,6 +45,8 @@ Các dòng 8-12 chưa vẽ trong Canva, làm thêm để học chạy đủ lu�
 | 6 | Glossary - tab Hội thoại (có hộp sửa hội thoại) | 15 | 38 | `teacher/glossary.html` |
 | 7 | Glossary - tab Bài học (có hộp sửa bài học) | 16 | 39 | `teacher/glossary.html` |
 | 8 | Chấm bài tự luyện (làm thêm) | - | - | `teacher/practice.html` |
+| 9 | Lớp của tôi (làm thêm) | - | - | `teacher/classes.html` |
+| 10 | Một lớp: bài đã giao, sinh viên (làm thêm) | - | - | `teacher/class.html` |
 
 Glossary là một trang có 3 tab nên dòng 3, 6, 7 cùng một file HTML.
 
@@ -86,4 +88,4 @@ Cả 3 màn viết theo kiểu HTML tĩnh: khung trang và 4 khối `data-state`
 
 ## Tổng kết
 - Mockup Canva: 22 màn PC và 23 màn mobile.
-- Trang HTML chạy được: 22 file (Khách 3, đăng nhập và đăng ký 2, Sinh viên 9, Giảng viên 5, Quản trị viên 3).
+- Trang HTML chạy được: 27 file (Khách 3, đăng nhập và đăng ký 2, Sinh viên 11, Giảng viên 8, Quản trị viên 3).

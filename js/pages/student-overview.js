@@ -98,7 +98,7 @@
 
       // Cần làm: thẻ đến hạn ôn, rồi tối đa 4 bài tập gần hạn nhất
       var due = TL.dueCards(user.id);
-      var work = TL.todoWork(user.id).map(function (a) { return { title: a.title, due: a.due, ws: TL.workStatus(user.id, a), href: 'assignment.html?id=' + encodeURIComponent(a.id) }; })
+      var work = TL.todoWork(user.id).map(function (a) { return { title: a.title, due: TL.dueOf(a, user.id), ws: TL.workStatus(user.id, a), href: 'assignment.html?id=' + encodeURIComponent(a.id) }; })
         .concat(TL.todoTasks(user.id).map(function (k) { return { title: k.title, due: k.due, ws: TL.taskStatus(user.id, k), href: TL.taskLink(user.id, k) }; }))
         .sort(function (a, b) { return a.due < b.due ? -1 : 1; });
       var items = work.slice(0, 4).map(function (a) {

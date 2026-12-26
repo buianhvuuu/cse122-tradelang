@@ -27,8 +27,9 @@
     return t ? t.id : null;
   }
 
-  TL.classReport = function () {
-    var db = TL.db, students = TL.students(), pass = TL.passScore();
+  // cid: chỉ một lớp. Bỏ trống: theo lớp đang chọn ở thanh trên
+  TL.classReport = function (cid) {
+    var db = TL.db, students = TL.students(cid), pass = TL.passScore();
     var info = {}, byTopic = {}, terms = {}, talks = {}, assigns = {}, autoQs = {}, recent = [], before = [];
     db.topics.forEach(function (t) { byTopic[t.id] = []; });
     students.forEach(function (u) { info[u.id] = { user: u, quiz: [], byTopic: {}, first: [], tries: 0, quit: 0, most: 0, marks: [], work: {}, topicWork: {}, last: '' }; });
@@ -87,17 +88,16 @@
 
     // 3. Từng sinh viên. Điểm bài kiểm tra (làm lại được) và điểm bài tập (giảng viên chấm) để riêng,
     // vì gộp lại thì quiz làm lại nhiều lần sẽ che mất bài tập yếu.
-    var given = db.assignments.filter(function (a) { return a.published; });
     var today = TL.today();
     var people = students.map(function (u) {
       var me = info[u.id];
-      var missing = given.filter(function (a) { return !me.work[a.id] && a.due >= u.created; }); // hạn trước ngày đăng ký thì không tính
+      var missing = db.assignments.filter(function (a) { return !me.work[a.id] && TL.isGivenTo(a, u.id) && !TL.beforeJoin(u.id, TL.dueOf(a, u.id)); });
       var x = {
         user: u, quizAvg: avg(me.quiz), workAvg: avg(me.marks), avg: avg(me.quiz.concat(me.marks)), firstAvg: avg(me.first),
         topicQuiz: db.topics.map(function (t) { return avg(me.byTopic[t.id] || []); }), // null: chưa làm bài kiểm tra nào của chủ đề
-        work: me.work, last: me.last, missing: missing.length, tries: me.tries, quit: me.quit,
+        work: me.work, done: Object.keys(me.work).length, last: me.last, missing: missing.length, tries: me.tries, quit: me.quit,
         learned: db.progress[u.id] ? db.progress[u.id].learned.length : 0,
-        overdue: missing.filter(function (a) { return a.due < today; }).length
+        overdue: missing.filter(function (a) { return TL.dueOf(a, u.id) < today; }).length
       };
       // Lý do cần để ý, việc nặng đứng trước
       var why = [];
@@ -138,7 +138,7 @@
       topics: db.topics.map(function (t) {
         return {
           topic: t, avg: avg(byTopic[t.id]),
-          assignments: given.filter(function (a) { return a.topic === t.id; }).length,
+          assignments: TL.myWorks().filter(function (a) { return a.topic === t.id && TL.givenClasses(a).length; }).length,
           // đã nộp ít nhất 1 bài tập được chấm và trung bình đạt mức qua level
           done: students.filter(function (u) { var w = info[u.id].topicWork[t.id]; return w && avg(w) >= pass; }).length
         };

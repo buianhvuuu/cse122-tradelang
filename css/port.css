@@ -298,3 +298,60 @@ fieldset.card { border: 0; }
   .step { padding: 8px 6px; }
   .level summary .muted { font-size: 13px; }
 }
+
+/* ---------- Lớp học ----------
+   Tên lớp đang xem nằm trên thanh trên, cuộn đến đâu cũng thấy, để khỏi giao hay chấm nhầm lớp. */
+.class-pick { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: 24px; padding: 0 4px 0 14px; border-radius: 999px; background: var(--color-surface); }
+.class-pick select { width: auto; max-width: 230px; min-height: 36px; padding: 4px 8px 4px 0; border: 0; border-radius: 999px; background: transparent; font-size: 14px; font-weight: 650; text-overflow: ellipsis; cursor: pointer; }
+.class-pick:focus-within { outline: 3px solid #7db7b8; outline-offset: 2px; }
+.class-pick select:focus-visible { outline: 0; }
+.class-pick.on { background: var(--sea); color: #fff; }
+.class-pick option { color: var(--color-text); background: #fff; }
+.class-pick:not([hidden]) + .find-btn { margin-left: 0; }
+.class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.class-card { position: relative; display: flex; flex-direction: column; gap: 4px; transition: box-shadow var(--t-fast); }
+.class-card:hover { box-shadow: 0 8px 26px rgba(16, 30, 33, .12); }
+.class-card h2 a { color: inherit; text-decoration: none; }
+.class-card h2 a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+.class-card h2 a:focus-visible { outline: 0; }
+.class-card:has(a:focus-visible) { outline: 3px solid #7db7b8; outline-offset: 2px; }
+.class-card dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 8px; margin: 12px 0 10px; }
+.class-card dt { font-size: 13px; color: var(--color-text-muted); }
+.class-card dd { margin: 0; font-size: 26px; font-weight: 750; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.class-card dd.is-on { color: var(--color-warning); }
+.class-next { margin-top: auto; font-size: 14px; color: var(--color-text-muted); }
+.why { color: var(--color-warning) !important; }
+.first-steps { display: grid; gap: 8px; max-width: 52ch; margin: 4px 0 6px; padding-left: 22px; text-align: left; }
+.first-steps li::marker { font-weight: 700; }
+
+/* Danh sách lớp để giao bài */
+.give-top { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; padding: 0 12px 10px; }
+.give-top label { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+.give-list { max-height: min(340px, 42vh); overflow-y: auto; border: 1px solid var(--color-border); border-radius: 14px; }
+.give-row { display: flex; align-items: center; gap: 14px; padding: 8px 12px; }
+.give-row + .give-row { border-top: 1px solid var(--color-border); }
+.give-row > label { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 40px; cursor: pointer; }
+.give-row input[type=checkbox], .give-top input[type=checkbox] { width: 20px; height: 20px; flex: none; accent-color: var(--sea); }
+.give-row input[type=date], .give-top input[type=date] { width: 160px; flex: none; font-weight: 400; }
+.given { display: flex; flex-wrap: wrap; gap: 6px; max-height: 108px; overflow-y: auto; margin: 0 0 14px; padding: 0; list-style: none; }
+.given li { padding: 4px 12px; border-radius: 999px; background: var(--color-background); font-size: 14px; }
+.given li.on { background: var(--primary-soft); }
+
+@media (max-width: 900px) {
+  .class-pick { flex: 0 1 auto; margin-left: 0; }
+  .class-pick > .ico { display: none; }
+  .class-pick select { max-width: 42vw; }
+  .class-pick:not([hidden]) + .find-btn { margin-left: auto; }
+}
+@media (max-width: 640px) {
+  .give-row { flex-wrap: wrap; }
+  .task-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .task-row > div:first-child { grid-column: 1 / -1; }
+  .give-row > label { flex-basis: 100%; min-height: 32px; }
+  .topbar:has(.class-pick:not([hidden])) .brand-name { display: none; } /* chừa chỗ cho tên lớp */
+  .class-pick { overflow: hidden; }
+  .class-pick select { flex: 1; min-width: 0; max-width: 44vw; }
+  .give-row input[type=date] { margin-left: 32px; }
+  .give-row input[type=date]:disabled { display: none; }
+  .give-top { padding: 0 0 10px; }
+}

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lớp của tôi · TradeLang</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/theme.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="../../css/port.css">
+  <!-- Chờ đọc xong trang rồi mới vẽ, để chuyển trang không bị nháy khung trống -->
+  <link rel="expect" href="#page-end" blocking="render">
+</head>
+<body data-area="teacher" data-root="../">
+  <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
+  <header class="topbar">
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
+    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true"></span><span class="brand-name">TradeLang</span></a>
+    <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
+    <div class="topbar-right">
+      <button type="button" class="who" data-act="account" aria-label="Tài khoản" aria-expanded="false">
+        <span class="who-text"><strong data-user-name>Giảng viên</strong><span>Giảng viên</span></span>
+        <span class="avatar" aria-hidden="true" data-user-initials>GV</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- Menu trái: trang đang mở có class "on" và aria-current="page" -->
+    <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+      <nav>
+        <a href="overview.html"><span class="ico i-home" aria-hidden="true"></span>Tổng quan</a>
+        <a href="classes.html" class="on" aria-current="page"><span class="ico i-users" aria-hidden="true"></span>Lớp của tôi</a>
+        <a href="glossary.html"><span class="ico i-term" aria-hidden="true"></span>Glossary &amp; hội thoại</a>
+        <a href="theory.html"><span class="ico i-doc" aria-hidden="true"></span>Quản lý lý thuyết</a>
+        <a href="assignments.html"><span class="ico i-grade" aria-hidden="true"></span>Soạn &amp; chấm bài tập <span class="nav-n" data-badge="grade" hidden></span></a>
+        <a href="analytics.html"><span class="ico i-chart" aria-hidden="true"></span>Phân tích lớp</a>
+      </nav>
+      <button type="button" class="logout" data-act="logout"><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>
+    </aside>
+    <div class="scrim" data-act="menu"></div>
+
+    <main class="content" id="main">
+      <p class="notice warn" id="persist-warn" hidden>Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</p>
+
+      <header class="page-head">
+        <div>
+          <h1>Lớp của tôi</h1>
+          <p class="muted" id="page-sub">Bấm vào một lớp để xem sinh viên, bài tập và điểm của riêng lớp đó.</p>
+        </div>
+        <div class="page-actions"><button type="button" class="btn primary" data-new>+ Tạo lớp</button></div>
+      </header>
+
+      <!-- Trạng thái 1: Đang tải (khung xương) -->
+      <section class="card" data-state="loading" aria-label="Đang tải dữ liệu">
+        <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+        <p class="muted text-center">Đang tải lớp…</p>
+      </section>
+
+      <!-- Trạng thái 2: Rỗng, giảng viên mới chưa có lớp nào -->
+      <section class="card state" data-state="empty" hidden>
+        <svg class="state-art" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><circle class="art-bg" cx="48" cy="48" r="46"/><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="24" y="22" width="48" height="30" rx="3"/><path d="M40 52v6M56 52v6"/><circle cx="34" cy="66" r="5"/><path d="M25 80c1-6 5-9 9-9s8 3 9 9"/><circle cx="62" cy="66" r="5"/><path d="M53 80c1-6 5-9 9-9s8 3 9 9"/><path class="art-dash" d="M32 33h32M32 41h20"/></g></svg>
+        <h2>Tạo lớp đầu tiên của bạn</h2>
+        <ol class="first-steps">
+          <li>Đặt tên lớp, ví dụ TATM 01.</li>
+          <li>Quản trị viên xếp sinh viên vào lớp.</li>
+          <li>Giao bài cho lớp, rồi chấm và xem ai đang chậm.</li>
+        </ol>
+        <button type="button" class="btn primary" data-new>Tạo lớp</button>
+      </section>
+
+      <!-- Trạng thái 3: Lỗi -->
+      <section class="card state bad" data-state="error" role="alert" hidden>
+        <svg class="state-art" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><circle class="art-bg" cx="48" cy="48" r="46"/><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M32 66h-3a12 12 0 0 1-1-24 17 17 0 0 1 32-6 11 11 0 0 1 9 20"/><path d="M44 56l12 12M56 56L44 68"/></g></svg>
+        <h2>Không tải được danh sách lớp</h2>
+        <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
+        <button type="button" class="btn primary" data-retry>Thử lại</button>
+      </section>
+
+      <!-- Trạng thái 4: Thành công -->
+      <div data-state="success" hidden>
+        <!-- Chỉ hiện khi dạy nhiều lớp, ít lớp thì nhìn là thấy -->
+        <form class="toolbar" id="tools" role="search" aria-label="Tìm lớp" hidden>
+          <div class="field tb-search"><label class="sr" for="q">Tìm lớp</label><input id="q" type="search" placeholder="Tìm theo tên lớp, lịch học"></div>
+          <div class="field"><label class="sr" for="sort">Xếp theo</label><select id="sort"><option value="work">Cần xử lý trước</option><option value="name">Tên lớp</option></select></div>
+        </form>
+        <ul class="class-grid" id="grid"></ul>
+        <p class="card state" id="none" hidden>Không có lớp nào khớp. Thử gõ ít chữ hơn, không cần gõ dấu.</p>
+        <p class="hint mt" id="help-hint">Cần để ý: sinh viên có điểm dưới 60%, quá hạn từ 2 bài hoặc nghỉ học từ 14 ngày. Mở lớp để xem lý do của từng bạn.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Một thẻ lớp: bấm chỗ nào trên thẻ cũng mở lớp đó -->
+  <template id="tpl-class">
+    <li class="card class-card">
+      <h2><a data-f="name"></a></h2>
+      <p class="muted" data-f="note"></p>
+      <dl>
+        <div><dt>Sinh viên</dt><dd data-f="students"></dd></div>
+        <div><dt>Chờ chấm</dt><dd data-f="pending"></dd></div>
+        <div><dt>Cần để ý</dt><dd data-f="help"></dd></div>
+      </dl>
+      <p class="class-next" data-f="next"></p>
+    </li>
+  </template>
+
+  <dialog class="modal small" id="dlg-new" aria-labelledby="h-new">
+    <form id="form-new" novalidate>
+      <h2 id="h-new">Tạo lớp</h2>
+      <div class="field">
+        <label for="c-name">Tên lớp</label>
+        <input id="c-name" type="text" maxlength="40" autocomplete="off" placeholder="Ví dụ: TATM 01">
+      </div>
+      <div class="field">
+        <label for="c-note">Lịch học, phòng (không bắt buộc)</label>
+        <input id="c-note" type="text" maxlength="60" autocomplete="off" placeholder="Ví dụ: Thứ 2, ca 1, phòng 305">
+        <span class="hint">Hiện dưới tên lớp để bạn khỏi nhầm các lớp với nhau.</span>
+      </div>
+      <p class="err" role="alert" data-err></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close>Hủy</button>
+        <button type="submit" class="btn primary">Tạo lớp</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../../js/data.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/store.js"></script>
+  <script src="../../js/report.js"></script>
+  <script src="../../js/exams.js"></script>
+  <script src="../../js/exams/nego.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/page.js"></script>
+  <script src="../../js/account.js"></script>
+  <script src="../../js/search.js"></script>
+  <script src="../../js/pages/teacher-classes.js"></script>
+  <template id="page-end"></template>
+</body>
+</html>

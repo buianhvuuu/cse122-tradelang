@@ -2,11 +2,11 @@
    Khung trang + mẫu câu hỏi ở pages/student/assignment.html */
 (function () {
   var a = TL.assignment(new URLSearchParams(location.search).get('id'));
-  var user, p, sub, answers, total;
+  var user, p, sub, answers, total, due; // due: hạn nộp của lớp mình
   var form = document.getElementById('form-work');
 
   // Đã nộp thì luôn xem lại được bài và điểm, kể cả khi giảng viên gỡ đề về nháp hay level bị khóa
-  function found(u) { return a && (a.published || TL.submissionOf(u.id, a.id)); }
+  function found(u) { return a && (TL.isGivenTo(a, u.id) || TL.submissionOf(u.id, a.id)); }
   function answered() {
     return a.questions.filter(function (q) { return answers[q.id] !== undefined && String(answers[q.id]).trim() !== ''; }).length;
   }
@@ -64,10 +64,10 @@
     wait.hidden = !sub || hasScore;
     graded.hidden = !hasScore;
     if (sub && !hasScore) {
-      wait.textContent = 'Bạn đã nộp lúc ' + TL.fmtDM(sub.at) + (TL.isLate(sub, a) ? ' (nộp muộn)' : '') + '. Đang chờ giảng viên chấm.' +
+      wait.textContent = 'Bạn đã nộp lúc ' + TL.fmtDM(sub.at) + (TL.isLate(sub, due) ? ' (nộp muộn)' : '') + '. Đang chờ giảng viên chấm.' +
         (sub.auto === null ? '' : ' Điểm và đáp án hiện sau khi giảng viên chấm.');
     }
-    document.getElementById('st-late').hidden = !!sub || a.due >= TL.today();
+    document.getElementById('st-late').hidden = !!sub || due >= TL.today();
     document.getElementById('st-noans').hidden = !sub || !!sub.answers;
     document.getElementById('a-guide').textContent = sub ? 'Bạn đã nộp bài này, chỉ xem lại được.' : 'Làm hết các câu rồi bấm Nộp bài.';
     if (hasScore) {
@@ -92,6 +92,7 @@
       user = u; p = TL.progress(user.id);
       document.title = a.title + ' · TradeLang';
       sub = TL.submissionOf(user.id, a.id);
+      due = TL.dueOf(a, user.id);
       var locked = !sub && a.level > TL.unlockedLevel(user.id, a.topic);
       document.getElementById('locked').hidden = !locked;
       document.getElementById('work').hidden = locked;
@@ -102,8 +103,8 @@
       answers = sub ? sub.answers || {} : (p.work[a.id] || {});
       total = TL.totalPoints(a);
       document.getElementById('a-title').textContent = 'Bài tập: ' + a.title.replace(' – ', ' · Level ' + a.level + ' – ');
-      document.getElementById('a-due').textContent = TL.fmtDate(a.due);
-      document.getElementById('a-due').dateTime = a.due;
+      document.getElementById('a-due').textContent = due ? TL.fmtDate(due) : 'không còn hạn';
+      document.getElementById('a-due').dateTime = due;
       document.getElementById('q-total').textContent = a.questions.length;
       document.getElementById('a-points').textContent = total;
       draw();

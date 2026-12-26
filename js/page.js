@@ -141,14 +141,22 @@
       document.querySelectorAll('.brand-name').forEach(function (el) { el.textContent = TL.db.settings.name; });
       document.querySelectorAll('[data-pass]').forEach(function (el) { el.textContent = TL.passScore(); });
     }
-    // Ô chọn lớp ở đầu các trang của giảng viên. Đổi lớp thì mở lại trang để mọi số liệu tính lại theo lớp đó
+    // Ô chọn lớp trên thanh trên của giảng viên, luôn nhìn thấy khi cuộn trang.
+    // Đổi lớp thì mở lại trang để mọi số liệu tính lại theo lớp đó
     var pick = document.querySelector('[data-class-pick]');
     if (pick) {
-      [['', 'Tất cả lớp']].concat(TL.classNames().map(function (c) { return [c, c]; }), TL.noClass() ? [['-', 'Chưa xếp lớp']] : []).forEach(function (o) {
-        pick.add(new Option(o[1], o[0]));
-      });
-      pick.value = TL.classPicked();
+      var classes = TL.myClasses(), cid = TL.classPicked();
+      if (classes.length > 1) pick.add(new Option('Tất cả lớp (' + classes.length + ')', ''));
+      classes.forEach(function (c) { pick.add(new Option(c.name, c.id)); });
+      pick.value = cid;
+      pick.closest('.class-pick').hidden = !classes.length;
+      pick.closest('.class-pick').classList.toggle('on', !!cid);
       pick.addEventListener('change', function () { TL.pickClass(pick.value); location.href = location.pathname; });
+      // Câu dưới tiêu đề trang: đang xem lớp nào
+      document.querySelectorAll('[data-class-now]').forEach(function (el) {
+        var c = TL.classById(cid);
+        el.textContent = c ? 'Đang xem lớp ' + c.name + (c.note ? ' (' + c.note + ')' : '') + '.' : classes.length ? 'Đang xem cả ' + classes.length + ' lớp của bạn.' : '';
+      });
     }
     var warn = document.getElementById('persist-warn');
     if (warn && !TL.persist) warn.hidden = false;
@@ -199,6 +207,8 @@
     var user = checkLogin(area, root);
     if (!user) return;
     TL.me = user;
+    // ?class=<mã lớp>: mở trang ở đúng lớp đó (thẻ lớp, việc cần làm, ô tìm nhanh đều dẫn kiểu này)
+    if (TL.query('class')) { TL.pickClass(TL.query('class')); TL.setQuery({ class: '' }); }
     bindLayout(user, root);
     drawBadges();
 

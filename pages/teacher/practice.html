@@ -16,6 +16,8 @@
   <header class="topbar">
     <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
     <a class="brand" href="overview.html"><span class="logo" aria-hidden="true"></span><span class="brand-name">TradeLang</span></a>
+    <!-- Lớp đang xem: đổi ở đây thì mọi số liệu, danh sách bài nộp trong trang tính theo lớp đó -->
+    <label class="class-pick" hidden><span class="ico i-users" aria-hidden="true"></span><select data-class-pick aria-label="Lớp đang xem"></select></label>
     <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
       <button type="button" class="who" data-act="account" aria-label="Tài khoản" aria-expanded="false">
@@ -30,6 +32,7 @@
     <aside class="sidebar" id="sidebar" aria-label="Menu chính">
       <nav>
         <a href="overview.html"><span class="ico i-home" aria-hidden="true"></span>Tổng quan</a>
+        <a href="classes.html"><span class="ico i-users" aria-hidden="true"></span>Lớp của tôi</a>
         <a href="glossary.html"><span class="ico i-term" aria-hidden="true"></span>Glossary &amp; hội thoại</a>
         <a href="theory.html"><span class="ico i-doc" aria-hidden="true"></span>Quản lý lý thuyết</a>
         <a href="assignments.html" class="on" aria-current="page"><span class="ico i-grade" aria-hidden="true"></span>Soạn &amp; chấm bài tập <span class="nav-n" data-badge="grade" hidden></span></a>
@@ -45,10 +48,9 @@
       <header class="page-head">
         <div>
           <h1>Soạn &amp; chấm bài tập</h1>
-          <p class="muted">Máy đã chấm trắc nghiệm và câu có đáp án sẵn. Bạn chấm phần tự viết, và các câu viết lại máy không khớp được.</p>
+          <p class="muted">Máy đã chấm trắc nghiệm và câu có đáp án sẵn. Bạn chấm phần tự viết, và các câu viết lại máy không khớp được. <span data-class-now></span></p>
         </div>
-        <div class="page-actions"><select data-class-pick aria-label="Chọn lớp"></select>
-          <button type="button" class="btn primary" id="btn-give">+ Giao bài luyện</button></div>
+        <div class="page-actions"><button type="button" class="btn primary" id="btn-give">+ Giao bài luyện</button></div>
       </header>
 
       <!-- Mục Bài tập có hai phần, mỗi phần một trang -->
@@ -82,7 +84,7 @@
       <!-- Trạng thái 4: Thành công -->
       <div class="stack" data-state="success" hidden>
         <section class="card" aria-labelledby="h-tasks">
-          <h2 id="h-tasks">Đang giao cho lớp</h2>
+          <h2 id="h-tasks">Đang giao</h2>
           <ul class="plain-list" id="tasks"></ul>
           <p class="muted" id="tasks-none" hidden>Chưa giao bài luyện nào. Sinh viên vẫn tự luyện được, giao bài thì có thêm hạn nộp và danh sách ai chưa làm.</p>
         </section>
@@ -124,7 +126,7 @@
 
       <template id="tpl-row">
         <tr>
-          <td data-label="Sinh viên" data-f="student"></td><td data-label="Bài luyện" data-f="exam"></td>
+          <td data-label="Sinh viên"><span class="cell-user"><span data-f="student"></span><small data-f="group"></small></span></td><td data-label="Bài luyện" data-f="exam"></td>
           <td data-label="Nộp lúc"><time data-f="at"></time></td><td data-label="Điểm" data-f="score"></td>
           <td data-label="Thao tác"><button type="button" class="link" data-f="action"></button></td>
         </tr>
@@ -145,12 +147,11 @@
       </template>
 
       <!-- Hộp giao bài luyện, sửa hạn -->
-      <dialog class="modal small" id="dlg-give" aria-labelledby="h-give">
+      <dialog class="modal" id="dlg-give" aria-labelledby="h-give">
         <form id="form-give" novalidate>
           <h2 id="h-give"></h2>
           <div class="field"><label for="t-exam">Bài luyện</label><select id="t-exam"></select></div>
-          <div class="field"><label for="t-class">Giao cho</label><select id="t-class"></select></div>
-          <div class="field"><label for="t-due">Hạn nộp</label><input id="t-due" type="date" required></div>
+          <div data-give></div>
           <p class="hint">Điểm lấy từ lượt làm đầu tiên sau khi giao, vì làm lại là đã xem đáp án.</p>
           <p class="err" role="alert" data-err></p>
           <div class="modal-actions">
@@ -197,6 +198,7 @@
   <script src="../../js/ui.js"></script>
   <script src="../../js/page.js"></script>
   <script src="../../js/account.js"></script>
+  <script src="../../js/give.js"></script>
   <script src="../../js/search.js"></script>
   <script src="../../js/exams.js"></script>
   <script src="../../js/exams/nego.js"></script>
