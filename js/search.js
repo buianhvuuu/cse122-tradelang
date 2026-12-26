@@ -43,7 +43,7 @@
     }
     if (area === 'teacher') {
       add('Lớp', 'users', TL.myClasses().map(function (c) {
-        return { name: c.name, note: c.note, more: c.note, href: link('class', { class: c.id }) };
+        return { name: c.name, note: c.note, more: c.note + ' ' + c.code, href: link('class', { class: c.id }) };
       }));
       add('Thuật ngữ', 'term', db.terms.map(function (t) {
         return { name: t.en, note: t.vi, more: t.vi, href: link('glossary', { tab: 'terms', edit: t.id }) };

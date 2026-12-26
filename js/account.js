@@ -1,5 +1,5 @@
 /* ============================================================
-   account.js - Menu tài khoản ở góc trên bên phải: Hồ sơ cá nhân, Hướng dẫn sử dụng, Đổi tài khoản, Đăng xuất.
+   account.js - Menu tài khoản ở góc trên bên phải: Hồ sơ cá nhân, Lớp của tôi (sinh viên), Hướng dẫn sử dụng, Đổi tài khoản, Đăng xuất.
    Nút mở menu viết sẵn trong HTML (<button class="who" data-act="account">), dùng chung cho 3 vai trò.
    File này dựng menu, hai hộp thoại và xử lý lưu hồ sơ. Đăng xuất do page.js lo (data-act="logout").
    Nạp sau page.js, trước file js của trang.
@@ -8,7 +8,7 @@
   var TL = window.TL;
   var btn = document.querySelector('[data-act="account"]');
   if (!btn) return;
-  var root = document.body.dataset.root || '';
+  var root = document.body.dataset.root || '', area = document.body.dataset.area;
 
   // Hướng dẫn theo vai trò: [việc cần làm, giải thích, trang mở ra]
   function guide(role) {
@@ -43,6 +43,7 @@
   btn.insertAdjacentHTML('afterend',
     '<div class="account-menu" id="account-menu" hidden>' +
       '<button type="button" data-open="profile"><span class="ico i-users" aria-hidden="true"></span>Hồ sơ cá nhân</button>' +
+      (area === 'student' ? '<button type="button" data-open="join"><span class="ico i-card" aria-hidden="true"></span>Lớp của tôi</button>' : '') +
       '<button type="button" data-open="guide"><span class="ico i-lesson" aria-hidden="true"></span>Hướng dẫn sử dụng</button>' +
       '<a href="' + root + 'login.html"><span class="ico i-swap" aria-hidden="true"></span>Đổi tài khoản</a>' +
       '<button type="button" data-act="logout"><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>' +
@@ -60,7 +61,7 @@
     if (!item) return;
     toggle(false);
     btn.focus(); // đóng hộp thoại thì trình duyệt trả con trỏ về đây
-    if (item.dataset.open === 'profile') openProfile(); else openGuide();
+    if (item.dataset.open === 'profile') openProfile(); else if (item.dataset.open === 'join') openJoin(); else openGuide();
   });
   document.addEventListener('click', function (e) {
     if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) toggle(false);
@@ -85,7 +86,7 @@
       document.body.appendChild(dlg);
     }
     dlg.innerHTML = html;
-    dlg.showModal();
+    if (!dlg.open) dlg.showModal();
     return dlg;
   }
 
@@ -100,6 +101,45 @@
       '<p class="muted">Cần giúp thêm thì viết cho ' + TL.esc(TL.db.settings.email) + '.</p>' +
       '<div class="modal-actions"><button type="button" class="btn" data-close>Đóng</button></div>');
   }
+
+  // ---------- Lớp của tôi (sinh viên): xem đang ở lớp nào, nhập mã để vào hoặc chuyển lớp ----------
+  function openJoin() {
+    var me = TL.user(TL.me.id), now = TL.classOf(me.id), gv = now && TL.user(now.owner);
+    var dlg = dialog('dlg-join',
+      '<h2 id="h-dlg-join" tabindex="-1">' + (now ? 'Lớp ' + TL.esc(now.name) : 'Vào lớp bằng mã') + '</h2>' +
+      (now ? '<p class="muted m0">' + TL.esc([gv ? 'Giảng viên ' + gv.name : '', now.note].filter(Boolean).join('. ')) + '</p>' : '') +
+      '<form novalidate>' +
+        '<div class="field"><label for="join-code">' + (now ? 'Chuyển sang lớp khác: nhập mã của lớp đó' : 'Mã lớp') + '</label>' +
+        '<input id="join-code" type="text" class="code-input" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
+        '<span class="hint">Mã gồm 6 chữ và số, giảng viên gửi cho lớp.</span></div>' +
+        '<p class="err" data-err role="alert"></p>' +
+        '<div class="modal-actions"><button type="button" class="btn" data-close>Đóng</button><button type="submit" class="btn primary">Vào lớp</button></div>' +
+      '</form>');
+    if (!now) dlg.querySelector('input').focus();
+    dlg.querySelector('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var r = TL.findCode(dlg.querySelector('input').value);
+      if (!r.error && now && r.found.id === now.id) r = { error: 'Bạn đang ở lớp này rồi.' };
+      if (r.error) { TL.dialogError(dlg, r.error); dlg.querySelector('input').focus(); return; }
+      if (!now) return join(r.found);
+      dlg.close();
+      TL.confirm({ title: 'Chuyển sang lớp ' + r.found.name + '?', message: 'Bạn sẽ rời lớp ' + now.name + ' và không thấy bài chưa nộp của lớp đó nữa. Điểm và bài đã nộp vẫn giữ.', ok: 'Chuyển lớp' })
+        .then(function (yes) { if (yes) { dlg.showModal(); join(r.found); } });
+    });
+    function join(c) {
+      TL.setClass(me, c.id);
+      TL.commit(dlg).then(function (ok) { if (ok) joined(dlg, c, me); });
+    }
+  }
+  function joined(dlg, c, me) {
+    var n = TL.todoWork(me.id).length + TL.todoTasks(me.id).length, gv = TL.user(c.owner);
+    dialog('dlg-join',
+      '<h2 id="h-dlg-join" tabindex="-1" autofocus>Bạn đã vào lớp ' + TL.esc(c.name) + '</h2>' +
+      '<p class="m0">' + TL.esc((gv ? 'Giảng viên ' + gv.name + '. ' : '') + (n ? 'Có ' + n + ' bài đang chờ bạn làm.' : 'Chưa có bài nào phải nộp ngay.')) + '</p>' +
+      '<div class="modal-actions"><button type="button" class="btn" data-close>Đóng</button><a class="btn primary" href="' + root + 'student/assignments.html">Xem bài tập</a></div>');
+    dlg.addEventListener('close', function () { location.reload(); }); // trang đang mở vẫn là số liệu lúc chưa vào lớp
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-act="join"]')) openJoin(); });
 
   // Vài dòng thông tin lấy từ dữ liệu thật của người đang đăng nhập
   function facts(me) {

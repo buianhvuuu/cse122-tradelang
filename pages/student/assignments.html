@@ -55,6 +55,12 @@
         <a href="practice.html">Tự luyện</a>
       </nav>
 
+      <!-- Chưa vào lớp thì chưa ai giao bài được cho bạn -->
+      <section class="notice join-note" id="no-class" hidden>
+        <span>Bạn chưa vào lớp nào nên chưa có bài tập được giao. Nhập mã giảng viên gửi để vào lớp.</span>
+        <button type="button" class="btn sm primary" data-act="join">Nhập mã lớp</button>
+      </section>
+
       <!-- Trạng thái 1: Đang tải (khung xương) -->
       <section class="card" data-state="loading" aria-label="Đang tải dữ liệu">
         <div class="skel"></div><div class="skel"></div><div class="skel"></div>

@@ -208,8 +208,11 @@
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: 'Email chưa đúng định dạng, ví dụ ten@example.com.' };
     if (String(f.pass || '').length < 6) return { ok: false, error: 'Mật khẩu cần ít nhất 6 ký tự.' };
     if (TL.db.users.some(function (u) { return u.email.toLowerCase() === email; })) return { ok: false, error: 'Email này đã có tài khoản. Hãy đăng nhập.' };
+    var join = f.role !== 'teacher' && f.code && f.code.trim() ? TL.findCode(f.code) : null;
+    if (join && join.error) return { ok: false, error: join.error + ' Bạn cũng có thể để trống, vào lớp sau.' };
     var needApprove = f.role === 'teacher' && TL.db.settings.teacherNeedsApproval;
     var u = { id: TL.nextId('u-'), name: f.name.trim(), email: email, role: f.role === 'teacher' ? 'teacher' : 'student', status: needApprove ? 'pending' : 'active', created: TL.today(), pass: f.pass };
+    if (join) TL.setClass(u, join.found.id);
     TL.db.users.unshift(u);
     if (!needApprove) { setTab(u.id); TL.db.session = u.id; }
     return { ok: true, user: u, pending: needApprove }; // trang Đăng ký gọi TL.commit để lưu
@@ -653,6 +656,15 @@
     if (!name) return 'Nhập tên lớp.';
     var same = TL.classesOf(TL.me.id).some(function (c) { return c.id !== exceptId && TL.fold(c.name) === TL.fold(name); });
     return same ? 'Bạn đã có lớp tên này. Đặt tên khác để khỏi nhầm.' : '';
+  };
+  // Tìm lớp theo mã sinh viên gõ: không kể hoa thường, dấu cách, gạch ngang. Trả về { found } hoặc { error }
+  TL.findCode = function (text) {
+    var code = String(text || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!code) return { error: 'Nhập mã lớp giảng viên gửi cho bạn.' };
+    var c = TL.db.classes.filter(function (x) { return x.code === code; })[0];
+    if (!c || c.ended) return { error: 'Không có lớp nào dùng mã "' + code + '". Kiểm tra lại từng ký tự với giảng viên.' };
+    if (!c.open) return { error: 'Lớp ' + c.name + ' đang tạm ngừng nhận sinh viên. Bạn hỏi lại giảng viên nhé.' };
+    return { found: c };
   };
 
   // ---------- Lời khen của giảng viên ----------

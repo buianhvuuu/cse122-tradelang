@@ -14,7 +14,7 @@
     var n = TL.students(c.id).length, next = nextDue(c);
     return {
       c: c, n: n, pending: TL.pendingCount('', c.id) + TL.waitingTries(c.id).length, help: TL.classReport(c.id).help.length,
-      next: !n ? 'Chưa có sinh viên. Mở lớp để thêm.' : next ? 'Hạn gần nhất ' + TL.fmtDate(next.due) + ': ' + next.title : 'Không có bài nào đang mở.'
+      next: !n ? 'Chưa có sinh viên. Gửi mã ' + c.code + ' cho lớp.' : next ? 'Hạn gần nhất ' + TL.fmtDate(next.due) + ': ' + next.title : 'Không có bài nào đang mở.'
     };
   }
   function draw() {
@@ -43,7 +43,7 @@
     if (bad) { TL.dialogError(dlg, bad); $('c-name').focus(); return; }
     var c = { id: TL.nextId('c-'), name: name, note: $('c-note').value.trim(), code: TL.newCode(), open: true, owner: TL.me.id, ended: false };
     TL.db.classes.push(c);
-    TL.commit(dlg).then(function (ok) { if (ok) location.href = 'class.html?class=' + encodeURIComponent(c.id); });
+    TL.commit(dlg).then(function (ok) { if (ok) location.href = 'class.html?class=' + encodeURIComponent(c.id); }); // sang lớp mới để lấy mã
   });
 
   // ---------- Lớp đã kết thúc ----------

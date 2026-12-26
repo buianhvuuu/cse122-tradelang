@@ -11,6 +11,10 @@
     $('c-sub').textContent = c.note;
     $('c-sub').hidden = !c.note;
     document.title = c.name + ' · TradeLang';
+    $('code').textContent = c.code;
+    $('code').hidden = $('btn-copy').hidden = !c.open;
+    $('code-note').textContent = c.open ? 'Sinh viên đăng nhập, bấm vào tên mình ở góc phải, chọn "Lớp của tôi" rồi nhập mã này.'
+      : 'Đang tắt, sinh viên không tự vào được. Bật lại trong "Sửa lớp".';
   }
 
   // ---------- Bài đã giao ----------
@@ -54,7 +58,7 @@
     $('s-tools').hidden = !rep.people.length;
     $('s-table').hidden = !list.length;
     $('s-none').hidden = list.length > 0;
-    $('s-none').textContent = rep.people.length ? 'Không có sinh viên nào khớp.' : 'Lớp chưa có ai. Bấm "Thêm sinh viên" để đưa các bạn vào lớp.';
+    $('s-none').textContent = rep.people.length ? 'Không có sinh viên nào khớp.' : 'Lớp chưa có ai. Gửi mã ' + c.code + ' cho cả lớp, hoặc bấm "Thêm sinh viên".';
     S.page = Math.min(S.page, Math.max(1, Math.ceil(list.length / S.size)));
     TL.fillList($('s-body'), list.slice((S.page - 1) * S.size, S.page * S.size).map(function (x) {
       var locked = x.user.status !== 'active', why = locked ? 'Tài khoản đang bị khóa' : x.why.join(', ');
@@ -90,6 +94,17 @@
     });
   }
 
+  // ---------- Lời mời ----------
+  $('btn-copy').addEventListener('click', function () {
+    var text = 'Vào lớp ' + c.name + ' trên ' + TL.db.settings.name + ': đăng nhập, bấm vào tên mình ở góc phải, chọn "Lớp của tôi", nhập mã ' + c.code + '. Chưa có tài khoản thì điền mã này ngay lúc đăng ký.';
+    function done() { TL.toast('Đã chép. Dán vào nhóm chat của lớp là xong', 'ok'); }
+    function byHand() { // trình duyệt không cho chép tự động thì bôi đen sẵn mã
+      window.getSelection().selectAllChildren($('code'));
+      TL.toast('Trình duyệt chặn chép tự động. Bấm Ctrl + C để chép mã', 'bad');
+    }
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, byHand); else byHand();
+  });
+
   // ---------- Giao bài cho lớp này ----------
   $('btn-give').addEventListener('click', function () {
     var works = TL.myWorks().filter(function (a) { return a.questions.length && !a.classes[c.id]; });
@@ -120,6 +135,7 @@
   $('btn-edit').addEventListener('click', function () {
     $('c-name').value = c.name;
     $('c-note').value = c.note;
+    $('c-open').checked = c.open;
     $('btn-end').textContent = rep.people.length ? 'Kết thúc lớp' : 'Xóa lớp';
     TL.openDialog('dlg-edit');
   });
@@ -129,7 +145,16 @@
     if (bad) { TL.dialogError(dlg, bad); $('c-name').focus(); return; }
     c.name = name;
     c.note = $('c-note').value.trim();
+    c.open = $('c-open').checked;
     saved(dlg, 'Đã lưu').then(function () { document.querySelector('[data-class-pick]').selectedOptions[0].textContent = c.name; });
+  });
+  $('btn-code').addEventListener('click', function () {
+    $('dlg-edit').close();
+    TL.confirm({ title: 'Đổi mã vào lớp?', message: 'Mã ' + c.code + ' sẽ hết dùng được ngay. Sinh viên đã ở trong lớp không bị ảnh hưởng.', ok: 'Đổi mã' }).then(function (yes) {
+      if (!yes) return;
+      c.code = TL.newCode();
+      TL.commit().then(function (ok) { drawHead(); if (ok) TL.toast('Mã mới là ' + c.code, 'ok'); });
+    });
   });
   // Lớp còn sinh viên thì chỉ kết thúc (mở lại được). Lớp trống, chưa giao gì thì xóa hẳn.
   $('btn-end').addEventListener('click', function () {
@@ -179,6 +204,7 @@
   $('btn-add').addEventListener('click', function () {
     adding = {};
     $('add-q').value = '';
+    $('add-code').textContent = c.code;
     drawAdd();
     TL.openDialog('dlg-add');
   });

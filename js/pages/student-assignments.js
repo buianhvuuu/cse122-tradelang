@@ -20,9 +20,10 @@
   // Việc phải làm lên đầu, rồi bài đã nộp, bài chưa mở khóa xuống cuối. Trong mỗi nhóm hạn gần nhất đứng trước.
   function rank(x) { return x.locked ? 2 : x.done ? 1 : 0; }
 
-  // Dòng dưới tiêu đề: đang ở lớp nào
+  // Dòng dưới tiêu đề: đang ở lớp nào, chưa có lớp thì chỉ chỗ nhập mã
   function showClass(u) {
     var c = TL.classOf(u.id), gv = c && TL.user(c.owner);
+    document.getElementById('no-class').hidden = !!c;
     document.getElementById('class-line').textContent = c ? 'Lớp ' + c.name + (gv ? ', giảng viên ' + gv.name : '') + '. Mỗi bài chỉ tính lần nộp đầu tiên.' : 'Bài giảng viên giao, có hạn nộp. Mỗi bài chỉ tính lần nộp đầu tiên.';
   }
 

@@ -81,6 +81,16 @@
 
       <!-- Trạng thái 4: Thành công -->
       <div class="stack" data-state="success" hidden>
+        <!-- Mã để sinh viên tự vào lớp -->
+        <section class="card code-card" aria-labelledby="h-code">
+          <div>
+            <h2 id="h-code">Mã vào lớp</h2>
+            <p class="muted" id="code-note"></p>
+          </div>
+          <strong class="code" id="code"></strong>
+          <button type="button" class="btn sm" id="btn-copy">Chép lời mời</button>
+        </section>
+
         <section class="card" aria-labelledby="h-works">
           <div class="card-head"><h2 id="h-works">Bài đã giao</h2><a class="link" href="assignments.html">Soạn và chấm bài</a></div>
           <ul class="plain-list" id="works"></ul>
@@ -145,7 +155,7 @@
     </form>
   </dialog>
 
-  <!-- Sửa lớp, kết thúc lớp -->
+  <!-- Sửa lớp, đổi mã, kết thúc lớp -->
   <dialog class="modal small" id="dlg-edit" aria-labelledby="h-edit">
     <form id="form-edit" novalidate>
       <h2 id="h-edit">Sửa lớp</h2>
@@ -158,12 +168,14 @@
           <input id="c-note" type="text" maxlength="60" autocomplete="off" placeholder="Ví dụ: Thứ 2, ca 1, phòng 305">
           <span class="hint">Hiện dưới tên lớp để bạn khỏi nhầm các lớp với nhau.</span>
         </div>
+      <label class="switch"><input type="checkbox" id="c-open"> Cho sinh viên vào lớp bằng mã</label>
       <p class="err" role="alert" data-err></p>
       <div class="modal-actions">
         <button type="button" class="btn" data-close>Hủy</button>
         <button type="submit" class="btn primary">Lưu</button>
       </div>
       <div class="edit-more">
+        <button type="button" class="link" id="btn-code">Đổi mã mới</button>
         <button type="button" class="link bad" id="btn-end">Kết thúc lớp</button>
       </div>
     </form>
@@ -174,7 +186,7 @@
     <form id="form-add" novalidate>
       <div>
         <h2 id="h-add">Thêm sinh viên</h2>
-        <p class="muted">Dưới đây là các bạn đã có tài khoản mà chưa vào lớp nào.</p>
+        <p class="muted">Cách nhanh nhất: gửi mã <strong id="add-code"></strong> để cả lớp tự vào. Dưới đây là các bạn đã có tài khoản mà chưa vào lớp nào.</p>
       </div>
       <input id="add-q" type="search" placeholder="Tìm theo tên hoặc email" aria-label="Tìm sinh viên chưa có lớp">
       <div class="give-list" id="add-list"></div>

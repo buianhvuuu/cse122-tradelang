@@ -320,10 +320,17 @@ fieldset.card { border: 0; }
 .class-card dd { margin: 0; font-size: 26px; font-weight: 750; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .class-card dd.is-on { color: var(--color-warning); }
 .class-next { margin-top: auto; font-size: 14px; color: var(--color-text-muted); }
+.code-card { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; }
+.code-card > div { flex: 1 1 300px; }
+.code { font-size: 30px; font-weight: 780; letter-spacing: .12em; user-select: all; }
+.code-input { max-width: 240px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .why { color: var(--color-warning) !important; }
 .first-steps { display: grid; gap: 8px; max-width: 52ch; margin: 4px 0 6px; padding-left: 22px; text-align: left; }
 .first-steps li::marker { font-weight: 700; }
 .edit-more { display: flex; justify-content: space-between; gap: 16px; padding-top: 14px; border-top: 1px solid var(--color-border); }
+.join-note { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.join-note > :first-child { flex: 1 1 240px; }
+.notice.join-note { padding: 14px 18px; border-radius: 16px; background: var(--primary-soft); font-size: 15px; }
 
 /* Danh sách lớp để giao bài */
 .give-top { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; padding: 0 12px 10px; }

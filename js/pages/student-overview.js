@@ -109,7 +109,8 @@
       });
       if (due) items.unshift(todoRow('Ôn ' + due + ' flashcard', 'Các từ đến hạn ôn hôm nay', ['Đến hạn', 'warn'], 'flashcards.html'));
       TL.fillList(document.getElementById('todo-list'), items);
-      document.getElementById('todo-empty').hidden = items.length > 0;
+      document.getElementById('no-class').hidden = !!TL.classOf(user.id);
+      document.getElementById('todo-empty').hidden = items.length > 0 || !TL.classOf(user.id);
     }
   });
 })();
