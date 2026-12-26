@@ -7,7 +7,7 @@
   var seed = 0; // đổi mỗi lần luyện để câu nhiễu và thứ tự không lặp lại
   var fresh = 0; // số câu đã hiện ở lần vẽ trước
   var step, shown, chosen; // step: lượt đang chờ trả lời; shown: các lượt đã hiện
-  var tried; // các câu đã chọn sai ở lượt này, không cho chọn lại
+  var tried, missed; // tried: các câu đã chọn sai ở lượt này; missed: các lượt đã trả lời sai
 
   // Thứ tự: theo chủ đề rồi level, giống trang Bài học
   function pickDialog() {
@@ -36,13 +36,17 @@
     document.querySelectorAll('[data-role]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.role === me); });
     // Tình huống giảng viên viết cho người mua, nên vai người bán có câu riêng
     document.getElementById('situation').textContent = me === 'B' ? d.situation : 'Bạn là người bán trong tình huống "' + d.name + '". Đối tác là khách mua, hãy trả lời để giữ được khách.';
-    step = 0; fresh = 0; shown = []; tried = []; chosen = -1; seed = TL.newSeed();
+    step = 0; fresh = 0; shown = []; tried = []; missed = []; chosen = -1; seed = TL.newSeed();
     advance();
     document.getElementById('msg').hidden = true;
     document.getElementById('hint-box').hidden = true;
     draw();
   }
 
+  function drawScore() {
+    var total = d.turns.filter(function (t) { return t.r === me; }).length;
+    document.getElementById('talk-score').textContent = 'Đúng ngay lần đầu ' + (total - missed.length) + ' / ' + total + ' câu.';
+  }
   function draw() {
     var done = step >= d.turns.length;
     TL.fillList(document.getElementById('chat'), shown.map(function (i) {
@@ -58,6 +62,7 @@
     document.getElementById('answer').hidden = done;
     document.getElementById('finished').hidden = !done;
     document.getElementById('swap').textContent = 'Đổi sang vai ' + ROLE[me === 'B' ? 'S' : 'B'].toLowerCase();
+    if (done) drawScore();
     if (!done) {
       TL.fillList(document.getElementById('opts'), TL.dialogChoices(d, step, seed).map(function (text, i) {
         var b = TL.fromTemplate('tpl-opt', { key: 'ABC'[i], text: text });
@@ -140,6 +145,7 @@
       msg.querySelector('strong').textContent = 'Câu "' + text + '" chưa hợp.';
       msg.querySelector('span').textContent = TL.whyWrongReply(d, step, text);
       msg.hidden = false;
+      if (missed.indexOf(step) < 0) missed.push(step);
       tried.push(chosen); chosen = -1;
       draw();
       document.querySelector('#opts .opt:not(:disabled)').focus({ preventScroll: true }); // nút Gửi vừa bị khóa lại
