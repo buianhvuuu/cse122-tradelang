@@ -26,7 +26,9 @@
       if (best !== undefined) box.querySelector('[data-quiz]').textContent = 'Làm lại kiểm tra (cao nhất ' + best + '%)';
       var rows = TL.lessonsOf(t.id, lv).map(function (l) {
         var d = p.learned.indexOf(l.id) >= 0;
-        return lessonRow(l, l.title, d ? 'Đã học' : 'Chưa học', d ? 'ok' : '');
+        var li = lessonRow(l, l.title, d ? 'Đã học' : 'Chưa học', d ? 'ok' : '');
+        if (d) li.dataset.done = '1';
+        return li;
       });
       TL.fillList(box.querySelector('[data-lessons]'), rows);
       box.querySelector('[data-no-lesson]').hidden = rows.length > 0;
@@ -58,6 +60,16 @@
       }));
 
       if (asked) document.querySelector('#topic-tree details[open]').scrollIntoView({ block: 'center' });
+
+      document.getElementById('only-todo').addEventListener('change', function () {
+        var hide = this.checked;
+        document.querySelectorAll('#topic-tree [data-done]').forEach(function (el) { el.hidden = hide; });
+        document.querySelectorAll('#topic-tree [data-lessons]').forEach(function (ul) {
+          var all = ul.querySelectorAll('li').length;
+          var done = ul.querySelectorAll('li[data-done]').length;
+          ul.parentElement.querySelector('[data-all-done]').hidden = !(hide && all > 0 && all === done);
+        });
+      });
 
       // Trên 8 chủ đề thì thêm ô tìm; gõ không dấu cũng ra
       var find = document.getElementById('topic-find');
