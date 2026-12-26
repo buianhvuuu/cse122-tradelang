@@ -51,6 +51,9 @@
           <h1 id="c-title">Lớp</h1>
           <p class="muted" id="c-sub"></p>
         </div>
+        <div class="page-actions">
+          <button type="button" class="btn" id="btn-edit">Sửa lớp</button>
+        </div>
       </header>
 
       <!-- Trạng thái 1: Đang tải (khung xương) -->
@@ -62,7 +65,7 @@
       <!-- Trạng thái 2: Rỗng, không tìm thấy lớp -->
       <section class="card state" data-state="empty" hidden>
         <h2>Không tìm thấy lớp này</h2>
-        <p class="muted">Đường dẫn bị sai, hoặc lớp không phải của bạn.</p>
+        <p class="muted">Lớp có thể đã kết thúc.</p>
         <a class="btn primary" href="classes.html">Xem các lớp của tôi</a>
       </section>
 
@@ -123,6 +126,30 @@
       <td data-label="Học lần cuối" data-f="last"></td>
     </tr>
   </template>
+
+  <!-- Sửa lớp, kết thúc lớp -->
+  <dialog class="modal small" id="dlg-edit" aria-labelledby="h-edit">
+    <form id="form-edit" novalidate>
+      <h2 id="h-edit">Sửa lớp</h2>
+        <div class="field">
+          <label for="c-name">Tên lớp</label>
+          <input id="c-name" type="text" maxlength="40" autocomplete="off" placeholder="Ví dụ: TATM 01">
+        </div>
+        <div class="field">
+          <label for="c-note">Lịch học, phòng (không bắt buộc)</label>
+          <input id="c-note" type="text" maxlength="60" autocomplete="off" placeholder="Ví dụ: Thứ 2, ca 1, phòng 305">
+          <span class="hint">Hiện dưới tên lớp để bạn khỏi nhầm các lớp với nhau.</span>
+        </div>
+      <p class="err" role="alert" data-err></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close>Hủy</button>
+        <button type="submit" class="btn primary">Lưu</button>
+      </div>
+      <div class="edit-more">
+        <button type="button" class="link bad" id="btn-end">Kết thúc lớp</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="../../js/data.js"></script>
   <script src="../../js/api.js"></script>

@@ -88,6 +88,7 @@ js/pages/*.js  mỗi trang một file, tên khớp tên trang
   - Một giảng viên dạy nhiều lớp và chỉ thấy lớp của mình. Chọn lớp ở thanh trên cùng thì mọi trang đổi theo, mỗi tab nhớ lớp riêng. `?class=<id>` mở trang ở đúng lớp đó.
   - Một sinh viên ở một lớp tại một thời điểm. Chuyển lớp thì điểm và bài đã nộp đi theo. Bài hết hạn trước ngày vào lớp không tính là nợ.
   - Một đề giao cho nhiều lớp, mỗi lớp một hạn. Đề dùng chung nên sửa câu hỏi là sửa cho mọi lớp.
+  - Kết thúc lớp thì giữ điểm và mở lại được. Lớp chưa có sinh viên mới xóa hẳn được.
   - Quản trị viên xếp sinh viên vào lớp có sẵn.
   - Dữ liệu bản cũ (tên lớp nằm trong `group` của sinh viên) tự chuyển sang danh sách `classes` ở lần mở đầu tiên, xem `moveToClasses` trong js/data.js.
 - Hai bài tự luận giống hệt nhau (không kể hoa thường, dấu câu) thì lúc chấm có cảnh báo. Web không tự trừ điểm, và không bắt được bài đã sửa vài chữ

@@ -46,16 +46,35 @@
     TL.commit(dlg).then(function (ok) { if (ok) location.href = 'class.html?class=' + encodeURIComponent(c.id); });
   });
 
+  // ---------- Lớp đã kết thúc ----------
+  function drawEnded() {
+    var list = TL.classesOf(TL.me.id, true);
+    $('ended-box').hidden = !list.length;
+    $('ended-n').textContent = list.length;
+    TL.fillList($('ended'), list.map(function (c) {
+      var li = TL.fromTemplate('tpl-ended', { name: c.name, note: c.note, count: TL.students(c.id).length + ' sinh viên' });
+      li.querySelector('button').dataset.back = c.id;
+      return li;
+    }));
+  }
+  $('ended').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-back]');
+    if (!b) return;
+    TL.classById(b.dataset.back).ended = false;
+    TL.commit().then(function (ok) { if (ok) location.reload(); });
+  });
+
   TL.page({
     isEmpty: function () {
       if (TL.query('new')) { TL.setQuery({ new: '' }); setTimeout(openNew, 0); }
-      return !TL.myClasses().length;
+      return !TL.myClasses().length && !TL.classesOf(TL.me.id, true).length;
     },
     render: function () {
       cards = TL.myClasses().map(info);
       $('tools').hidden = cards.length <= MANY;
       $('help-hint').hidden = !cards.length;
       draw();
+      drawEnded();
     }
   });
 })();

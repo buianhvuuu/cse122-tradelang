@@ -87,6 +87,10 @@
         <ul class="class-grid" id="grid"></ul>
         <p class="card state" id="none" hidden>Không có lớp nào khớp. Thử gõ ít chữ hơn, không cần gõ dấu.</p>
         <p class="hint mt" id="help-hint">Cần để ý: sinh viên có điểm dưới 60%, quá hạn từ 2 bài hoặc nghỉ học từ 14 ngày. Mở lớp để xem lý do của từng bạn.</p>
+        <details class="card mt missing" id="ended-box" hidden>
+          <summary>Lớp đã kết thúc (<span id="ended-n"></span>)</summary>
+          <ul class="plain-list" id="ended"></ul>
+        </details>
       </div>
     </main>
   </div>
@@ -103,6 +107,9 @@
       </dl>
       <p class="class-next" data-f="next"></p>
     </li>
+  </template>
+  <template id="tpl-ended">
+    <li class="task-row"><div><strong data-f="name"></strong><p class="muted" data-f="note"></p></div><span data-f="count"></span><button type="button" class="btn sm">Mở lại</button></li>
   </template>
 
   <dialog class="modal small" id="dlg-new" aria-labelledby="h-new">
