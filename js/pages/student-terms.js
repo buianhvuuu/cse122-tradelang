@@ -1,7 +1,7 @@
 /* Sinh viên: tra cứu thuật ngữ. Khung trang + hộp thoại chi tiết ở pages/student/terms.html */
 (function () {
   var SIZE = 6;
-  var state = { q: '', topic: '', level: '', known: '', page: 1 };
+  var state = { q: '', topic: '', level: '', known: '', sort: '', page: 1 };
   var user, current = null; // current: thuật ngữ đang mở trong hộp thoại
   var form = document.getElementById('filters');
 
@@ -20,8 +20,14 @@
     });
   }
 
+  function sortTerms(list) {
+    if (state.sort === 'az') return list.slice().sort(function (a, b) { return a.en.localeCompare(b.en); });
+    if (state.sort === 'level') return list.slice().sort(function (a, b) { return a.level - b.level; });
+    return list;
+  }
+
   function draw() {
-    var list = filtered(), total = list.length, known = TL.knownTermIds(user.id);
+    var list = sortTerms(filtered()), total = list.length, known = TL.knownTermIds(user.id);
     state.page = Math.min(state.page, Math.max(1, Math.ceil(total / SIZE))); // đang ở trang cuối mà danh sách ngắn lại
     var rows = list.slice((state.page - 1) * SIZE, state.page * SIZE).map(function (t) {
       var li = TL.fromTemplate('tpl-term', { en: t.en, ipa: TL.ipa(t.en), pos: t.pos, vi: t.vi, ex: t.ex, topic: TL.topic(t.topic).short + ' · L' + t.level });
@@ -29,6 +35,9 @@
       TL.setBadge(li.querySelector('.badge'), mem[0], mem[1]);
       li.querySelector('[data-term]').dataset.term = t.id;
       li.querySelector('[data-say]').dataset.say = t.en;
+      var kBtn = li.querySelector('[data-known]');
+      kBtn.dataset.known = t.id;
+      kBtn.textContent = known.indexOf(t.id) >= 0 ? 'Bỏ đã thuộc' : 'Đã thuộc';
       return li;
     });
     TL.fillList(document.getElementById('term-list'), rows);
@@ -39,7 +48,7 @@
     var active = !!(state.q.trim() || state.topic || state.level || state.known), all = openTerms().length;
     document.getElementById('count').textContent = active ? total + ' / ' + all + ' thuật ngữ khớp bộ lọc' : all + ' thuật ngữ';
     document.querySelector('.result-bar [data-clear]').hidden = !active || !total; // không có kết quả thì đã có nút ở khối bên dưới
-    TL.setQuery({ q: state.q.trim(), topic: state.topic, level: state.level, known: state.known, page: state.page > 1 ? state.page : '' });
+    TL.setQuery({ q: state.q.trim(), topic: state.topic, level: state.level, known: state.known, sort: state.sort, page: state.page > 1 ? state.page : '' });
 
     var lockedN = TL.db.terms.length - openTerms().length, hint = document.getElementById('locked-hint');
     hint.hidden = !total || !lockedN;
@@ -78,7 +87,7 @@
       user = u;
       form.elements.topic.innerHTML = TL.topicOptions('', true);
       // Đọc bộ lọc từ địa chỉ trang; giá trị lạ thì ô nhập tự về "Tất cả"
-      ['q', 'topic', 'level', 'known'].forEach(function (k) { form.elements[k].value = TL.query(k); });
+      ['q', 'topic', 'level', 'known', 'sort'].forEach(function (k) { form.elements[k].value = TL.query(k); });
       if (!form.elements.topic.value) form.elements.topic.value = '';
       ['level', 'known'].forEach(function (k) { if (!form.querySelector('[name=' + k + ']:checked')) form.elements[k].value = ''; });
       read();
@@ -94,7 +103,7 @@
   // ---------- Sự kiện (gắn 1 lần) ----------
   form.addEventListener('submit', function (e) { e.preventDefault(); });
   function read() {
-    ['q', 'topic', 'level', 'known'].forEach(function (k) { state[k] = form.elements[k].value; });
+    ['q', 'topic', 'level', 'known', 'sort'].forEach(function (k) { state[k] = form.elements[k].value; });
     state.page = 1;
   }
   form.addEventListener('input', function () { read(); draw(); });
@@ -107,7 +116,13 @@
   });
   document.getElementById('term-list').addEventListener('click', function (e) {
     var b = e.target.closest('[data-term]');
-    if (b) openTerm(b.dataset.term);
+    if (b) { openTerm(b.dataset.term); return; }
+    var k = e.target.closest('[data-known]');
+    if (k) {
+      var id = k.dataset.known;
+      TL.setKnown(user.id, id, TL.knownTermIds(user.id).indexOf(id) < 0);
+      draw();
+    }
   });
   document.getElementById('dt-known').addEventListener('click', function () {
     TL.setKnown(user.id, current.id, TL.knownTermIds(user.id).indexOf(current.id) < 0);
