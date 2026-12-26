@@ -35,6 +35,8 @@ TL.page({
     var todos = [];
     var pending = TL.pendingCount();
     if (pending > 0) todos.push({ text: pending + ' bài nộp đang chờ chấm', cta: 'Chấm ngay', href: 'assignments.html?pending=1', kind: 'warn' });
+    var tries = TL.waitingTries().length;
+    if (tries > 0) todos.push({ text: tries + ' bài luyện thi có phần tự viết chờ chấm', cta: 'Chấm ngay', href: 'practice.html?wait=1', kind: 'warn' });
     topics.forEach(function (c) {
       var pct = students ? Math.round(c.done / students * 100) : 0;
       if (!c.assignments) todos.push({ text: 'Chủ đề "' + c.topic.name + '" chưa có bài tập nào', cta: 'Soạn bài tập', href: 'assignments.html?new=1', kind: 'warn' });

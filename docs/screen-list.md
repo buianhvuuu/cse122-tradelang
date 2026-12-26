@@ -44,6 +44,7 @@ Các dòng 8-12 chưa vẽ trong Canva, làm thêm để học chạy đủ lu�
 | 5 | Phân tích lớp | 14 | 37 | `teacher/analytics.html` |
 | 6 | Glossary - tab Hội thoại (có hộp sửa hội thoại) | 15 | 38 | `teacher/glossary.html` |
 | 7 | Glossary - tab Bài học (có hộp sửa bài học) | 16 | 39 | `teacher/glossary.html` |
+| 8 | Chấm bài luyện thi (làm thêm) | - | - | `teacher/practice.html` |
 
 Glossary là một trang có 3 tab nên dòng 3, 6, 7 cùng một file HTML.
 

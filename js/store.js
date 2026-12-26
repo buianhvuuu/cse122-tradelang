@@ -550,6 +550,9 @@
   TL.triesOf = function (uid, examId) { // mới nhất đứng đầu
     return TL.db.examTries.filter(function (t) { return t.userId === uid && (!examId || t.examId === examId); });
   };
+  // Làm lại rồi thì chỉ cần chấm lượt mới nhất, giảng viên không phải chấm cả chuỗi lượt cũ
+  TL.tryWaits = function (t) { return t.wait && !t.graded && TL.triesOf(t.userId, t.examId)[0] === t; };
+  TL.waitingTries = function () { return TL.db.examTries.filter(function (t) { return TL.inClass(t.userId) && TL.tryWaits(t); }); };
 
   // ---------- Lớp học ----------
   // Lớp là một chữ ghi ở từng sinh viên (user.group), quản trị viên xếp ở trang Người dùng.

@@ -74,6 +74,7 @@
       return TL.dueCards(u.id);
     },
     grade: function () { return TL.pendingCount(); },
+    practice: function () { return TL.waitingTries().length; }, // bài luyện thi có phần tự viết chờ chấm
     approve: function () { return TL.db.users.filter(function (x) { return x.status === 'pending'; }).length; }
   };
   function drawBadges() {

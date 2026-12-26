@@ -268,7 +268,7 @@
     // Bản cũ chưa có lớp học và lời khen
     if (!db.users.some(function (u) { return u.group !== undefined; })) assignClasses(db.users);
     if (!db.kudos) db.kudos = [];
-    if (!db.examTries) db.examTries = []; // bản cũ chưa có mục Luyện thi
+    if (!db.examTries) { db.examTries = sampleTries(db.users); shiftDates(db.examTries, ['at'], daysFromSeed()); } // bản cũ chưa có mục Luyện thi
     db.lessons.forEach(function (l) {
       if (OLD_TITLES[l.id] === l.title) l.title = LESSONS[l.id.slice(2) - 1][2];
     });
@@ -554,6 +554,24 @@
     users.filter(function (u) { return u.role === 'student'; }).forEach(function (u, i) { u.group = 'Lớp 0' + (i % 3 + 1); });
   }
 
+  // Bài luyện thi mẫu, để trang của giảng viên có bài chờ chấm và số liệu. Đáp án trắc nghiệm: 0 là đúng (js/exams/nego.js).
+  function sampleTries(users) {
+    function mcq(ids, picks) { var a = {}; ids.split(' ').forEach(function (id, i) { if (picks[i] !== '-') a[id] = Number(picks[i]); }); return a; }
+    var FULL = 'm1 m2 m3 m4 m5 m6 m7 m8 c1 c2 c3 c4 c5 c6 r1 r2 r3 r4 r5', LISTEN = 'a1 a2 a3 b1 b2 b3 b4';
+    return [
+      ['nego', 'u-nam', iso(25, 8, 40), 31, mcq(FULL, '0001020100120000112'), { w1: 'you will order 1,000 units, we will reduce the price.', w2: 'must be paid before Friday.', w3: 'you send us the contract today?', w4: 'is more high than our price.', p1: 'Your price is over our budget, so we have to say no.', p2: 'If the goods arrive late, you must pay a penalty.' }],
+      ['nego', 'u-ha', iso(24, 20, 15), 27, mcq(FULL, '0000000000000000012'), { w1: 'you order 1,000 units, we will reduce the price.', w2: 'must be paid by the buyer before Friday.', w3: 'you please send us the contract today?', w4: 'is higher than ours.', p1: 'We are not able to pay this price. It is too high for us.', p2: 'You will be fined for late delivery.' }],
+      ['nego', 'u-quan', iso(24, 15, 5), 35, mcq(FULL, '020110110012001121-'), { w1: 'you ordered 1,000 units, we will reduce the price.', w2: 'must paid before Friday.', w3: 'you to send us the contract today?', p1: 'We cannot accept your price because it is above our budget.' }],
+      ['nego-write', 'u-lan', iso(25, 7, 20), 0, {}, { g1: 'must be signed.', g2: 'you confirm today, we can deliver next week.', g3: 'you tell us your delivery date?', g4: 'hear from you soon.', h1: 'Dear Mr. Brown,\nThank you for your quotation. Your bags are very nice, but the price is too high for our budget.\nIf you will give us 11 dollars for one bag, we will order 800 bags. Please tell me when can you deliver the bags to Hai Phong.\nI look forward to hearing from you.\nBest regards,\nLan' }],
+      ['nego-listen', 'u-bao', iso(23, 21, 10), 0, mcq(LISTEN, '0100210'), { d1: '417', d2: '11 March', d3: 'Da Nang' }],
+      ['nego-listen', 'u-manh', iso(23, 19, 30), 0, mcq(LISTEN, '0000120'), { d1: '417', d2: '18 March', d3: 'Hai Phong' }]
+    ].filter(function (x) { return users.some(function (u) { return u.id === x[1]; }); }).map(function (x, i) {
+      var listen = x[0] === 'nego-listen'; // bài nghe máy chấm hết
+      return { id: 'x-' + (i + 1), examId: x[0], userId: x[1], studentName: users.filter(function (u) { return u.id === x[1]; })[0].name, at: x[2], used: x[3],
+        answers: Object.assign(x[4], x[5]), wait: !listen, graded: false, given: {}, feedback: '' };
+    });
+  }
+
   function buildSubmissions(users, assignments, ability) {
     var r = rng(77);
     var students = users.filter(function (u) { return u.role === 'student' && u.status !== 'locked'; });
@@ -740,6 +758,8 @@
     var days = daysFromSeed();
     shiftDates(assignments, ['due', 'updated'], days);
     shiftDates(submissions, ['at'], days);
+    var examTries = sampleTries(users);
+    shiftDates(examTries, ['at'], days);
     shiftDates(users, ['created'], days);
     shiftDates(lessons, ['updated'], days);
     shiftDates(Object.keys(progress).map(function (id) { return progress[id]; }), ['seen'], days);
@@ -749,7 +769,7 @@
       settings: { name: 'TradeLang', email: 'hotro@tradelang.com', allowRegister: true, teacherNeedsApproval: true, passScore: 70 },
       topics: topics, terms: terms, lessons: lessons, dialogs: dialogs,
       assignments: assignments, submissions: submissions, users: users,
-      progress: progress, logs: [], kudos: [], examTries: [], rules: 2, // rules: xem cuối store.js
+      progress: progress, logs: [], kudos: [], examTries: examTries, rules: 2, // rules: xem cuối store.js
       front: { student: FRONT_STUDENT, teacher: FRONT_TEACHER },
       session: null
     };

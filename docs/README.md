@@ -39,7 +39,7 @@ pages/index.html, pages/guest-terms.html, pages/guest-dialog.html   Khách
 pages/login.html, pages/register.html                                Đăng nhập, đăng ký
 pages/student/   overview, lessons, lesson, terms, dialog, quiz, practice, dictation, assignments, assignment, flashcards
                 (lesson: học theo 5 bước; bài có dưới 2 thuật ngữ thì chỉ đọc văn bản mẫu)
-pages/teacher/   overview, glossary (3 tab), theory, assignments, analytics
+pages/teacher/   overview, glossary (3 tab), theory, practice, assignments, analytics
 pages/admin/     overview, users, settings
 css/style.css       màu, font và giao diện chung (không viết CSS inline trong HTML/JS)
 css/theme.css       phông chữ, biểu tượng, chuyển động, ô tìm nhanh; nạp sau style.css

@@ -354,9 +354,12 @@ a.card.card-link:hover { border-color: #7db7b8; }
 .ex-ans .pre { white-space: pre-line; }
 .ex-ans mark { background: var(--bad-soft); color: var(--color-danger); border-radius: 4px; padding: 0 3px; }
 .ex-mark { float: right; margin-left: 12px; font-size: 14px; font-weight: 650; }
-.ex-more summary { width: max-content; max-width: 100%; padding: 6px 0; color: var(--sea); font-weight: 600; cursor: pointer; }
+.ex-key summary, .ex-more summary { width: max-content; max-width: 100%; padding: 6px 0; color: var(--sea); font-weight: 600; cursor: pointer; }
+.ex-pad { padding: 16px 20px 6px; }
+.card-head > select { width: auto; max-width: 100%; }
 .ex-audio .bar { flex: 1 1 140px; }
 #x-part > .muted { margin-bottom: 10px; }
+.ex-give label { flex: none; }
 /* Chép chính tả */
 #d-form label { display: block; margin-bottom: 8px; }
 #d-form textarea { font-size: 18px; }
@@ -370,6 +373,8 @@ a.card.card-link:hover { border-color: #7db7b8; }
 .d-en { font-size: 20px; font-weight: 650; }
 #d-say mark { background: var(--bad-soft); color: var(--color-danger); border-radius: 4px; padding: 0 3px; }
 @media (hover: none) { .d-keys { display: none; } }
+.ex-give { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.ex-give input { width: 90px; }
 @media (max-width: 900px) {
   .ex-cols { grid-template-columns: minmax(0, 1fr); }
   .ex-cols > .ex-text { position: static; max-height: none; }

@@ -1,6 +1,6 @@
 # Luyện thi
 
-Hiện có chủ đề Đàm phán hợp đồng. Thêm chủ đề khác: viết `js/exams/<chủ đề>.js` theo mẫu `nego.js` rồi nạp file đó ở 2 trang `student/practice`, `student/dictation`.
+Hiện có chủ đề Đàm phán hợp đồng. Thêm chủ đề khác: viết `js/exams/<chủ đề>.js` theo mẫu `nego.js` rồi nạp file đó ở 3 trang `student/practice`, `student/dictation`, `teacher/practice`.
 
 | Bài | Gồm | Thời gian |
 |---|---|---|
@@ -15,6 +15,7 @@ Mỗi bài thang 10 điểm, riêng chép chính tả không tính điểm.
 ## Ai chấm
 - Máy chấm: trắc nghiệm, đục lỗ, bài đọc, điền thông tin, và câu viết lại khớp một đáp án có sẵn.
 - Giảng viên chấm: paraphrase, email, và câu viết lại không khớp đáp án nào (có thể đúng theo cách khác). Máy chỉ gợi ý câu đó đủ ý chưa, không tự cho điểm.
+- Làm lại nhiều lượt thì giảng viên chỉ phải chấm lượt mới nhất.
 
 ## Chép chính tả
 Theo cách làm của Daily Dictation: nghe một câu, gõ lại, sai thì hiện phần đã đúng cùng một từ kế tiếp, phần còn lại che bằng dấu sao. Hoa thường, dấu câu, viết tắt và cách viết số không tính lỗi.
