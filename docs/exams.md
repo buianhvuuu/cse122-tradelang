@@ -15,7 +15,7 @@ Hiện có chủ đề Đàm phán hợp đồng. Thêm chủ đề khác: viế
 Mỗi bài thang 10 điểm, riêng chép chính tả không tính điểm.
 
 ## Giao cho lớp
-Giảng viên giao một bài luyện cho một lớp hay mọi sinh viên, có hạn nộp. Bài nộp là lượt làm đầu tiên sau lúc giao, các lượt làm lại không tính vì sinh viên đã xem đáp án. Hết hạn vẫn nộp được, ghi là nộp muộn.
+Giảng viên giao một bài luyện hoặc phần chép chính tả cho một lớp hay mọi sinh viên, có hạn nộp. Bài nộp là lượt làm đầu tiên sau lúc giao, các lượt làm lại không tính vì sinh viên đã xem đáp án. Hết hạn vẫn nộp được, ghi là nộp muộn. Chép chính tả tính là nộp khi chép hết các câu, kết quả là số câu đúng ngay lần kiểm tra đầu.
 
 ## Ai chấm
 - Máy chấm: trắc nghiệm, đục lỗ, bài đọc, điền thông tin, và câu viết lại khớp một đáp án có sẵn.

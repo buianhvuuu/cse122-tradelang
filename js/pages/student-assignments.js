@@ -13,9 +13,9 @@
       score: hasScore ? s.score + ' / ' + TL.totalPoints(a) : '—', href: 'assignment.html?id=' + encodeURIComponent(a.id) };
   }
   function taskRow(u, k) {
-    var r = TL.taskDone(u.id, k), exam = TL.exam(k.examId), m = r && exam ? TL.markExam(exam, r) : null;
+    var r = TL.taskDone(u.id, k), exam = TL.exam(k.examId), m = r && !k.dict && exam ? TL.markExam(exam, r) : null;
     return { title: k.title, sub: 'Bài luyện, chỉ tính lượt làm đầu tiên', due: k.due, ws: TL.taskStatus(u.id, k), done: r, locked: false,
-      score: !r ? '—' : m && !m.open ? TL.point(m.got) + ' / ' + TL.point(m.total) : '—', href: TL.taskLink(u.id, k) };
+      score: !r ? '—' : k.dict ? r.right + ' / ' + k.lines + ' câu' : m && !m.open ? TL.point(m.got) + ' / ' + TL.point(m.total) : '—', href: TL.taskLink(u.id, k) };
   }
   // Việc phải làm lên đầu, rồi bài đã nộp, bài chưa mở khóa xuống cuối. Trong mỗi nhóm hạn gần nhất đứng trước.
   function rank(x) { return x.locked ? 2 : x.done ? 1 : 0; }

@@ -761,7 +761,7 @@
     shiftDates(submissions, ['at'], days);
     var examTries = sampleTries(users);
     shiftDates(examTries, ['at'], days);
-    var examTasks = [{ id: 'k-1', examId: 'nego-listen', title: 'Luyện nghe: Đàm phán hợp đồng', group: users.filter(function (u) { return u.id === 'u-bao'; })[0].group, due: iso(30, 0, 0).slice(0, 10), at: iso(23, 8, 0) }];
+    var examTasks = [{ id: 'k-1', examId: 'nego-listen', dict: false, lines: 0, title: 'Luyện nghe: Đàm phán hợp đồng', group: users.filter(function (u) { return u.id === 'u-bao'; })[0].group, due: iso(30, 0, 0).slice(0, 10), at: iso(23, 8, 0) }];
     shiftDates(examTasks, ['at', 'due'], days);
     shiftDates(users, ['created'], days);
     shiftDates(lessons, ['updated'], days);

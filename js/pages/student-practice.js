@@ -26,8 +26,8 @@
       .then(function (yes) { if (yes) start(e); });
   }
   // Bài này đang được giao mà chưa nộp thì nhắc hạn ngay ở dòng đó
-  function dueText(e) {
-    var k = TL.todoTasks(user.id).filter(function (x) { return x.examId === e.id; })[0];
+  function dueText(e, dict) {
+    var k = TL.todoTasks(user.id).filter(function (x) { return x.examId === e.id && !!x.dict === dict; })[0];
     return k ? 'Giảng viên giao, hạn nộp ' + TL.fmtDate(k.due) + '. ' : '';
   }
   function row(e) {
@@ -39,7 +39,7 @@
     var info = e.skill === 'full'
       ? sizeOf(e) + ', ' + e.minutes + ' phút: ' + e.parts.map(function (p) { return p.name.toLowerCase(); }).join(', ') + '.'
       : sizeOf(e) + ', không tính giờ: ' + e.parts.map(function (p) { return p.name.charAt(0).toLowerCase() + p.name.slice(1); }).join('; ') + '.';
-    var li = TL.fromTemplate('tpl-set', { name: e.skill === 'full' ? TL.SKILLS.full : 'Luyện ' + TL.SKILLS[e.skill].toLowerCase(), info: info, past: dueText(e) + (doing ? 'Đang làm dở. ' : '') + past });
+    var li = TL.fromTemplate('tpl-set', { name: e.skill === 'full' ? TL.SKILLS.full : 'Luyện ' + TL.SKILLS[e.skill].toLowerCase(), info: info, past: dueText(e, false) + (doing ? 'Đang làm dở. ' : '') + past });
     li.querySelector('.ico').classList.add(ICON[e.skill]);
     if (e.skill === 'full') li.classList.add('ex-full');
     var old = li.querySelector('[data-old]'), b = li.querySelector('.btn');
@@ -54,7 +54,7 @@
   // Chép chính tả đi sau bài nghe của cùng đoạn: chép trước là biết hết đáp án
   function dictRow(e) {
     var all = TL.dictClips(e).reduce(function (n, c) { return n + c.lines.length; }, 0), saved = (TL.progress(user.id).dict || {})[e.id] || {}, n = Object.keys(saved).length;
-    var li = TL.fromTemplate('tpl-set', { name: 'Chép chính tả', info: all + ' câu lấy từ bài nghe ở trên: nghe từng câu, gõ lại, sai đâu sửa đó.', past: n ? 'Đã chép ' + n + ' / ' + all + ' câu.' : '' });
+    var li = TL.fromTemplate('tpl-set', { name: 'Chép chính tả', info: all + ' câu lấy từ bài nghe ở trên: nghe từng câu, gõ lại, sai đâu sửa đó.', past: dueText(e, true) + (n ? 'Đã chép ' + n + ' / ' + all + ' câu.' : '') });
     var b = li.querySelector('.btn');
     li.querySelector('.ico').classList.add('i-write');
     b.textContent = n >= all ? 'Xem kết quả' : n ? 'Làm tiếp' : 'Bắt đầu';

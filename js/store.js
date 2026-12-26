@@ -556,25 +556,29 @@
   TL.waitingTries = function () { return TL.db.examTries.filter(function (t) { return TL.inClass(t.userId) && TL.tryWaits(t); }); };
 
   // ---------- Bài luyện giảng viên giao ----------
-  // TL.db.examTasks: { id, examId, title, group: lớp ('' = mọi sinh viên), due, at: lúc giao }.
+  // TL.db.examTasks: { id, examId, dict: true nếu là chép chính tả, lines: số câu phải chép, title, group: lớp ('' = mọi sinh viên), due, at: lúc giao }.
   // Không cất bài nộp riêng: bài nộp là lượt làm đầu tiên kể từ lúc giao (lượt sau đã xem đáp án nên không tính).
+  // Chép chính tả: progress.dictDone[mã đề] = [{ at, right }], mỗi lần chép hết là một dòng.
   TL.taskFor = function (k, uid) { var u = TL.user(uid); return !!u && (!k.group || u.group === k.group); };
   TL.tasksOf = function (uid) { return TL.db.examTasks.filter(function (k) { return TL.taskFor(k, uid); }); };
   TL.taskDone = function (uid, k) {
+    if (k.dict) return ((TL.progress(uid).dictDone || {})[k.examId] || []).filter(function (r) { return r.at >= k.at; })[0] || null;
     return TL.triesOf(uid, k.examId).filter(function (t) { return t.at >= k.at; }).pop() || null; // cũ nhất đứng cuối
   };
-  TL.taskOfTry = function (t) { return TL.tasksOf(t.userId).filter(function (k) { return k.examId === t.examId && TL.taskDone(t.userId, k) === t; })[0] || null; };
+  TL.taskOfTry = function (t) { return TL.tasksOf(t.userId).filter(function (k) { return !k.dict && k.examId === t.examId && TL.taskDone(t.userId, k) === t; })[0] || null; };
   // 'todo' | 'draft' | 'submitted' | 'graded', cùng tên với bài tập thường
   TL.taskStatus = function (uid, k) {
-    var p = TL.progress(uid), r = TL.taskDone(uid, k);
+    var p = TL.progress(uid), r = TL.taskDone(uid, k), n;
     if (r) return r.wait && !r.graded ? 'submitted' : 'graded';
-    return p.exams && p.exams[k.examId] ? 'draft' : 'todo';
+    if (!k.dict) return p.exams && p.exams[k.examId] ? 'draft' : 'todo';
+    n = Object.keys((p.dict || {})[k.examId] || {}).length;
+    return n && n < k.lines ? 'draft' : 'todo';
   };
   TL.todoTasks = function (uid) { return TL.tasksOf(uid).filter(function (k) { return !TL.taskDone(uid, k); }).sort(function (a, b) { return a.due < b.due ? -1 : 1; }); };
   // Trang mở ra khi bấm vào bài luyện được giao
   TL.taskLink = function (uid, k) {
-    var r = TL.taskDone(uid, k);
-    return r ? 'practice.html?try=' + encodeURIComponent(r.id) : 'practice.html?start=' + encodeURIComponent(k.examId);
+    var r = TL.taskDone(uid, k), id = encodeURIComponent(k.examId);
+    return k.dict ? 'dictation.html?id=' + id : r ? 'practice.html?try=' + encodeURIComponent(r.id) : 'practice.html?start=' + id;
   };
 
   // ---------- Lớp học ----------

@@ -34,13 +34,15 @@
     $('k-info').textContent = groupName(k) + ', hạn nộp ' + TL.fmtDate(k.due) + ', giao ' + TL.fmtDM(k.at);
     $('k-yes-n').textContent = 'Đã nộp: ' + yes.length;
     TL.fillList($('k-yes'), yes.map(function (x) {
-      var li = el('li', 'task-row'), who = el('div'), m = TL.markExam(exam, x[1]);
+      var li = el('li', 'task-row'), who = el('div'), m = k.dict ? null : TL.markExam(exam, x[1]);
       who.append(el('strong', '', x[0].name), el('p', 'muted', 'Nộp ' + TL.fmtDM(x[1].at) + (TL.isLate(x[1], k) ? ', muộn' : '')));
-      li.append(who, el('span', '', TL.point(m.got) + ' / ' + TL.point(m.total) + (m.open ? ' · chờ chấm' : '')));
-      var b = el('button', 'btn sm', m.open ? 'Chấm' : 'Xem bài');
-      b.type = 'button';
-      b.addEventListener('click', function () { $('dlg-task').close(); openGrade(x[1].id); });
-      li.append(b);
+      li.append(who, el('span', '', k.dict ? 'Đúng ngay ' + x[1].right + ' / ' + k.lines + ' câu' : TL.point(m.got) + ' / ' + TL.point(m.total) + (m.open ? ' · chờ chấm' : '')));
+      if (!k.dict) {
+        var b = el('button', 'btn sm', m.open ? 'Chấm' : 'Xem bài');
+        b.type = 'button';
+        b.addEventListener('click', function () { $('dlg-task').close(); openGrade(x[1].id); });
+        li.append(b);
+      }
       return li;
     }));
     $('k-no-box').hidden = !no.length;
@@ -53,7 +55,7 @@
     S.task = id || null;
     $('h-give').textContent = $('t-save').textContent = k ? 'Sửa hạn nộp' : 'Giao bài luyện';
     if (k) $('t-save').textContent = 'Lưu';
-    $('t-exam').value = k ? k.examId : $('t-exam').options[0].value;
+    $('t-exam').value = k ? k.examId + (k.dict ? '|dict' : '') : $('t-exam').options[0].value;
     var c = k ? k.group : TL.classPicked();
     $('t-class').value = c === '-' ? '' : c;
     $('t-exam').disabled = $('t-class').disabled = !!k; // đã có người nộp theo bài và lớp này, chỉ đổi hạn
@@ -74,13 +76,13 @@
   });
   $('form-give').addEventListener('submit', function (e) {
     e.preventDefault();
-    var dlg = $('dlg-give'), k = S.task && task(S.task), exam = TL.exam($('t-exam').value), group = $('t-class').value, due = $('t-due').value;
+    var dlg = $('dlg-give'), k = S.task && task(S.task), pick = $('t-exam').value.split('|'), exam = TL.exam(pick[0]), dict = pick[1] === 'dict', group = $('t-class').value, due = $('t-due').value;
     if (!due || (due < TL.today() && !(k && k.due === due))) { TL.dialogError(dlg, 'Chọn hạn nộp từ hôm nay trở đi.'); $('t-due').focus(); return; }
     // Hai bài giống nhau cùng còn hạn cho một sinh viên thì một lần nộp tính cho cả hai, dễ rối
-    var same = TL.db.examTasks.filter(function (x) { return x !== k && x.examId === exam.id && x.due >= TL.today() && (!x.group || !group || x.group === group); })[0];
+    var same = TL.db.examTasks.filter(function (x) { return x !== k && x.examId === exam.id && !!x.dict === dict && x.due >= TL.today() && (!x.group || !group || x.group === group); })[0];
     if (same) { TL.dialogError(dlg, 'Bài này đang giao cho ' + (same.group || 'tất cả sinh viên') + ', hạn ' + TL.fmtDate(same.due) + '. Bạn sửa hạn ở bài đó nhé.'); return; }
     if (k) k.due = due;
-    else TL.db.examTasks.push({ id: TL.nextId('k-'), examId: exam.id, title: exam.name, group: group, due: due, at: TL.nowIso() });
+    else TL.db.examTasks.push({ id: TL.nextId('k-'), examId: exam.id, dict: dict, lines: dict ? lineCount(exam) : 0, title: nameOf(exam, dict), group: group, due: due, at: TL.nowIso() });
     TL.commit(dlg).then(function (ok) {
       if (!ok) return;
       dlg.close();
@@ -88,6 +90,8 @@
       TL.toast(k ? 'Đã đổi hạn nộp' : 'Đã giao cho ' + (group || 'tất cả sinh viên'), 'ok');
     });
   });
+  function lineCount(exam) { return TL.dictClips(exam).reduce(function (n, c) { return n + c.lines.length; }, 0); }
+  function nameOf(exam, dict) { return dict ? 'Chép chính tả: ' + TL.topic(exam.topic).name : exam.name; }
 
   // ---------- Bài đã nộp ----------
   function drawSubs() {
@@ -210,7 +214,10 @@
     isEmpty: function () { return !TL.EXAMS.length; },
     render: function () {
       TL.EXAMS.forEach(function (e) { $('pick-exam').add(new Option(e.name, e.id)); });
-      TL.EXAMS.forEach(function (e) { $('t-exam').add(new Option(e.name, e.id)); });
+      TL.EXAMS.forEach(function (e) {
+        $('t-exam').add(new Option(e.name, e.id));
+        if (e.skill === 'listen') $('t-exam').add(new Option(nameOf(e, true), e.id + '|dict'));
+      });
       [''].concat(TL.classNames()).forEach(function (c) { $('t-class').add(new Option(c || 'Tất cả sinh viên', c)); });
       drawTasks();
       drawSubs();

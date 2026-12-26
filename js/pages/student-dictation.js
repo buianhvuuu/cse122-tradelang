@@ -76,7 +76,12 @@
   function finish(kind) {
     var l = now(), box = el('div', 'd-done');
     open = true;
-    if (!saved()[l.id] || queue !== lines) saved()[l.id] = kind; // chép lại câu cũ thì giữ kết quả lần đầu, trừ khi đang luyện lại câu yếu
+    var first = !saved()[l.id];
+    if (first || queue !== lines) saved()[l.id] = kind; // chép lại câu cũ thì giữ kết quả lần đầu, trừ khi đang luyện lại câu yếu
+    if (first && lines.every(function (x) { return saved()[x.id]; })) { // vừa chép hết: ghi một lần hoàn thành, để tính cho bài được giao
+      var p = TL.progress(user.id), all = p.dictDone = p.dictDone || {};
+      (all[exam.id] = all[exam.id] || []).push({ at: TL.nowIso(), right: lines.filter(function (x) { return saved()[x.id] === 1; }).length });
+    }
     TL.markSeen(user.id);
     TL.save();
     box.append(el('p', kind === 3 ? 'muted' : 'is-right', kind === 1 ? 'Đúng ngay lần đầu.' : kind === 2 ? 'Đúng rồi.' : 'Đáp án:'));
@@ -131,6 +136,10 @@
     $('result').hidden = false;
     $('d-score').textContent = 'Đúng ngay lần đầu ' + (lines.length - weak.length) + ' / ' + lines.length + ' câu';
     $('d-sub').textContent = weak.length ? (weak.length - skip) + ' câu phải sửa mới đúng, ' + skip + ' câu bỏ qua. Luyện lại những câu này là đỡ tốn thời gian nhất.' : 'Bạn nghe được hết rồi. Thử nghe cả bài mà không nhìn lời thoại nhé.';
+    var task = TL.todoTasks(user.id).filter(function (k) { return k.dict && k.examId === exam.id; })[0];
+    if (task) $('d-sub').textContent = 'Đây là kết quả trước khi giảng viên giao bài này. Bấm "Chép lại từ đầu" để nộp, hạn ' + TL.fmtDate(task.due) + '.';
+    $('d-again').classList.toggle('primary', !!task);
+    $('d-weak').classList.toggle('primary', !task);
     $('d-weak').hidden = !weak.length;
     $('d-weak').textContent = 'Luyện lại ' + weak.length + ' câu';
     $('d-weak').onclick = function () { queue = weak; begin(0); };
