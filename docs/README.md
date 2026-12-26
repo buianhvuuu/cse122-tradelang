@@ -52,6 +52,9 @@ js/guides.js   ghép nội dung 5 bước của một bài: máy tự dựng, nh
 js/guides/*.js nội dung soạn sẵn cho 24 bài, mỗi chủ đề một file
 js/replies.js  câu trả lời sai trong trang Hội thoại (cả vai mua và vai bán) và lý do sai
 js/grade.js    chấm câu tự viết trong bài 5 bước: dò ý, bắt lỗi chính tả
+js/exams.js    luyện thi: cách chấm, cách hiện đề và lời giải (xem docs/exams.md)
+js/exams/*.js  nội dung đề, mỗi chủ đề một file
+tools/         kiểm tra nội dung đề
 js/api.js      mock API: tải và lưu dữ liệu, hiện cất trong localStorage (xem docs/api.md)
 js/store.js    bản dữ liệu trang đang dùng + các hàm tính (mở level, điểm, tiến độ)
 js/csv.js      đọc, ghi file CSV (nhập thuật ngữ, xuất bảng điểm)
