@@ -1,5 +1,6 @@
 /* Sinh viên: Bài tập, phần Tự luyện. Khung trang ở pages/student/practice.html, cách chấm ở js/exams.js
      practice.html               danh sách đề và bài luyện
+     practice.html?start=<mã đề> mở từ bài được giao: làm tiếp nếu đang dở, chưa thì hỏi bắt đầu
      practice.html?do=<mã đề>    đang làm. Câu trả lời tự lưu, tải lại trang vẫn làm tiếp được, đồng hồ không dừng
      practice.html?try=<mã bài>  kết quả một lượt đã nộp */
 (function () {
@@ -24,6 +25,11 @@
     TL.confirm({ title: 'Bắt đầu làm đề?', message: 'Bạn có ' + e.minutes + ' phút cho ' + sizeOf(e) + '. Đồng hồ chạy cả khi bạn rời trang, hết giờ thì bài tự nộp.', ok: 'Bắt đầu', cancel: 'Để sau' })
       .then(function (yes) { if (yes) start(e); });
   }
+  // Bài này đang được giao mà chưa nộp thì nhắc hạn ngay ở dòng đó
+  function dueText(e) {
+    var k = TL.todoTasks(user.id).filter(function (x) { return x.examId === e.id; })[0];
+    return k ? 'Giảng viên giao, hạn nộp ' + TL.fmtDate(k.due) + '. ' : '';
+  }
   function row(e) {
     var tries = TL.triesOf(user.id, e.id), doing = drafts()[e.id], past = '';
     if (tries.length) {
@@ -33,7 +39,7 @@
     var info = e.skill === 'full'
       ? sizeOf(e) + ', ' + e.minutes + ' phút: ' + e.parts.map(function (p) { return p.name.toLowerCase(); }).join(', ') + '.'
       : sizeOf(e) + ', không tính giờ: ' + e.parts.map(function (p) { return p.name.charAt(0).toLowerCase() + p.name.slice(1); }).join('; ') + '.';
-    var li = TL.fromTemplate('tpl-set', { name: e.skill === 'full' ? TL.SKILLS.full : 'Luyện ' + TL.SKILLS[e.skill].toLowerCase(), info: info, past: (doing ? 'Đang làm dở. ' : '') + past });
+    var li = TL.fromTemplate('tpl-set', { name: e.skill === 'full' ? TL.SKILLS.full : 'Luyện ' + TL.SKILLS[e.skill].toLowerCase(), info: info, past: dueText(e) + (doing ? 'Đang làm dở. ' : '') + past });
     li.querySelector('.ico').classList.add(ICON[e.skill]);
     if (e.skill === 'full') li.classList.add('ex-full');
     var old = li.querySelector('[data-old]'), b = li.querySelector('.btn');
@@ -310,14 +316,14 @@
     $('r-fix').hidden = !Object.keys(grammar).length && !Object.keys(lessons).length;
   }
   function drawResult(t) {
-    var mark = TL.markExam(exam, t), wait = mark.items.filter(function (x) { return x.open; }), tries = TL.triesOf(user.id, exam.id), no = tries.length - tries.indexOf(t);
+    var mark = TL.markExam(exam, t), wait = mark.items.filter(function (x) { return x.open; }), tries = TL.triesOf(user.id, exam.id), no = tries.length - tries.indexOf(t), task = TL.taskOfTry(t);
     show('result');
     $('p-title').textContent = 'Kết quả';
     $('p-sub').textContent = exam.name;
     $('p-back').hidden = false;
     document.title = 'Kết quả ' + exam.name + ' · TradeLang';
     $('r-score').textContent = TL.point(mark.got) + ' / ' + TL.point(mark.total) + ' điểm' + (wait.length ? ' (tạm tính)' : '');
-    $('r-sub').textContent = 'Lượt ' + no + ', nộp ' + TL.fmtDM(t.at) + (t.used ? ', làm trong ' + t.used + ' phút' : '') + '.' + (TL.query('late') ? ' Hết giờ nên bài tự nộp.' : '');
+    $('r-sub').textContent = 'Lượt ' + no + ', nộp ' + TL.fmtDM(t.at) + (t.used ? ', làm trong ' + t.used + ' phút' : '') + '.' + (task ? ' Bài giảng viên giao, hạn ' + TL.fmtDate(task.due) + (TL.isLate(t, task) ? ', nộp muộn.' : '.') : '') + (TL.query('late') ? ' Hết giờ nên bài tự nộp.' : '');
     $('r-wait').hidden = !wait.length;
     $('r-wait').textContent = TL.tryWaits(t) ? 'Còn ' + wait.length + ' câu chờ giảng viên chấm, tối đa thêm ' + TL.point(wait.reduce(function (s, x) { return s + x.max; }, 0)) + ' điểm. Câu mẫu có sẵn ở dưới để bạn tự so trước.'
       : 'Lượt này còn câu chưa chấm. Bạn đã làm lại, nên giảng viên chỉ chấm lượt mới nhất.';
@@ -347,7 +353,13 @@
       exam = TL.exam(t ? t.examId : TL.query('do'));
       if (t && exam) drawResult(t);
       else if (exam && draft()) drawRun();
-      else drawList();
+      else {
+        drawList();
+        var want = TL.exam(TL.query('start'));
+        if (!want) return;
+        TL.setQuery({ start: '' }); // tải lại trang thì không hỏi lại
+        if (drafts()[want.id]) go({ do: want.id }); else askStart(want);
+      }
     }
   });
 })();

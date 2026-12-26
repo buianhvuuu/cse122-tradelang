@@ -1,9 +1,76 @@
-/* Giảng viên: chấm phần tự viết của bài tự luyện, xem lớp yếu phần nào, xem đề và đáp án.
+/* Giảng viên: giao bài luyện cho lớp, xem ai đã nộp, chấm phần tự viết của bài tự luyện, xem lớp yếu phần nào, xem đề và đáp án.
    Khung trang ở pages/teacher/practice.html, cách chấm ở js/exams.js */
 (function () {
   var el = TL.examEl, S = { page: 1, size: 8, wait: TL.query('wait') === '1', id: null };
   function $(id) { return document.getElementById(id); }
   function mine() { return TL.db.examTries.filter(function (t) { return TL.exam(t.examId) && TL.inClass(t.userId); }); }
+
+  // ---------- Giao bài luyện ----------
+  function tasks() { // chọn một lớp thì hiện bài của lớp đó và bài giao cho mọi sinh viên
+    var c = TL.classPicked();
+    return TL.db.examTasks.filter(function (k) { return !c || !k.group || k.group === c; }).sort(function (a, b) { return a.due < b.due ? 1 : -1; });
+  }
+  function task(id) { return TL.db.examTasks.filter(function (k) { return k.id === id; })[0]; }
+  function people(k) { return TL.students().filter(function (u) { return TL.taskFor(k, u.id); }); }
+  function groupName(k) { return k.group || 'Tất cả sinh viên'; }
+  function drawTasks() {
+    var list = tasks();
+    $('tasks-none').hidden = list.length > 0;
+    TL.fillList($('tasks'), list.map(function (k) {
+      var all = people(k), n = all.filter(function (u) { return TL.taskDone(u.id, k); }).length;
+      var li = TL.fromTemplate('tpl-task', { title: k.title, info: groupName(k) + ', hạn nộp ' + TL.fmtDate(k.due) + (k.due < TL.today() ? ' (đã hết hạn)' : ''), count: n + ' / ' + all.length + ' đã nộp' });
+      var b = li.querySelector('button');
+      b.dataset.task = k.id;
+      b.setAttribute('aria-label', 'Xem ai đã nộp ' + k.title);
+      return li;
+    }));
+  }
+  $('tasks').addEventListener('click', function (e) { var b = e.target.closest('[data-task]'); if (b) openTask(b.dataset.task); });
+  function openTask(id) {
+    var k = task(id), exam = TL.exam(k.examId), yes = [], no = [];
+    people(k).forEach(function (u) { var r = TL.taskDone(u.id, k); if (r) yes.push([u, r]); else no.push(u); });
+    $('h-task').textContent = k.title;
+    $('k-info').textContent = groupName(k) + ', hạn nộp ' + TL.fmtDate(k.due) + ', giao ' + TL.fmtDM(k.at);
+    $('k-yes-n').textContent = 'Đã nộp: ' + yes.length;
+    TL.fillList($('k-yes'), yes.map(function (x) {
+      var li = el('li', 'task-row'), who = el('div'), m = TL.markExam(exam, x[1]);
+      who.append(el('strong', '', x[0].name), el('p', 'muted', 'Nộp ' + TL.fmtDM(x[1].at) + (TL.isLate(x[1], k) ? ', muộn' : '')));
+      li.append(who, el('span', '', TL.point(m.got) + ' / ' + TL.point(m.total) + (m.open ? ' · chờ chấm' : '')));
+      var b = el('button', 'btn sm', m.open ? 'Chấm' : 'Xem bài');
+      b.type = 'button';
+      b.addEventListener('click', function () { $('dlg-task').close(); openGrade(x[1].id); });
+      li.append(b);
+      return li;
+    }));
+    $('k-no-box').hidden = !no.length;
+    $('k-no-n').textContent = 'Chưa nộp: ' + no.length + ' sinh viên';
+    TL.fillList($('k-no'), no.map(function (u) { return el('li', '', u.name); }));
+    TL.openDialog('dlg-task').scrollTop = 0;
+  }
+  function openGive() {
+    var c = TL.classPicked(), d = new Date();
+    $('t-exam').value = $('t-exam').options[0].value;
+    $('t-class').value = c === '-' ? '' : c;
+    d.setDate(d.getDate() + 7);
+    $('t-due').value = d.toLocaleDateString('sv'); // dạng 2026-12-31
+    TL.openDialog('dlg-give');
+  }
+  $('btn-give').addEventListener('click', function () { openGive(); });
+  $('form-give').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var dlg = $('dlg-give'), exam = TL.exam($('t-exam').value), group = $('t-class').value, due = $('t-due').value;
+    if (!due || due < TL.today()) { TL.dialogError(dlg, 'Chọn hạn nộp từ hôm nay trở đi.'); $('t-due').focus(); return; }
+    // Hai bài giống nhau cùng còn hạn cho một sinh viên thì một lần nộp tính cho cả hai, dễ rối
+    var same = TL.db.examTasks.filter(function (x) { return x.examId === exam.id && x.due >= TL.today() && (!x.group || !group || x.group === group); })[0];
+    if (same) { TL.dialogError(dlg, 'Bài này đang giao cho ' + (same.group || 'tất cả sinh viên') + ', hạn ' + TL.fmtDate(same.due) + '.'); return; }
+    TL.db.examTasks.push({ id: TL.nextId('k-'), examId: exam.id, title: exam.name, group: group, due: due, at: TL.nowIso() });
+    TL.commit(dlg).then(function (ok) {
+      if (!ok) return;
+      dlg.close();
+      drawTasks();
+      TL.toast('Đã giao cho ' + (group || 'tất cả sinh viên'), 'ok');
+    });
+  });
 
   // ---------- Bài đã nộp ----------
   function drawSubs() {
@@ -87,6 +154,7 @@
       if (!ok) return;
       dlg.close();
       drawSubs();
+      drawTasks();
       drawWeak();
       var next = was && mine().filter(TL.tryWaits)[0]; // vừa chấm xong một bài chờ thì mở luôn bài kế tiếp
       TL.toast(next ? 'Đã lưu điểm, mở bài kế tiếp' : 'Đã lưu điểm', 'ok');
@@ -125,8 +193,12 @@
     isEmpty: function () { return !TL.EXAMS.length; },
     render: function () {
       TL.EXAMS.forEach(function (e) { $('pick-exam').add(new Option(e.name, e.id)); });
+      TL.EXAMS.forEach(function (e) { $('t-exam').add(new Option(e.name, e.id)); });
+      [''].concat(TL.classNames()).forEach(function (c) { $('t-class').add(new Option(c || 'Tất cả sinh viên', c)); });
+      drawTasks();
       drawSubs();
       drawWeak();
+      if (TL.query('give')) { TL.setQuery({ give: '' }); openGive(); }
     }
   });
 })();

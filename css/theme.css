@@ -361,6 +361,9 @@ a.card.card-link:hover { border-color: #7db7b8; }
 /* Tab là link: mục Bài tập chia hai trang */
 .tabs a[aria-current] { color: var(--color-primary); border-color: var(--color-primary); }
 .tabs .nav-n { margin-left: 6px; }
+.task-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 18px; align-items: center; padding: 12px 0; border-top: 1px solid var(--color-border); }
+.task-row:first-child { border-top: 0; }
+.task-row p { margin: 0; font-size: 14px; }
 #x-part > .muted { margin-bottom: 10px; }
 .ex-give label { flex: none; }
 /* Chép chính tả */

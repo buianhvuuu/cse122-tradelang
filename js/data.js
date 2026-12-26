@@ -268,6 +268,7 @@
     // Bản cũ chưa có lớp học và lời khen
     if (!db.users.some(function (u) { return u.group !== undefined; })) assignClasses(db.users);
     if (!db.kudos) db.kudos = [];
+    if (!db.examTasks) db.examTasks = [];
     if (!db.examTries) { db.examTries = sampleTries(db.users); shiftDates(db.examTries, ['at'], daysFromSeed()); } // bản cũ chưa có mục Luyện thi
     db.lessons.forEach(function (l) {
       if (OLD_TITLES[l.id] === l.title) l.title = LESSONS[l.id.slice(2) - 1][2];
@@ -760,6 +761,8 @@
     shiftDates(submissions, ['at'], days);
     var examTries = sampleTries(users);
     shiftDates(examTries, ['at'], days);
+    var examTasks = [{ id: 'k-1', examId: 'nego-listen', title: 'Luyện nghe: Đàm phán hợp đồng', group: users.filter(function (u) { return u.id === 'u-bao'; })[0].group, due: iso(30, 0, 0).slice(0, 10), at: iso(23, 8, 0) }];
+    shiftDates(examTasks, ['at', 'due'], days);
     shiftDates(users, ['created'], days);
     shiftDates(lessons, ['updated'], days);
     shiftDates(Object.keys(progress).map(function (id) { return progress[id]; }), ['seen'], days);
@@ -769,7 +772,7 @@
       settings: { name: 'TradeLang', email: 'hotro@tradelang.com', allowRegister: true, teacherNeedsApproval: true, passScore: 70 },
       topics: topics, terms: terms, lessons: lessons, dialogs: dialogs,
       assignments: assignments, submissions: submissions, users: users,
-      progress: progress, logs: [], kudos: [], examTries: examTries, rules: 2, // rules: xem cuối store.js
+      progress: progress, logs: [], kudos: [], examTries: examTries, examTasks: examTasks, rules: 2, // rules: xem cuối store.js
       front: { student: FRONT_STUDENT, teacher: FRONT_TEACHER },
       session: null
     };

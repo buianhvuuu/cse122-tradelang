@@ -551,8 +551,31 @@
     return TL.db.examTries.filter(function (t) { return t.userId === uid && (!examId || t.examId === examId); });
   };
   // Làm lại rồi thì chỉ cần chấm lượt mới nhất, giảng viên không phải chấm cả chuỗi lượt cũ
-  TL.tryWaits = function (t) { return t.wait && !t.graded && TL.triesOf(t.userId, t.examId)[0] === t; };
+  // Trừ lượt nộp cho bài được giao: lượt đó lấy điểm nên luôn phải chấm
+  TL.tryWaits = function (t) { return t.wait && !t.graded && (TL.triesOf(t.userId, t.examId)[0] === t || !!TL.taskOfTry(t)); };
   TL.waitingTries = function () { return TL.db.examTries.filter(function (t) { return TL.inClass(t.userId) && TL.tryWaits(t); }); };
+
+  // ---------- Bài luyện giảng viên giao ----------
+  // TL.db.examTasks: { id, examId, title, group: lớp ('' = mọi sinh viên), due, at: lúc giao }.
+  // Không cất bài nộp riêng: bài nộp là lượt làm đầu tiên kể từ lúc giao (lượt sau đã xem đáp án nên không tính).
+  TL.taskFor = function (k, uid) { var u = TL.user(uid); return !!u && (!k.group || u.group === k.group); };
+  TL.tasksOf = function (uid) { return TL.db.examTasks.filter(function (k) { return TL.taskFor(k, uid); }); };
+  TL.taskDone = function (uid, k) {
+    return TL.triesOf(uid, k.examId).filter(function (t) { return t.at >= k.at; }).pop() || null; // cũ nhất đứng cuối
+  };
+  TL.taskOfTry = function (t) { return TL.tasksOf(t.userId).filter(function (k) { return k.examId === t.examId && TL.taskDone(t.userId, k) === t; })[0] || null; };
+  // 'todo' | 'draft' | 'submitted' | 'graded', cùng tên với bài tập thường
+  TL.taskStatus = function (uid, k) {
+    var p = TL.progress(uid), r = TL.taskDone(uid, k);
+    if (r) return r.wait && !r.graded ? 'submitted' : 'graded';
+    return p.exams && p.exams[k.examId] ? 'draft' : 'todo';
+  };
+  TL.todoTasks = function (uid) { return TL.tasksOf(uid).filter(function (k) { return !TL.taskDone(uid, k); }).sort(function (a, b) { return a.due < b.due ? -1 : 1; }); };
+  // Trang mở ra khi bấm vào bài luyện được giao
+  TL.taskLink = function (uid, k) {
+    var r = TL.taskDone(uid, k);
+    return r ? 'practice.html?try=' + encodeURIComponent(r.id) : 'practice.html?start=' + encodeURIComponent(k.examId);
+  };
 
   // ---------- Lớp học ----------
   // Lớp là một chữ ghi ở từng sinh viên (user.group), quản trị viên xếp ở trang Người dùng.

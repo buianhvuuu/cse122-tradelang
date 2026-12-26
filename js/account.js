@@ -27,7 +27,7 @@
         ['Soạn bài học', 'Viết văn bản mẫu, rồi bấm "Soạn phần luyện tập" để đặt tình huống và câu hỏi. Xuất bản rồi sinh viên mới thấy.', 'theory'],
         ['Thêm thuật ngữ và hội thoại', 'Từ bạn thêm sẽ có trong flashcard và bài kiểm tra của sinh viên. Có sẵn danh sách trong Excel thì bấm "Nhập từ file CSV".', 'glossary'],
         ['Giao và chấm bài tập', 'Tạo bài tập, giao cho lớp, rồi chấm điểm và gửi nhận xét. Con số cạnh menu là số bài chờ chấm.', 'assignments'],
-        ['Chấm bài luyện', 'Ở tab Bài luyện: máy chấm phần trắc nghiệm. Bạn chấm câu tự viết, có gợi ý câu đó đủ ý chưa.', 'practice'],
+        ['Giao và chấm bài luyện', 'Ở tab Bài luyện: giao đề nghe, đọc, viết cho một lớp, đặt hạn, xem ai chưa làm. Máy chấm phần trắc nghiệm. Bạn chấm câu tự viết, có gợi ý câu đó đủ ý chưa.', 'practice'],
         ['Xem lớp đang yếu chỗ nào', 'Chọn lớp ở góc trên. Có bảng điểm từng sinh viên để tải về, bấm tên một bạn để xem chi tiết hoặc gửi lời khen.', 'analytics']
       ],
       admin: [

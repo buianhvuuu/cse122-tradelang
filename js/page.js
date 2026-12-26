@@ -68,7 +68,7 @@
   // Số việc đang chờ, hiện cạnh mục menu: <span class="nav-n" data-badge="...">
   var BADGES = {
     todo: function (u) { // bài tập sinh viên còn phải nộp
-      return TL.todoWork(u.id).length;
+      return TL.todoWork(u.id).length + TL.todoTasks(u.id).length;
     },
     cards: function (u) { // flashcard đến hạn ôn
       return TL.dueCards(u.id);

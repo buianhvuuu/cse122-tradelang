@@ -98,11 +98,14 @@
 
       // Cần làm: thẻ đến hạn ôn, rồi tối đa 4 bài tập gần hạn nhất
       var due = TL.dueCards(user.id);
-      var items = TL.todoWork(user.id).slice(0, 4).map(function (a) {
+      var work = TL.todoWork(user.id).map(function (a) { return { title: a.title, due: a.due, ws: TL.workStatus(user.id, a), href: 'assignment.html?id=' + encodeURIComponent(a.id) }; })
+        .concat(TL.todoTasks(user.id).map(function (k) { return { title: k.title, due: k.due, ws: TL.taskStatus(user.id, k), href: TL.taskLink(user.id, k) }; }))
+        .sort(function (a, b) { return a.due < b.due ? -1 : 1; });
+      var items = work.slice(0, 4).map(function (a) {
         var days = Math.round((Date.parse(a.due) - Date.parse(TL.today())) / 86400000);
-        var w = days < 0 ? ['Quá hạn', 'bad'] : WORK[TL.workStatus(user.id, a)];
+        var w = days < 0 ? ['Quá hạn', 'bad'] : WORK[a.ws];
         var left = days < 0 ? 'quá ' + -days + ' ngày' : days === 0 ? 'hết hạn hôm nay' : 'còn ' + days + ' ngày';
-        return todoRow(a.title, 'Hạn nộp ' + TL.fmtDate(a.due) + ', ' + left, w, 'assignment.html?id=' + encodeURIComponent(a.id));
+        return todoRow(a.title, 'Hạn nộp ' + TL.fmtDate(a.due) + ', ' + left, w, a.href);
       });
       if (due) items.unshift(todoRow('Ôn ' + due + ' flashcard', 'Các từ đến hạn ôn hôm nay', ['Đến hạn', 'warn'], 'flashcards.html'));
       TL.fillList(document.getElementById('todo-list'), items);

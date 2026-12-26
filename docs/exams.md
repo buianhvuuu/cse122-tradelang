@@ -1,6 +1,6 @@
 # Tự luyện (trong mục Bài tập)
 
-Sinh viên: Bài tập, tab "Tự luyện". Giảng viên: Soạn & chấm bài tập, tab "Bài luyện".
+Sinh viên: Bài tập, tab "Tự luyện". Giảng viên: Soạn & chấm bài tập, tab "Bài luyện". Con số trên menu của sinh viên chỉ đếm bài được giao.
 
 Hiện có chủ đề Đàm phán hợp đồng. Thêm chủ đề khác: viết `js/exams/<chủ đề>.js` theo mẫu `nego.js` rồi nạp file đó ở 3 trang `student/practice`, `student/dictation`, `teacher/practice`.
 
@@ -14,10 +14,13 @@ Hiện có chủ đề Đàm phán hợp đồng. Thêm chủ đề khác: viế
 
 Mỗi bài thang 10 điểm, riêng chép chính tả không tính điểm.
 
+## Giao cho lớp
+Giảng viên giao một bài luyện cho một lớp hay mọi sinh viên, có hạn nộp. Bài nộp là lượt làm đầu tiên sau lúc giao, các lượt làm lại không tính vì sinh viên đã xem đáp án. Hết hạn vẫn nộp được, ghi là nộp muộn.
+
 ## Ai chấm
 - Máy chấm: trắc nghiệm, đục lỗ, bài đọc, điền thông tin, và câu viết lại khớp một đáp án có sẵn.
 - Giảng viên chấm: paraphrase, email, và câu viết lại không khớp đáp án nào (có thể đúng theo cách khác). Máy chỉ gợi ý câu đó đủ ý chưa, không tự cho điểm.
-- Tự luyện nhiều lượt thì giảng viên chỉ phải chấm lượt mới nhất.
+- Tự luyện nhiều lượt thì giảng viên chỉ phải chấm lượt mới nhất. Bài được giao thì chấm lượt tính điểm.
 
 ## Chép chính tả
 Theo cách làm của Daily Dictation: nghe một câu, gõ lại, sai thì hiện phần đã đúng cùng một từ kế tiếp, phần còn lại che bằng dấu sao. Hoa thường, dấu câu, viết tắt và cách viết số không tính lỗi.

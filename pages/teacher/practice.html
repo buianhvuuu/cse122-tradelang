@@ -47,7 +47,8 @@
           <h1>Soạn &amp; chấm bài tập</h1>
           <p class="muted">Máy đã chấm trắc nghiệm và câu có đáp án sẵn. Bạn chấm phần tự viết, và các câu viết lại máy không khớp được.</p>
         </div>
-        <div class="page-actions"><select data-class-pick aria-label="Chọn lớp"></select></div>
+        <div class="page-actions"><select data-class-pick aria-label="Chọn lớp"></select>
+          <button type="button" class="btn primary" id="btn-give">+ Giao bài luyện</button></div>
       </header>
 
       <!-- Mục Bài tập có hai phần, mỗi phần một trang -->
@@ -80,6 +81,12 @@
 
       <!-- Trạng thái 4: Thành công -->
       <div class="stack" data-state="success" hidden>
+        <section class="card" aria-labelledby="h-tasks">
+          <h2 id="h-tasks">Đang giao cho lớp</h2>
+          <ul class="plain-list" id="tasks"></ul>
+          <p class="muted" id="tasks-none" hidden>Chưa giao bài luyện nào. Sinh viên vẫn tự luyện được, giao bài thì có thêm hạn nộp và danh sách ai chưa làm.</p>
+        </section>
+
         <section class="card table-card" aria-labelledby="h-subs">
           <div class="card-head ex-pad">
             <h2 id="h-subs">Bài đã nộp</h2>
@@ -122,6 +129,13 @@
           <td data-label="Thao tác"><button type="button" class="link" data-f="action"></button></td>
         </tr>
       </template>
+      <template id="tpl-task">
+        <li class="task-row">
+          <div><strong data-f="title"></strong><p class="muted" data-f="info"></p></div>
+          <span data-f="count"></span>
+          <button type="button" class="btn sm">Xem</button>
+        </li>
+      </template>
       <template id="tpl-hbar">
         <li class="hbar">
           <span data-f="label"></span>
@@ -129,6 +143,32 @@
           <span class="v" data-f="value"></span>
         </li>
       </template>
+
+      <!-- Hộp giao bài luyện -->
+      <dialog class="modal small" id="dlg-give" aria-labelledby="h-give">
+        <form id="form-give" novalidate>
+          <h2 id="h-give">Giao bài luyện</h2>
+          <div class="field"><label for="t-exam">Bài luyện</label><select id="t-exam"></select></div>
+          <div class="field"><label for="t-class">Giao cho</label><select id="t-class"></select></div>
+          <div class="field"><label for="t-due">Hạn nộp</label><input id="t-due" type="date" required></div>
+          <p class="hint">Điểm lấy từ lượt làm đầu tiên sau khi giao, vì làm lại là đã xem đáp án.</p>
+          <p class="err" role="alert" data-err></p>
+          <div class="modal-actions">
+            <button type="button" class="btn" data-close>Hủy</button>
+            <button type="submit" class="btn primary" id="t-save">Giao bài luyện</button>
+          </div>
+        </form>
+      </dialog>
+
+      <!-- Hộp xem ai đã nộp một bài luyện -->
+      <dialog class="modal wide" id="dlg-task" aria-labelledby="h-task">
+        <div><h2 id="h-task"></h2><p class="muted" id="k-info"></p></div>
+        <div><h3 id="k-yes-n"></h3><ul class="plain-list" id="k-yes"></ul></div>
+        <details class="missing" id="k-no-box"><summary id="k-no-n"></summary><ul class="plain-list missing-list" id="k-no"></ul></details>
+        <div class="modal-actions">
+          <button type="button" class="btn primary" data-close>Đóng</button>
+        </div>
+      </dialog>
 
       <!-- Hộp chấm bài -->
       <dialog class="modal" id="dlg-grade" aria-labelledby="h-grade" data-keep>
