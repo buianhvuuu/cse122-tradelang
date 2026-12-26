@@ -173,6 +173,9 @@ table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
 .t tbody tr:hover td { background: #f1f3f1; }
 [data-row] { cursor: pointer; }
 [data-row] .link { text-align: left; }
+.ans { padding: 10px 0; border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; }
+.ans p { margin: 0; white-space: pre-line; }
+.ans + .ex-give { margin: 10px 0; }
 .t .actions { white-space: nowrap; display: flex; gap: 12px; }
 .t .num { text-align: right; }
 .cell-user { display: flex; flex-direction: column; line-height: 1.35; }

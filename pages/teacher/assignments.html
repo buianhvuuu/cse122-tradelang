@@ -85,7 +85,8 @@
       </section>
 
       <!-- Trạng thái 4: Thành công -->
-      <div class="split split-1-2" data-state="success" hidden>
+      <div class="stack" data-state="success" hidden>
+      <div class="split split-1-2">
         <!-- Cột trái: danh sách bài tập -->
         <nav class="card" aria-labelledby="h-list">
           <div class="card-head"><h2 id="h-list">Bài tập của bạn</h2></div>
@@ -98,105 +99,86 @@
           <p class="notice warn mt-s text-center" id="pending-total"></p>
         </nav>
 
-        <div class="stack">
-          <!-- Soạn đề -->
-          <section class="card" aria-labelledby="h-editor">
-            <form id="form-meta" novalidate>
-              <div class="card-head">
-                <h2 id="h-editor">Soạn đề: <span id="ed-title"></span></h2>
-                <div class="row">
-                  <span class="badge" id="ed-status">Bản nháp</span>
-                  <button type="submit" class="btn" id="btn-save">Lưu đề</button>
-                  <button type="button" class="btn primary" id="btn-give">Giao bài</button>
-                  <button type="button" class="btn danger" id="btn-del">Xóa</button>
-                </div>
-              </div>
-              <!-- Bài này đang giao cho lớp nào, hạn mỗi lớp -->
-              <ul class="given" id="ed-given" aria-label="Lớp được giao"></ul>
-              <div class="form-grid">
-                <div class="field">
-                  <label for="a-title">Tên bài tập</label>
-                  <input id="a-title" type="text" required maxlength="80">
-                </div>
-                <div class="field">
-                  <label for="a-type">Loại đề</label>
-                  <select id="a-type"><option value="vocab">Từ vựng</option><option value="dialog">Hội thoại</option></select>
-                </div>
-                <div class="field">
-                  <label for="a-topic">Chủ đề</label>
-                  <select id="a-topic"></select>
-                </div>
-                <div class="field">
-                  <label for="a-level">Level</label>
-                  <select id="a-level"><option value="1">Level 1 · Cơ bản</option><option value="2">Level 2 · Trung cấp</option><option value="3">Level 3 · Nâng cao</option></select>
-                </div>
-              </div>
-              <p class="err mt-s" role="alert" id="meta-err"></p>
-            </form>
-
-            <div class="card-head mt">
-              <h3>Câu hỏi (<span id="q-count">0</span>)</h3>
-              <button type="button" class="btn sm" id="btn-add-q">+ Thêm câu hỏi</button>
-            </div>
-            <ol class="plain-list" id="q-list"></ol>
-            <p class="muted" id="q-empty" hidden>Chưa có câu hỏi nào.</p>
-            <p class="hint mt-s" id="q-total"></p>
-          </section>
-
-          <!-- Chấm bài -->
-          <section class="card" aria-labelledby="h-grade">
+        <!-- Soạn đề -->
+        <section class="card" aria-labelledby="h-editor">
+          <form id="form-meta" novalidate>
             <div class="card-head">
-              <h2 id="h-grade">Chấm bài: <span id="gr-title"></span></h2>
+              <h2 id="h-editor">Soạn đề: <span id="ed-title"></span></h2>
               <div class="row">
-                <span class="badge" id="gr-pending"></span>
-                <label class="switch switch-flat"><input type="checkbox" id="only-pending"> Chỉ bài chờ chấm</label>
+                <span class="badge" id="ed-status">Bản nháp</span>
+                <button type="submit" class="btn" id="btn-save">Lưu đề</button>
+                <button type="button" class="btn primary" id="btn-give">Giao bài</button>
+                <button type="button" class="btn danger" id="btn-del">Xóa</button>
               </div>
             </div>
-            <div class="field field-340">
-              <label class="sr" for="gr-q">Tìm sinh viên đã nộp</label>
-              <input id="gr-q" type="search" placeholder="Tìm sinh viên theo tên">
-            </div>
-            <div id="gr-table">
-              <div class="table-wrap">
-                <table class="t t-cards">
-                  <thead><tr><th scope="col">Sinh viên</th><th scope="col">Nộp lúc</th><th scope="col">Điểm</th><th scope="col"><span class="sr">Thao tác</span></th></tr></thead>
-                  <tbody id="sub-body"></tbody>
-                </table>
-              </div>
-              <div class="pager" id="sub-pager"></div>
-            </div>
-            <div class="state" id="gr-none" hidden>
-              <svg class="state-art is-pass" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><circle class="art-bg" cx="48" cy="48" r="46"/><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="48" cy="48" r="22"/><path d="M37 49l8 8 15-16"/></g></svg>
-              <h3 id="gr-none-title">Không có bài nào cần chấm</h3>
-              <p class="muted" id="gr-none-text">Tất cả bài nộp của bài tập này đã được chấm.</p>
-            </div>
-
-            <!-- Khung chấm 1 bài: hiện khi bấm "Chấm" -->
-            <form class="card card-muted mt stack tight" id="form-grade" novalidate hidden>
-              <h3>Đang chấm: <span id="g-student"></span> <span class="badge info" id="g-class"></span></h3>
-              <div id="g-answers"></div>
+            <!-- Bài này đang giao cho lớp nào, hạn mỗi lớp -->
+            <ul class="given" id="ed-given" aria-label="Lớp được giao"></ul>
+            <div class="form-grid">
               <div class="field">
-                <label for="g-score">Điểm cả bài (tối đa <span id="g-max">10</span>)</label>
-                <div class="ex-give"><input id="g-score" type="number" min="0" step="0.5" required aria-describedby="g-tip"><span class="muted" id="g-tip"></span></div>
+                <label for="a-title">Tên bài tập</label>
+                <input id="a-title" type="text" required maxlength="80">
               </div>
               <div class="field">
-                <label for="g-feedback">Phản hồi cho sinh viên</label>
-                <textarea id="g-feedback" rows="3" maxlength="500"></textarea>
+                <label for="a-type">Loại đề</label>
+                <select id="a-type"><option value="vocab">Từ vựng</option><option value="dialog">Hội thoại</option></select>
               </div>
-              <p class="err" role="alert" id="g-err"></p>
-              <div class="row">
-                <button type="submit" class="btn primary">Lưu điểm &amp; phản hồi</button>
-                <button type="button" class="btn" id="g-cancel">Hủy</button>
+              <div class="field">
+                <label for="a-topic">Chủ đề</label>
+                <select id="a-topic"></select>
               </div>
-            </form>
+              <div class="field">
+                <label for="a-level">Level</label>
+                <select id="a-level"><option value="1">Level 1 · Cơ bản</option><option value="2">Level 2 · Trung cấp</option><option value="3">Level 3 · Nâng cao</option></select>
+              </div>
+            </div>
+            <p class="err mt-s" role="alert" id="meta-err"></p>
+          </form>
 
-            <!-- Sinh viên chưa nộp đề đang chọn -->
-            <details class="missing mt" id="missing" hidden>
-              <summary>Chưa nộp: <span id="missing-count">0</span> sinh viên</summary>
-              <ul class="plain-list missing-list" id="missing-list"></ul>
-            </details>
-          </section>
-        </div>
+          <div class="card-head mt">
+            <h3>Câu hỏi (<span id="q-count">0</span>)</h3>
+            <button type="button" class="btn sm" id="btn-add-q">+ Thêm câu hỏi</button>
+          </div>
+          <ol class="plain-list" id="q-list"></ol>
+          <p class="muted" id="q-empty" hidden>Chưa có câu hỏi nào.</p>
+          <p class="hint mt-s" id="q-total"></p>
+        </section>
+
+      </div>
+
+        <!-- Chấm bài -->
+        <section class="card" aria-labelledby="h-grade">
+          <div class="card-head">
+            <h2 id="h-grade">Chấm bài: <span id="gr-title"></span></h2>
+            <div class="row">
+              <span class="badge" id="gr-pending"></span>
+              <label class="switch switch-flat"><input type="checkbox" id="only-pending"> Chỉ bài chờ chấm</label>
+            </div>
+          </div>
+          <div class="field field-340">
+            <label class="sr" for="gr-q">Tìm sinh viên đã nộp</label>
+            <input id="gr-q" type="search" placeholder="Tìm sinh viên theo tên">
+          </div>
+          <div id="gr-table">
+            <div class="table-wrap">
+              <table class="t t-cards">
+                <thead><tr><th scope="col">Sinh viên</th><th scope="col">Nộp lúc</th><th scope="col">Điểm</th><th scope="col"><span class="sr">Thao tác</span></th></tr></thead>
+                <tbody id="sub-body"></tbody>
+              </table>
+            </div>
+            <div class="pager" id="sub-pager"></div>
+          </div>
+          <div class="state" id="gr-none" hidden>
+            <svg class="state-art is-pass" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><circle class="art-bg" cx="48" cy="48" r="46"/><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="48" cy="48" r="22"/><path d="M37 49l8 8 15-16"/></g></svg>
+            <h3 id="gr-none-title">Không có bài nào cần chấm</h3>
+            <p class="muted" id="gr-none-text">Tất cả bài nộp của bài tập này đã được chấm.</p>
+          </div>
+
+          <!-- Sinh viên chưa nộp đề đang chọn -->
+          <details class="missing mt" id="missing" hidden>
+            <summary>Chưa nộp: <span id="missing-count">0</span> sinh viên</summary>
+            <ul class="plain-list missing-list" id="missing-list"></ul>
+          </details>
+        </section>
       </div>
     </main>
   </div>
@@ -279,6 +261,27 @@
   </dialog>
 
   <!-- ===== Mẫu (template) ===== -->
+  <!-- Bài làm của một sinh viên: vừa xem vừa chấm. Mở khi bấm vào dòng trong bảng bài nộp -->
+  <dialog class="modal wide" id="dlg-grade" aria-labelledby="h-work" data-keep>
+    <form id="form-grade" novalidate>
+      <div><h2 id="h-work" tabindex="-1"></h2><p class="muted" id="g-sub"></p></div>
+      <div id="g-answers"></div>
+      <div class="field">
+        <label for="g-score">Điểm cả bài (tối đa <span id="g-max">10</span>)</label>
+        <div class="ex-give"><input id="g-score" type="number" min="0" step="0.5" required aria-describedby="g-tip"><span class="muted" id="g-tip"></span></div>
+      </div>
+      <div class="field">
+        <label for="g-feedback">Phản hồi cho sinh viên</label>
+        <textarea id="g-feedback" rows="3" maxlength="500"></textarea>
+      </div>
+      <p class="err" role="alert" id="g-err" data-err></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close>Đóng</button>
+        <button type="submit" class="btn primary">Lưu điểm &amp; phản hồi</button>
+      </div>
+    </form>
+  </dialog>
+
   <template id="tpl-assign">
     <li>
       <button type="button" class="assign-item">
@@ -300,8 +303,8 @@
   </template>
 
   <template id="tpl-sub">
-    <tr>
-      <td data-label="Sinh viên"><span class="cell-user"><span data-f="student"></span><small data-f="group"></small></span></td>
+    <tr data-row>
+      <td data-label="Sinh viên"><span class="cell-user"><button type="button" class="link" data-grade data-main data-f="student"></button><small data-f="group"></small></span></td>
       <td data-label="Nộp lúc"><time data-f="at"></time></td>
       <td data-label="Điểm"><strong data-f="score"></strong></td>
       <td data-label="Thao tác"><button type="button" class="link" data-grade data-f="action"></button></td>
@@ -309,7 +312,7 @@
   </template>
 
   <template id="tpl-missing">
-    <li class="cell-user"><strong data-f="name"></strong><small data-f="email"></small><small data-f="due"></small><span class="badge bad" hidden>Bị khóa</span></li>
+    <li class="cell-user"><a class="link" data-f="name"></a><small data-f="email"></small><small data-f="due"></small><span class="badge bad" hidden>Bị khóa</span></li>
   </template>
 
   <template id="tpl-copy"><p class="notice warn mt-s"><span data-f="text"></span></p></template>
@@ -320,7 +323,7 @@
     <details class="ex-more"><summary data-f="head"></summary></details>
   </template>
   <template id="tpl-answer">
-    <p class="small m0"><strong data-f="label"></strong> <span data-f="value"></span></p>
+    <div class="ans"><p><strong data-f="label"></strong></p><p data-f="value"></p></div>
   </template>
 
   <script src="../../js/data.js"></script>

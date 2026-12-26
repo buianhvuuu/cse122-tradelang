@@ -198,11 +198,11 @@
       intro: 'Máy chấm trắc nghiệm và điền từ. Bạn chỉ chấm câu tự luận.',
       steps: [
         'Chọn lớp ở thanh trên, vào **Soạn & chấm bài tập** và chọn bài có nhãn chờ chấm.',
-        'Đánh dấu **Chỉ bài chờ chấm**, rồi bấm **Chấm** ở dòng của sinh viên.',
+        'Đánh dấu **Chỉ bài chờ chấm**, rồi bấm vào tên hoặc bất kỳ chỗ nào trên dòng của sinh viên để mở bài làm.',
         'Câu tự luận nằm trên cùng. Cho điểm từng câu, web tự cộng với phần máy chấm. Viết phản hồi rồi bấm **Lưu điểm & phản hồi**, web mở luôn bài chờ kế tiếp.',
         'Cuối danh sách có mục **Chưa nộp** để biết cần nhắc ai.'
       ],
-      tips: ['Hai bài tự luận giống hệt nhau thì web cảnh báo lúc chấm. Web không tự trừ điểm.', 'Dòng ghi "Máy chấm 2/5 · còn 1 câu chờ bạn" nghĩa là 2 điểm mới chỉ là phần của máy, chưa phải điểm cả bài.', 'Đề không có câu tự luận thì nút ghi **Duyệt**: xem lại điểm máy chấm rồi lưu.', 'Chấm nhầm thì bấm **Sửa điểm** ở dòng đó.', 'Số màu vàng cạnh menu là số bài chờ chấm của lớp đang chọn, gồm cả bài luyện.'],
+      tips: ['Hai bài tự luận giống hệt nhau thì web cảnh báo lúc chấm. Web không tự trừ điểm.', 'Dòng ghi "Máy chấm 2/5 · còn 1 câu chờ bạn" nghĩa là 2 điểm mới chỉ là phần của máy, chưa phải điểm cả bài.', 'Đề không có câu tự luận thì nút ghi **Duyệt**: xem lại điểm máy chấm rồi lưu.', 'Bài đã chấm cũng bấm vào dòng để xem lại bài làm và sửa điểm.', 'Số màu vàng cạnh menu là số bài chờ chấm của lớp đang chọn, gồm cả bài luyện.'],
       go: ['Mở Soạn & chấm bài tập', 'assignments.html']
     },
     {
