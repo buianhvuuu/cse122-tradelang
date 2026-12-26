@@ -29,7 +29,7 @@ File Canva có 45 trang: trang 1-22 là bản PC (1440x900), trang 23-45 là b�
 | 8 | Nội dung một bài học | - | - | `student/lesson.html` |
 | 9 | Danh sách bài tập | - | - | `student/assignments.html` |
 | 10 | Flashcard (làm thêm) | - | - | `student/flashcards.html` |
-| 11 | Luyện thi (làm thêm) | - | - | `student/practice.html` |
+| 11 | Bài tập, tab Tự luyện (làm thêm) | - | - | `student/practice.html` |
 | 12 | Chép chính tả (làm thêm) | - | - | `student/dictation.html` |
 
 Các dòng 8-12 chưa vẽ trong Canva, làm thêm để học chạy đủ luồng.
@@ -44,7 +44,7 @@ Các dòng 8-12 chưa vẽ trong Canva, làm thêm để học chạy đủ lu�
 | 5 | Phân tích lớp | 14 | 37 | `teacher/analytics.html` |
 | 6 | Glossary - tab Hội thoại (có hộp sửa hội thoại) | 15 | 38 | `teacher/glossary.html` |
 | 7 | Glossary - tab Bài học (có hộp sửa bài học) | 16 | 39 | `teacher/glossary.html` |
-| 8 | Chấm bài luyện thi (làm thêm) | - | - | `teacher/practice.html` |
+| 8 | Chấm bài tự luyện (làm thêm) | - | - | `teacher/practice.html` |
 
 Glossary là một trang có 3 tab nên dòng 3, 6, 7 cùng một file HTML.
 

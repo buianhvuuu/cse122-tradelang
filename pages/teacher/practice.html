@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Luyện thi · TradeLang</title>
+  <title>Chấm bài tự luyện · TradeLang</title>
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/theme.css">
   <link rel="stylesheet" href="../../css/responsive.css">
@@ -32,8 +32,7 @@
         <a href="overview.html"><span class="ico i-home" aria-hidden="true"></span>Tổng quan</a>
         <a href="glossary.html"><span class="ico i-term" aria-hidden="true"></span>Glossary &amp; hội thoại</a>
         <a href="theory.html"><span class="ico i-doc" aria-hidden="true"></span>Quản lý lý thuyết</a>
-        <a href="assignments.html"><span class="ico i-grade" aria-hidden="true"></span>Soạn &amp; chấm bài tập <span class="nav-n" data-badge="grade" hidden></span></a>
-        <a href="practice.html" class="on" aria-current="page"><span class="ico i-exam" aria-hidden="true"></span>Luyện thi <span class="nav-n" data-badge="practice" hidden></span></a>
+        <a href="assignments.html" class="on" aria-current="page"><span class="ico i-grade" aria-hidden="true"></span>Soạn &amp; chấm bài tập <span class="nav-n" data-badge="grade" hidden></span></a>
         <a href="analytics.html"><span class="ico i-chart" aria-hidden="true"></span>Phân tích lớp</a>
       </nav>
       <button type="button" class="logout" data-act="logout"><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>
@@ -45,11 +44,17 @@
 
       <header class="page-head">
         <div>
-          <h1>Luyện thi</h1>
+          <h1>Soạn &amp; chấm bài tập</h1>
           <p class="muted">Máy đã chấm trắc nghiệm và câu có đáp án sẵn. Bạn chấm phần tự viết, và các câu viết lại máy không khớp được.</p>
         </div>
         <div class="page-actions"><select data-class-pick aria-label="Chọn lớp"></select></div>
       </header>
+
+      <!-- Mục Bài tập có hai phần, mỗi phần một trang -->
+      <nav class="tabs" aria-label="Loại bài tập">
+        <a href="assignments.html">Bài giao cho lớp <span class="nav-n" data-badge="assigned" hidden></span></a>
+        <a href="practice.html" aria-current="page">Bài luyện <span class="nav-n" data-badge="practice" hidden></span></a>
+      </nav>
 
       <!-- Trạng thái 1: Đang tải (khung xương) -->
       <section class="card" data-state="loading" aria-label="Đang tải dữ liệu">
@@ -60,8 +65,8 @@
       <!-- Trạng thái 2: Rỗng -->
       <section class="card state" data-state="empty" hidden>
         <div class="state-icon" aria-hidden="true"><span class="ico i-empty"></span></div>
-        <h2>Chưa có đề nào</h2>
-        <p class="muted">Đề luyện thi sẽ hiện ở đây khi được thêm vào hệ thống.</p>
+        <h2>Chưa có bài tự luyện nào</h2>
+        <p class="muted">Bài tự luyện sẽ hiện ở đây khi được thêm vào hệ thống.</p>
         <a class="btn primary" href="overview.html">Về tổng quan</a>
       </section>
 

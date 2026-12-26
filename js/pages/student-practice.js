@@ -1,4 +1,4 @@
-/* Sinh viên: Luyện thi. Khung trang ở pages/student/practice.html, cách chấm ở js/exams.js
+/* Sinh viên: Bài tập, phần Tự luyện. Khung trang ở pages/student/practice.html, cách chấm ở js/exams.js
      practice.html               danh sách đề và bài luyện
      practice.html?do=<mã đề>    đang làm. Câu trả lời tự lưu, tải lại trang vẫn làm tiếp được, đồng hồ không dừng
      practice.html?try=<mã bài>  kết quả một lượt đã nộp */
@@ -33,7 +33,7 @@
     var info = e.skill === 'full'
       ? sizeOf(e) + ', ' + e.minutes + ' phút: ' + e.parts.map(function (p) { return p.name.toLowerCase(); }).join(', ') + '.'
       : sizeOf(e) + ', không tính giờ: ' + e.parts.map(function (p) { return p.name.charAt(0).toLowerCase() + p.name.slice(1); }).join('; ') + '.';
-    var li = TL.fromTemplate('tpl-set', { name: e.skill === 'full' ? TL.SKILLS.full : 'Luyện ' + TL.SKILLS[e.skill].toLowerCase(), info: info, past: doing ? 'Đang làm dở.' + (past ? ' ' + past : '') : past });
+    var li = TL.fromTemplate('tpl-set', { name: e.skill === 'full' ? TL.SKILLS.full : 'Luyện ' + TL.SKILLS[e.skill].toLowerCase(), info: info, past: (doing ? 'Đang làm dở. ' : '') + past });
     li.querySelector('.ico').classList.add(ICON[e.skill]);
     if (e.skill === 'full') li.classList.add('ex-full');
     var old = li.querySelector('[data-old]'), b = li.querySelector('.btn');
@@ -281,7 +281,7 @@
     items = TL.examItems(exam);
     if (draft().end && Date.now() >= draft().end) { submit(true); return; } // hết giờ lúc đang đóng trang
     show('run');
-    $('head').hidden = true;
+    $('head').hidden = $('tabs').hidden = true;
     TL.busyExam = true; // đang làm bài: tắt ô tìm nhanh (js/search.js)
     document.body.classList.add('exam');
     document.title = exam.name + ' · TradeLang';
@@ -319,7 +319,7 @@
     $('r-score').textContent = TL.point(mark.got) + ' / ' + TL.point(mark.total) + ' điểm' + (wait.length ? ' (tạm tính)' : '');
     $('r-sub').textContent = 'Lượt ' + no + ', nộp ' + TL.fmtDM(t.at) + (t.used ? ', làm trong ' + t.used + ' phút' : '') + '.' + (TL.query('late') ? ' Hết giờ nên bài tự nộp.' : '');
     $('r-wait').hidden = !wait.length;
-    $('r-wait').textContent = t === tries[0] ? 'Còn ' + wait.length + ' câu chờ giảng viên chấm, tối đa thêm ' + TL.point(wait.reduce(function (s, x) { return s + x.max; }, 0)) + ' điểm. Câu mẫu có sẵn ở dưới để bạn tự so trước.'
+    $('r-wait').textContent = TL.tryWaits(t) ? 'Còn ' + wait.length + ' câu chờ giảng viên chấm, tối đa thêm ' + TL.point(wait.reduce(function (s, x) { return s + x.max; }, 0)) + ' điểm. Câu mẫu có sẵn ở dưới để bạn tự so trước.'
       : 'Lượt này còn câu chưa chấm. Bạn đã làm lại, nên giảng viên chỉ chấm lượt mới nhất.';
     $('r-feedback').hidden = !t.feedback;
     $('r-feedback').textContent = 'Nhận xét của giảng viên: ' + t.feedback;

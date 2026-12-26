@@ -19,7 +19,7 @@
         ['Ôn từ bằng flashcard', 'Con số cạnh mục Flashcard là số thẻ cần ôn hôm nay. Từ nào hay quên sẽ quay lại sớm hơn.', 'flashcards'],
         ['Luyện hội thoại', 'Đóng vai người mua hoặc người bán. Chọn sai sẽ được giải thích vì sao.', 'dialog'],
         ['Kiểm tra để lên level', 'Học hết bài của level rồi làm kiểm tra. Đạt từ ' + pass + '% thì level tiếp theo mở ra.', 'quiz'],
-        ['Luyện thi', 'Đề tổng hợp có tính giờ, và bài luyện riêng nghe, đọc, viết. Nộp xong có lời giải và biết nên ôn gì trước.', 'practice'],
+        ['Tự luyện', 'Nằm trong mục Bài tập: đề tổng hợp có tính giờ, nghe, chép chính tả, đọc, viết. Nộp xong có lời giải và biết nên ôn gì trước.', 'practice'],
         ['Nộp bài tập', 'Bài giảng viên giao nằm ở đây. Mỗi bài chỉ nộp được một lần, nên xem lại trước khi nộp.', 'assignments']
       ],
       teacher: [
@@ -27,7 +27,7 @@
         ['Soạn bài học', 'Viết văn bản mẫu, rồi bấm "Soạn phần luyện tập" để đặt tình huống và câu hỏi. Xuất bản rồi sinh viên mới thấy.', 'theory'],
         ['Thêm thuật ngữ và hội thoại', 'Từ bạn thêm sẽ có trong flashcard và bài kiểm tra của sinh viên. Có sẵn danh sách trong Excel thì bấm "Nhập từ file CSV".', 'glossary'],
         ['Giao và chấm bài tập', 'Tạo bài tập, giao cho lớp, rồi chấm điểm và gửi nhận xét. Con số cạnh menu là số bài chờ chấm.', 'assignments'],
-        ['Chấm phần tự viết của bài luyện thi', 'Máy chấm phần trắc nghiệm. Bạn chấm câu tự viết, có gợi ý câu đó đủ ý chưa.', 'practice'],
+        ['Chấm bài luyện', 'Ở tab Bài luyện: máy chấm phần trắc nghiệm. Bạn chấm câu tự viết, có gợi ý câu đó đủ ý chưa.', 'practice'],
         ['Xem lớp đang yếu chỗ nào', 'Chọn lớp ở góc trên. Có bảng điểm từng sinh viên để tải về, bấm tên một bạn để xem chi tiết hoặc gửi lời khen.', 'analytics']
       ],
       admin: [

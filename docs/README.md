@@ -52,7 +52,7 @@ js/guides.js   ghép nội dung 5 bước của một bài: máy tự dựng, nh
 js/guides/*.js nội dung soạn sẵn cho 24 bài, mỗi chủ đề một file
 js/replies.js  câu trả lời sai trong trang Hội thoại (cả vai mua và vai bán) và lý do sai
 js/grade.js    chấm câu tự viết trong bài 5 bước: dò ý, bắt lỗi chính tả
-js/exams.js    luyện thi: cách chấm, cách hiện đề và lời giải (xem docs/exams.md)
+js/exams.js    tự luyện: cách chấm, cách hiện đề và lời giải (xem docs/exams.md)
 js/exams/*.js  nội dung đề, mỗi chủ đề một file
 js/dictation.js  so câu chép chính tả
 audio/         file nghe, mỗi chủ đề một thư mục

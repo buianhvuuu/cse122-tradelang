@@ -1,4 +1,4 @@
-/* Giảng viên: chấm phần tự viết của bài luyện thi, xem lớp yếu phần nào, xem đề và đáp án.
+/* Giảng viên: chấm phần tự viết của bài tự luyện, xem lớp yếu phần nào, xem đề và đáp án.
    Khung trang ở pages/teacher/practice.html, cách chấm ở js/exams.js */
 (function () {
   var el = TL.examEl, S = { page: 1, size: 8, wait: TL.query('wait') === '1', id: null };
@@ -26,7 +26,7 @@
     $('subs-pager').innerHTML = TL.pager(list.length, S.page, S.size, 'bài');
     $('subs').hidden = !list.length;
     $('subs-none').hidden = list.length > 0;
-    $('subs-none').textContent = S.wait && all.length ? 'Không còn bài nào chờ chấm.' : 'Lớp chưa có ai nộp bài luyện thi.';
+    $('subs-none').textContent = S.wait && all.length ? 'Không còn bài nào chờ chấm.' : 'Lớp chưa có ai nộp bài tự luyện.';
   }
   $('only-wait').addEventListener('change', function () { S.wait = this.checked; S.page = 1; drawSubs(); });
   $('subs').addEventListener('click', function (e) {

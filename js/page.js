@@ -73,8 +73,9 @@
     cards: function (u) { // flashcard đến hạn ôn
       return TL.dueCards(u.id);
     },
-    grade: function () { return TL.pendingCount(); },
-    practice: function () { return TL.waitingTries().length; }, // bài luyện thi có phần tự viết chờ chấm
+    grade: function () { return TL.pendingCount() + TL.waitingTries().length; }, // cả mục Bài tập
+    assigned: function () { return TL.pendingCount(); },            // bài giao cho lớp chờ chấm
+    practice: function () { return TL.waitingTries().length; },     // bài tự luyện có phần tự viết chờ chấm
     approve: function () { return TL.db.users.filter(function (x) { return x.status === 'pending'; }).length; }
   };
   function drawBadges() {

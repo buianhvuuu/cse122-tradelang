@@ -358,6 +358,9 @@ a.card.card-link:hover { border-color: #7db7b8; }
 .ex-pad { padding: 16px 20px 6px; }
 .card-head > select { width: auto; max-width: 100%; }
 .ex-audio .bar { flex: 1 1 140px; }
+/* Tab là link: mục Bài tập chia hai trang */
+.tabs a[aria-current] { color: var(--color-primary); border-color: var(--color-primary); }
+.tabs .nav-n { margin-left: 6px; }
 #x-part > .muted { margin-bottom: 10px; }
 .ex-give label { flex: none; }
 /* Chép chính tả */
