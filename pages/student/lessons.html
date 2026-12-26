@@ -90,6 +90,7 @@
             <label for="topic-find">Tìm chủ đề</label>
             <input id="topic-find" type="search" placeholder="Ví dụ: thanh toán">
           </div>
+          <label class="switch mt-s"><input type="checkbox" id="only-todo"> Chỉ hiện bài chưa học</label>
           <div class="stack tight" id="topic-tree"></div>
           <p class="muted" id="topic-none" role="status" hidden>Không có chủ đề nào khớp.</p>
         </section>
@@ -121,6 +122,7 @@
             <a class="link small" data-quiz href="quiz.html">Làm kiểm tra</a>
           </div>
           <ul class="plain-list" data-lessons></ul>
+          <p class="muted small" data-all-done hidden>Đã học hết bài ở level này.</p>
           <p class="muted small" data-no-lesson hidden>Level này chưa có bài học.</p>
         </section>
       </template>

@@ -1,7 +1,17 @@
 # Danh sách màn hình theo vai trò
 
-Thiết kế Canva (chỉ xem): https://www.canva.com/design/DAHb5nH_Dps/3aBsNhRv_cvwFh5qqYRRVQ/view
+Mockup ban đầu, vẽ trước khi code (chỉ xem): https://www.canva.com/design/DAHb5nH_Dps/3aBsNhRv_cvwFh5qqYRRVQ/view
 File Canva có 45 trang: trang 1-22 là bản PC (1440x900), trang 23-45 là bản mobile (390x844).
+
+## Mockup cập nhật 26/12/2026
+Vẽ lại theo web sau khi code, không thay thế mockup ban đầu. Số trang trong các bảng bên dưới là của **mockup ban đầu**.
+
+| Vai trò | [Bản PC](https://canva.link/4piqgkbxuef972l) (36 trang) | [Bản mobile](https://canva.link/ror138jfcpdlzyv) (37 trang) |
+|---|---|---|
+| Khách | 1-5 | 1-5 |
+| Sinh viên | 6-17 | 6-18 |
+| Giảng viên | 18-29 | 19-30 |
+| Quản trị viên | 30-36 | 31-37 |
 
 Đường dẫn file HTML tính từ thư mục `pages/`.
 

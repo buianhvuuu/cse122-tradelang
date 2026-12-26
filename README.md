@@ -1,45 +1,94 @@
 # TradeLang
 
-Hệ thống hỗ trợ giảng dạy và học tập môn Ngoại ngữ chuyên ngành kinh tế/thương mại (tiếng Anh thương mại).
+Web học và dạy tiếng Anh thương mại: sinh viên học theo tình huống mua bán, giảng viên quản lý lớp và chấm bài, quản trị viên quản lý tài khoản.
 
 Bài tập lớn BTL-15, môn CSE122 - Phát triển ứng dụng Web cơ bản.
 
-## Liên kết nhanh
-- Thiết kế Canva (45 trang: 22 PC, 23 mobile): https://www.canva.com/design/DAHb5nH_Dps/3aBsNhRv_cvwFh5qqYRRVQ/view
-- Bản chạy thử (GitHub Pages, deploy từ fork của Trọng): https://trongngdinh-cpu.github.io/cse122-tradelang-ancacbodi/
-- Danh sách màn hình theo vai trò và người phụ trách: [docs/screen-list.md](docs/screen-list.md)
-- Đề xuất đề tài: [docs/project-proposal.md](docs/project-proposal.md)
-- Phân công nhóm: [docs/team-assignment.md](docs/team-assignment.md)
+**[Mở bản chạy thử](https://trongngdinh-cpu.github.io/cse122-tradelang-ancacbodi/)** (GitHub Pages, deploy từ fork của Trọng)
 
-## Nhóm thực hiện
-| Thành viên | GitHub | Phụ trách |
-|---|---|---|
-| Vũ | buianhvuuu | Khách, Sinh viên |
-| Nguyễn Tiến Dũng | dungnt200907-rgb | Quản trị viên |
-| Nguyễn Đình Trọng | trongngdinh-cpu | Giảng viên |
-
-## Hệ thống làm gì
-Có 3 vai trò đăng nhập (Sinh viên, Giảng viên, Quản trị viên) và khách chưa đăng nhập.
-- Khách: xem trang chủ, xem thử vài thuật ngữ và một đoạn hội thoại mẫu.
-- Sinh viên: học theo 4 chủ đề, mỗi chủ đề 3 level; tra thuật ngữ, luyện hội thoại, làm kiểm tra từ vựng (đạt từ 50% thì mở level sau), làm bài tập, ôn bằng flashcard.
-- Giảng viên: quản lý glossary, bài học, hội thoại; soạn và chấm bài tập; xem phân tích lớp.
-- Quản trị viên: quản lý người dùng, cấu hình hệ thống.
-
-## Công nghệ
-HTML, CSS và JavaScript thuần. Không có server: dữ liệu mẫu lưu trong `localStorage` của trình duyệt.
+| Khách | Sinh viên |
+|---|---|
+| ![Trang chủ](docs/images/trang-chu.jpg) | ![Tổng quan của sinh viên](docs/images/sinh-vien.jpg) |
+| **Giảng viên** | **Quản trị viên** |
+| ![Tổng quan của giảng viên](docs/images/giang-vien.jpg) | ![Quản lý người dùng](docs/images/quan-tri.jpg) |
 
 ## Chạy thử
-Mở file `index.html` (ở thư mục gốc, tự chuyển sang `pages/index.html`) bằng Chrome (bấm đúp là chạy, không cần cài gì).
+1. Tải mã về: `git clone https://github.com/buianhvuuu/cse122-tradelang-ancacbodi.git`
+2. Mở file `index.html` ở thư mục gốc bằng Chrome. Không cần cài gì, không cần server.
 
-Tài khoản mẫu (mật khẩu `123456`):
+Ở trang Đăng nhập có 3 nút, bấm một lần là vào đúng vai. Muốn đăng nhập bằng tay thì dùng mật khẩu `123456`:
+
 | Vai trò | Email |
 |---|---|
 | Sinh viên | an.nv@example.com |
 | Giảng viên | trong.nd@example.com |
 | Quản trị viên | admin@tradelang.com |
 
-Trang Đăng nhập có sẵn 3 nút, bấm một lần là vào luôn đúng vai. Chi tiết cấu trúc thư mục và các luồng thử nằm trong [docs/README.md](docs/README.md).
+Muốn đưa dữ liệu về ban đầu: trang Đăng nhập, bấm "Đặt lại dữ liệu mẫu".
 
-## Nhánh làm việc
-- `main`: bản ổn định, dùng để nộp và deploy.
-- `dev`: nhánh làm việc chung; sửa xong mở pull request vào `main`.
+## Tính năng
+**Khách (chưa đăng nhập)**
+- Chơi thử một phiên bán hàng ngay ở trang chủ.
+- Xem thử thuật ngữ và một đoạn hội thoại mẫu; đăng ký, đăng nhập.
+
+**Sinh viên**
+- Học theo 4 chủ đề, mỗi chủ đề 3 level, mỗi bài đi từng bước.
+- Kiểm tra từ vựng: đạt từ 70% thì mở level sau (quản trị viên đổi được mức này).
+- Tra thuật ngữ, ôn flashcard theo lịch lặp lại ngắt quãng, luyện hội thoại ở cả vai mua và vai bán.
+- Làm bài tập được giao, tự lưu nháp.
+- Tự luyện: đề tổng hợp, nghe, đọc, viết, chép chính tả (hiện có chủ đề Đàm phán hợp đồng).
+- Vào lớp bằng mã 6 ký tự.
+
+**Giảng viên**
+- Quản lý nhiều lớp, chọn lớp ở thanh trên thì mọi trang đổi theo.
+- Soạn, sửa, xóa thuật ngữ, hội thoại, bài học; nhập thuật ngữ từ file CSV.
+- Soạn bài tập, giao cho nhiều lớp với hạn riêng; chấm phần tự luận.
+- Phân tích lớp: ai cần hỗ trợ, chủ đề nào yếu, xuất bảng điểm CSV, gửi lời khen.
+
+**Quản trị viên**
+- Tìm, lọc, thêm, sửa, duyệt, khóa tài khoản; đặt lại mật khẩu; xem nhật ký thao tác.
+- Cấu hình hệ thống: điểm qua level, mở hoặc đóng đăng ký.
+
+Mỗi vai trò đăng nhập có trang Hướng dẫn sử dụng riêng. Tìm nhanh bằng `Ctrl + K`.
+
+## Công nghệ và giới hạn
+- HTML, CSS, JavaScript thuần; không framework, không bước build. Phông Archivo để sẵn trong repo.
+- Dữ liệu đi qua một mock API (`js/api.js`) và lưu trong `localStorage`. Xem [docs/api.md](docs/api.md).
+- **Chưa có server thật:** mỗi trình duyệt có dữ liệu riêng, mã lớp chỉ dùng được trong cùng trình duyệt, ai mở DevTools vẫn xem và sửa được điểm. Mật khẩu lưu dạng chữ thường vì đây là bản demo, không dùng cho hệ thống thật.
+- Số liệu lớp học trên màn hình là dữ liệu mẫu.
+
+## Cấu trúc thư mục
+```
+index.html     chuyển sang pages/index.html
+pages/         trang HTML: khách ở ngoài cùng, student/, teacher/, admin/
+css/           style, theme, responsive, port
+js/            dữ liệu mẫu, mock API, hàm dùng chung
+js/pages/      mỗi trang một file
+audio/         file luyện nghe
+tools/         script tạo file nghe và kiểm tra nội dung
+docs/          tài liệu
+design/        link mockup
+```
+
+Kiểm tra nội dung sau khi sửa (cần Node.js):
+```
+node tools/test-guide.js      # tên nút trong trang Hướng dẫn còn khớp giao diện
+node tools/test-practice.js   # đề tự luyện và cách chấm
+```
+
+## Tài liệu
+- [Chi tiết cách tính điểm, luồng thử, cấu trúc từng file](docs/README.md)
+- [Danh sách màn hình theo vai trò](docs/screen-list.md)
+- [Tự luyện](docs/exams.md), [Mock API](docs/api.md)
+- [Đề xuất đề tài](docs/project-proposal.md), [Phân công nhóm](docs/team-assignment.md)
+- Mockup ban đầu, vẽ trước khi code (45 trang: 22 PC, 23 mobile): https://www.canva.com/design/DAHb5nH_Dps/3aBsNhRv_cvwFh5qqYRRVQ/view
+- Mockup cập nhật 26/12/2026, vẽ lại theo web: [PC (36 trang)](https://canva.link/4piqgkbxuef972l), [mobile (37 trang)](https://canva.link/ror138jfcpdlzyv)
+
+## Nhóm thực hiện
+| Thành viên | GitHub | Phụ trách |
+|---|---|---|
+| Vũ | buianhvuuu | Khách, Sinh viên |
+| Nguyễn Tiến Dũng | dungnt200907-rgb | Quản trị viên |
+| Nguyễn Đình Trọng | trongngdinh-cpu | Giảng viên, trưởng nhóm |
+
+Cách làm việc: mỗi việc một nhánh riêng, mở pull request vào `dev`; bản ổn định mới đưa từ `dev` sang `main`.
