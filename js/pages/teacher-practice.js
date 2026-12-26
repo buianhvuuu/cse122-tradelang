@@ -27,6 +27,7 @@
   }
   $('tasks').addEventListener('click', function (e) { var b = e.target.closest('[data-task]'); if (b) openTask(b.dataset.task); });
   function openTask(id) {
+    S.task = id;
     var k = task(id), exam = TL.exam(k.examId), yes = [], no = [];
     people(k).forEach(function (u) { var r = TL.taskDone(u.id, k); if (r) yes.push([u, r]); else no.push(u); });
     $('h-task').textContent = k.title;
@@ -47,28 +48,44 @@
     TL.fillList($('k-no'), no.map(function (u) { return el('li', '', u.name); }));
     TL.openDialog('dlg-task').scrollTop = 0;
   }
-  function openGive() {
-    var c = TL.classPicked(), d = new Date();
-    $('t-exam').value = $('t-exam').options[0].value;
+  function openGive(id) {
+    var k = id && task(id), d = new Date();
+    S.task = id || null;
+    $('h-give').textContent = $('t-save').textContent = k ? 'Sửa hạn nộp' : 'Giao bài luyện';
+    if (k) $('t-save').textContent = 'Lưu';
+    $('t-exam').value = k ? k.examId : $('t-exam').options[0].value;
+    var c = k ? k.group : TL.classPicked();
     $('t-class').value = c === '-' ? '' : c;
+    $('t-exam').disabled = $('t-class').disabled = !!k; // đã có người nộp theo bài và lớp này, chỉ đổi hạn
     d.setDate(d.getDate() + 7);
-    $('t-due').value = d.toLocaleDateString('sv'); // dạng 2026-12-31
+    $('t-due').value = k ? k.due : d.toLocaleDateString('sv'); // dạng 2026-12-31
     TL.openDialog('dlg-give');
   }
   $('btn-give').addEventListener('click', function () { openGive(); });
+  $('k-edit').addEventListener('click', function () { $('dlg-task').close(); openGive(S.task); });
+  $('k-del').addEventListener('click', function () {
+    var id = S.task;
+    $('dlg-task').close();
+    TL.confirm({ title: 'Gỡ bài luyện này?', message: 'Bài biến khỏi mục "Được giao" của sinh viên. Bài đã nộp và điểm vẫn còn ở bảng bên dưới.', ok: 'Gỡ bài', danger: true }).then(function (yes) {
+      if (!yes) return;
+      TL.db.examTasks.splice(TL.db.examTasks.indexOf(task(id)), 1);
+      TL.commit().then(function (ok) { if (ok) TL.toast('Đã gỡ bài luyện', 'ok'); drawTasks(); drawSubs(); });
+    });
+  });
   $('form-give').addEventListener('submit', function (e) {
     e.preventDefault();
-    var dlg = $('dlg-give'), exam = TL.exam($('t-exam').value), group = $('t-class').value, due = $('t-due').value;
-    if (!due || due < TL.today()) { TL.dialogError(dlg, 'Chọn hạn nộp từ hôm nay trở đi.'); $('t-due').focus(); return; }
+    var dlg = $('dlg-give'), k = S.task && task(S.task), exam = TL.exam($('t-exam').value), group = $('t-class').value, due = $('t-due').value;
+    if (!due || (due < TL.today() && !(k && k.due === due))) { TL.dialogError(dlg, 'Chọn hạn nộp từ hôm nay trở đi.'); $('t-due').focus(); return; }
     // Hai bài giống nhau cùng còn hạn cho một sinh viên thì một lần nộp tính cho cả hai, dễ rối
-    var same = TL.db.examTasks.filter(function (x) { return x.examId === exam.id && x.due >= TL.today() && (!x.group || !group || x.group === group); })[0];
-    if (same) { TL.dialogError(dlg, 'Bài này đang giao cho ' + (same.group || 'tất cả sinh viên') + ', hạn ' + TL.fmtDate(same.due) + '.'); return; }
-    TL.db.examTasks.push({ id: TL.nextId('k-'), examId: exam.id, title: exam.name, group: group, due: due, at: TL.nowIso() });
+    var same = TL.db.examTasks.filter(function (x) { return x !== k && x.examId === exam.id && x.due >= TL.today() && (!x.group || !group || x.group === group); })[0];
+    if (same) { TL.dialogError(dlg, 'Bài này đang giao cho ' + (same.group || 'tất cả sinh viên') + ', hạn ' + TL.fmtDate(same.due) + '. Bạn sửa hạn ở bài đó nhé.'); return; }
+    if (k) k.due = due;
+    else TL.db.examTasks.push({ id: TL.nextId('k-'), examId: exam.id, title: exam.name, group: group, due: due, at: TL.nowIso() });
     TL.commit(dlg).then(function (ok) {
       if (!ok) return;
       dlg.close();
       drawTasks();
-      TL.toast('Đã giao cho ' + (group || 'tất cả sinh viên'), 'ok');
+      TL.toast(k ? 'Đã đổi hạn nộp' : 'Đã giao cho ' + (group || 'tất cả sinh viên'), 'ok');
     });
   });
 
