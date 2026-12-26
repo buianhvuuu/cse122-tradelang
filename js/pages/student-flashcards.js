@@ -122,7 +122,7 @@
   function start(list) { // list: danh sách mã từ cho trước (từ khó, từ sai khi kiểm tra), không có thì lấy lượt ôn hôm nay
     var q = Array.isArray(list) ? list : buildQueue();
     if (!q.length) return;
-    run = { queue: q, total: q.length, flipped: false, c: [0, 0, 0, 0], typing: S.type === 'type', typed: '', ok: false, hint: false };
+    run = { queue: q, total: q.length, flipped: false, c: [0, 0, 0, 0], forgot: [], typing: S.type === 'type', typed: '', ok: false, hint: false };
     view('study');
     study();
   }
@@ -209,12 +209,22 @@
     var id = run.queue.shift();
     var c = TL.fc.answer(user.id, id, g);
     run.c[g]++;
+    if (g === 0 && run.forgot.indexOf(id) < 0) run.forgot.push(id);
     if (c.ivl < 20) run.queue.push(id); // chưa nhớ lâu: thẻ quay lại trong lượt học này
     run.flipped = false; run.typed = ''; run.ok = false; run.hint = false;
     if (run.queue.length) study(); else finish();
   }
 
   // ---------- c) Tổng kết ----------
+  function drawForgot(ids) {
+    TL.fillList($('sum-forgot'), ids.map(function (id) {
+      var t = TL.term(id);
+      if (!t) return null;
+      var li = TL.fromTemplate('tpl-hard', { en: t.en, vi: t.vi, miss: 'đã quên' });
+      li.querySelector('[data-say]').dataset.say = t.en;
+      return li;
+    }).filter(Boolean));
+  }
   function rememberRate(c) {
     var sum = c[0] + c[1] + c[2] + c[3];
     if (sum === 0) return 0;
@@ -233,6 +243,7 @@
     $('sum-grid').hidden = !sum;
     $('sum-rate').hidden = !sum;
     $('sum-rate').textContent = 'Nhớ được ' + rememberRate(r.c) + '% số lượt.';
+    drawForgot(r.forgot || []);
     document.querySelectorAll('[data-sum]').forEach(function (el) { el.textContent = r.c[el.dataset.sum]; });
     $('sum-text').hidden = !sum;
     $('sum-text').textContent = 'Đã chấm ' + sum + ' lượt.' + (nd ? ' Thẻ kế tiếp đến hạn sau ' + TL.fc.fmt(nd) + '.' : '');
