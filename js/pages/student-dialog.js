@@ -43,6 +43,14 @@
     draw();
   }
 
+  function drawMistakes() {
+    TL.fillList(document.getElementById('talk-wrong'), missed.map(function (idx) {
+      var t = d.turns[idx];
+      var li = document.createElement('li');
+      li.textContent = t.en + ' — ' + t.vi;
+      return li;
+    }));
+  }
   function drawScore() {
     var total = d.turns.filter(function (t) { return t.r === me; }).length;
     document.getElementById('talk-score').textContent = 'Đúng ngay lần đầu ' + (total - missed.length) + ' / ' + total + ' câu.';
@@ -62,7 +70,7 @@
     document.getElementById('answer').hidden = done;
     document.getElementById('finished').hidden = !done;
     document.getElementById('swap').textContent = 'Đổi sang vai ' + ROLE[me === 'B' ? 'S' : 'B'].toLowerCase();
-    if (done) drawScore();
+    if (done) { drawScore(); drawMistakes(); }
     if (!done) {
       TL.fillList(document.getElementById('opts'), TL.dialogChoices(d, step, seed).map(function (text, i) {
         var b = TL.fromTemplate('tpl-opt', { key: 'ABC'[i], text: text });
