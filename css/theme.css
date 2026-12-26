@@ -336,6 +336,13 @@ a.card.card-link:hover { border-color: #7db7b8; }
 .ex-q .opt { padding: 9px 12px; }
 .ex-line { display: flex; align-items: center; gap: 10px; }
 .ex-line label { flex: none; font-weight: 650; }
+.ex-audio { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+.ex-audio audio { flex: 1 1 260px; min-width: 0; height: 44px; }
+.ex-audio select { width: auto; }
+.ex-script { list-style: none; margin: 0 0 14px; padding: 0; }
+.ex-script button { display: block; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ex-script button:hover, .ex-script .on button { background: var(--primary-soft); }
+.ex-script strong { margin-right: 8px; font-size: 14px; color: var(--color-text-muted); }
 .ex-score { font-size: 34px; }
 .ex-score:focus { outline: 0; }
 .ex-part-h { margin: 22px 0 4px; }
@@ -345,6 +352,7 @@ a.card.card-link:hover { border-color: #7db7b8; }
 .ex-ans mark { background: var(--bad-soft); color: var(--color-danger); border-radius: 4px; padding: 0 3px; }
 .ex-mark { float: right; margin-left: 12px; font-size: 14px; font-weight: 650; }
 .ex-more summary { width: max-content; max-width: 100%; padding: 6px 0; color: var(--sea); font-weight: 600; cursor: pointer; }
+.ex-audio .bar { flex: 1 1 140px; }
 #x-part > .muted { margin-bottom: 10px; }
 @media (max-width: 900px) {
   .ex-cols { grid-template-columns: minmax(0, 1fr); }

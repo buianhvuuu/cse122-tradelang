@@ -168,6 +168,49 @@
     });
     return box;
   };
+  // Trình phát bài nghe. script: bấm vào câu nào thì nghe từ câu đó (chỉ có khi xem lại bài)
+  TL.examAudio = function (exam, file, lines, script) {
+    var box = el('div'), row = el('div', 'ex-audio'), audio = el('audio'), speed = el('select');
+    audio.controls = true;
+    audio.preload = 'metadata';
+    audio.src = '../../audio/' + exam.topic + '/' + file;
+    [['1', 'Tốc độ thường'], ['0.85', 'Chậm hơn']].forEach(function (o) { speed.add(new Option(o[1], o[0])); });
+    speed.setAttribute('aria-label', 'Tốc độ nghe');
+    speed.addEventListener('change', function () { audio.playbackRate = Number(speed.value); });
+    row.append(audio, speed);
+    // Đang nghe bài này mà bấm bài khác thì bài này dừng
+    audio.addEventListener('play', function () { document.querySelectorAll('audio').forEach(function (a) { if (a !== audio) a.pause(); }); });
+    audio.addEventListener('error', function () { // thiếu file âm thanh: đọc tạm bằng giọng của trình duyệt
+      var b = el('button', 'btn', 'Nghe bằng giọng của máy');
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        TL.speakTalk(lines, { line: function () {}, end: function () {}, stop: function () {}, fail: function () { TL.toast('Máy này chưa có giọng đọc tiếng Anh', 'bad'); } });
+      });
+      TL.fillList(row, [b]);
+    });
+    box.append(row);
+    if (script) {
+      var list = el('ol', 'ex-script');
+      list.lang = 'en';
+      script.forEach(function (l) {
+        var li = el('li'), b = el('button');
+        b.type = 'button';
+        b.append(el('strong', '', l[0]), l[1]);
+        b.addEventListener('click', function () { audio.currentTime = l[2]; audio.play(); });
+        li.append(b);
+        list.append(li);
+      });
+      audio.addEventListener('timeupdate', function () {
+        Array.from(list.children).forEach(function (li, i) {
+          li.classList.toggle('on', !audio.paused && audio.currentTime >= script[i][2] - 0.05 && (!script[i + 1] || audio.currentTime < script[i + 1][2] - 0.05));
+        });
+      });
+      box.append(list);
+    }
+    return box;
+  };
+  TL.examLines = function (part, q) { return q && q.say ? [{ who: '', en: q.say }] : part.script.map(function (l) { return { who: l[0], en: l[1] }; }); };
+
   // Đề bài của một câu, dạng một dòng chữ. Câu đục lỗ lấy câu chứa chỗ trống đó trong bài
   TL.examAsk = function (part, q) {
     if (q.t) return (q.note ? q.note + ' ' : '') + q.t;
@@ -219,13 +262,16 @@
       var items = mark.items.filter(function (x) { return x.part === part && show(x); });
       if (!items.length) return;
       out.push(el('h3', 'ex-part-h', part.name));
+      if (part.script) out.push(TL.examAudio(exam, part.audio, TL.examLines(part), part.script));
       if (part.text) {
         var more = el('details', 'ex-more');
         more.append(el('summary', '', 'Xem lại bài đọc'), TL.examText(part, function (i) { return el('strong', '', part.qs[i].o[0]); }));
         out.push(more);
       }
       items.forEach(function (x) {
-        out.push(TL.examAnswer(x, key));
+        var li = TL.examAnswer(x, key);
+        if (x.q.audio) li.insertBefore(TL.examAudio(exam, x.q.audio, TL.examLines(part, x.q)), li.lastChild);
+        out.push(li);
       });
     });
     return out;

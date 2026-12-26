@@ -13,6 +13,7 @@ const T=(id,v,want)=>ok(TL.keyOk(q(id),v)===want,id+' '+v);
 T('w1','you order 1,000 units, we\'ll reduce the price',true);T('w1','If you buy 1000 units then we will lower the price.',true);T('w1','you will order 1000 units, we will reduce the price',false);T('w1','you orders 1000 units we will reduce the price',false);
 T('w2','must be paid by the buyer before Friday',true);T('w2','must paid before Friday',false);T('w2','has to be paid before friday',true);
 T('w3','you please send the contract to us today',true);T('w3','you to send us the contract today',false);T('w4','is higher than ours',true);T('w4','is more high than ours',false);T('w4','is not as low as our price',true);
+T('d2','March 18',true);T('d2','18/3',true);T('d2','11 March',false);T('d2','the 18th of March',true);T('d3','Danang',true);T('d1','#417',true);T('d1','471',false);
 const P=(id,v)=>console.log(id,v,JSON.stringify(TL.paraHints(q(id),v)));
 P('p1','We cannot accept your price because it is above our budget.');P('p1',"We can't take this price since it is over our budget");P('p1','I like your price');P('p2','You must be fined if the goods are not delivered on time');P('p2','If you will be late you pay');
 console.log(JSON.stringify(TL.rewriteDiff(q('w2'),'must paid before Friday')),JSON.stringify(TL.rewriteDiff(q('w1'),'you will order 1,000 units, we will reduce the price.')));

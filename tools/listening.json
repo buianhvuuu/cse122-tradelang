@@ -1,0 +1,27 @@
+[
+  { "id": "s1", "speed": 1.05, "voices": { "": "af_heart" }, "lines": [{ "who": "", "text": "So, could you give us a better price?" }] },
+  { "id": "s2", "speed": 1.05, "voices": { "": "am_michael" }, "lines": [{ "who": "", "text": "When can we expect the shipment?" }] },
+  { "id": "s3", "speed": 1.0, "voices": { "": "bf_emma" }, "lines": [{ "who": "", "text": "And who's going to sign the contract?" }] },
+  { "id": "call", "speed": 1.08, "voices": { "Người mua": "af_heart", "Người bán": "am_michael" }, "lines": [
+    { "who": "Người mua", "text": "Hi, Mr. Brown. Thanks for sending those samples!", "say": "Hi, Mister Brown. Thanks for sending those samples!" },
+    { "who": "Người mua", "text": "We really like the bags, but... well, twelve dollars is a bit too high for us.", "wait": 0.12 },
+    { "who": "Người bán", "text": "Right, I see. So how many were you thinking of?", "wait": 0.25 },
+    { "who": "Người mua", "text": "Um, about six hundred, for the first order.", "wait": 0.4 },
+    { "who": "Người bán", "text": "Six hundred... OK. I could do eleven fifty.", "wait": 0.2, "speed": 1.0 },
+    { "who": "Người mua", "text": "Hmm. The thing is, we've got another offer at eleven.", "wait": 0.5 },
+    { "who": "Người bán", "text": "Sure, but does that include packing? Because ours does.", "wait": 0.05 },
+    { "who": "Người bán", "text": "Tell you what. If you take a thousand, I'll give you eleven.", "wait": 0.35 },
+    { "who": "Người mua", "text": "Oh, a thousand's too many for us right now. What about eight hundred?", "wait": 0.15 },
+    { "who": "Người bán", "text": "Eight hundred... All right. Let's say eleven twenty, if you can pay the deposit this week.", "wait": 0.45, "speed": 1.02 },
+    { "who": "Người mua", "text": "Yeah, that works! Could you send me the contract today?", "wait": 0.12 },
+    { "who": "Người bán", "text": "Of course. You'll have it before five.", "wait": 0.1 },
+    { "who": "Người mua", "text": "Great. Thanks a lot!", "wait": 0.05 }] },
+  { "id": "message", "speed": 1.0, "voices": { "Peter Clark": "bm_george" }, "lines": [
+    { "who": "Peter Clark", "text": "Hello, Ms. Lan. It's Peter Clark here, from Harbour Supplies.", "say": "Hello, Miz Lan. It's Peter Clark here, from Harbour Supplies." },
+    { "who": "Peter Clark", "text": "I'm calling about your purchase order, number four one seven.", "wait": 0.35 },
+    { "who": "Peter Clark", "text": "I'm afraid the second shipment's going to be late. One of our machines isn't working.", "wait": 0.5 },
+    { "who": "Peter Clark", "text": "So, the new delivery date is the eighteenth of March, not the eleventh.", "wait": 0.45, "speed": 0.95 },
+    { "who": "Peter Clark", "text": "And of course, we'll pay the one percent penalty, as we agreed.", "wait": 0.4 },
+    { "who": "Peter Clark", "text": "Oh, and one more thing. The ship's going to arrive at Da Nang now, not Hai Phong.", "say": "Oh, and one more thing. The ship's going to arrive at Dah Nahng now, not High Fong.", "wait": 0.6, "speed": 0.96 },
+    { "who": "Peter Clark", "text": "Could you call me back before noon tomorrow? Thanks. Bye.", "wait": 0.5 }] }
+]

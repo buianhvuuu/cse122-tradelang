@@ -1,7 +1,9 @@
 /* Luyện thi chủ đề Đàm phán hợp đồng.
    Đáp án đúng của câu trắc nghiệm LUÔN viết đầu tiên trong o, web tự đảo thứ tự khi hiện (fixed: true thì giữ nguyên thứ tự, lúc đó a là số thứ tự đáp án đúng).
-   Câu viết lại: key là các cách viết được chấp nhận. (a|b) là chọn một, [x] là có cũng được, không có cũng được.
-   Mỗi câu gắn với lesson (bài cần ôn) hoặc grammar (thẻ ngữ pháp ở js/exams.js). Cách thêm một đề mới: docs/exams.md */
+   Câu viết lại và câu điền: key là các cách viết được chấp nhận. (a|b) là chọn một, [x] là có cũng được, không có cũng được.
+   Mỗi câu gắn với lesson (bài cần ôn) hoặc grammar (thẻ ngữ pháp ở js/exams.js). Cách thêm một đề mới: docs/exams.md
+   plays: số lần được nghe mỗi file khi làm đề.
+   Lời trong bài nghe (script) phải khớp file âm thanh. Nguồn tạo âm thanh: tools/listening.json */
 (function () {
   window.TL.EXAMS.push({
     id: 'nego', topic: 'nego', skill: 'full', name: 'Đề tổng hợp: Đàm phán hợp đồng', minutes: 35,
@@ -112,6 +114,71 @@
               ['Hàng tới trễ', /\b(late|later than|delay(s|ed)?|not (be |arrive |come |delivered |deliver )*on time|after the (deadline|delivery date|due date)|miss(es)? the (deadline|delivery date))\b/],
               ['Bạn phải chịu phạt', /\b(penalt(y|ies)|fines?|fined|penali[sz]ed|charged?|compensat(e|ion)|pay)\b/]],
             why: 'Cách làm nhanh: gom cả vế "if the goods arrive late" thành cụm "for late delivery", và đổi "will have to" thành "must".' }
+        ]
+      }
+    ]
+  });
+
+  // ---------- Luyện nghe ----------
+  window.TL.EXAMS.push({
+    id: 'nego-listen', topic: 'nego', skill: 'listen', name: 'Luyện nghe: Đàm phán hợp đồng', minutes: 0, plays: 2,
+    parts: [
+      {
+        id: 'reply', kind: 'mcq', name: 'Nghe câu hỏi, chọn câu đáp', points: 1,
+        guide: 'Bấm nghe từng câu rồi chọn câu trả lời hợp nhất.',
+        qs: [
+          { id: 'a1', audio: 's1.mp3', say: 'So, could you give us a better price?', o: ['Yes, if you order more than 500 units.', 'Yes, the goods arrived yesterday.', 'The price list is on your desk.'], lesson: 'l-13',
+            why: 'Người hỏi xin giảm giá, nên câu đáp phải nói có giảm hay không, thường kèm điều kiện. Câu có chữ "price" chưa chắc là câu đúng.' },
+          { id: 'a2', audio: 's2.mp3', say: 'When can we expect the shipment?', o: ['By the end of next week.', 'At the port in Hai Phong.', 'It is a shipment of green tea.'], lesson: 'l-15',
+            why: 'Nghe được chữ đầu "When" là biết phải trả lời thời gian. "At the port" trả lời cho "Where".' },
+          { id: 'a3', audio: 's3.mp3', say: 'And who\'s going to sign the contract?', o: ['Our director, Ms. Park.', 'On Friday morning.', 'Yes, it has ten pages.'], lesson: 'l-13',
+            why: '"Who" hỏi người. "On Friday morning" trả lời cho "When". Câu hỏi có từ để hỏi thì không đáp bằng "Yes" hay "No".' }
+        ]
+      },
+      {
+        id: 'talk', kind: 'mcq', name: 'Hội thoại', points: 1, audio: 'call.mp3',
+        guide: 'Người mua và người bán đang trả giá. Đọc câu hỏi trước, rồi mới bấm nghe.',
+        script: [
+          ['Người mua', 'Hi, Mr. Brown. Thanks for sending those samples!', 0],
+          ['Người mua', 'We really like the bags, but... well, twelve dollars is a bit too high for us.', 2.8],
+          ['Người bán', 'Right, I see. So how many were you thinking of?', 7.1],
+          ['Người mua', 'Um, about six hundred, for the first order.', 9.81],
+          ['Người bán', 'Six hundred... OK. I could do eleven fifty.', 12.32],
+          ['Người mua', 'Hmm. The thing is, we\'ve got another offer at eleven.', 15.91],
+          ['Người bán', 'Sure, but does that include packing? Because ours does.', 18.87],
+          ['Người bán', 'Tell you what. If you take a thousand, I\'ll give you eleven.', 22.26],
+          ['Người mua', 'Oh, a thousand\'s too many for us right now. What about eight hundred?', 25.58],
+          ['Người bán', 'Eight hundred... All right. Let\'s say eleven twenty, if you can pay the deposit this week.', 29.43],
+          ['Người mua', 'Yeah, that works! Could you send me the contract today?', 35],
+          ['Người bán', 'Of course. You\'ll have it before five.', 37.63],
+          ['Người mua', 'Great. Thanks a lot!', 39.52]],
+        qs: [
+          { id: 'b1', t: 'What is the buyer\'s problem at the beginning?', o: ['The price is too high.', 'The samples are bad.', 'The delivery is too slow.', 'The bags are too small.'], lesson: 'l-13',
+            why: 'Câu thứ hai: "We really like the bags, but... well, twelve dollars is a bit too high for us." Sau chữ "but" mới là điều người nói muốn nhấn.' },
+          { id: 'b2', t: 'How many bags will the buyer order in the end?', o: ['800', '600', '1,000', '500'], lesson: 'l-13',
+            why: 'Có ba con số: 600 lúc đầu, 1,000 người bán gợi ý, 800 là số cuối cùng hai bên chốt. Câu hỏi có "in the end" thì phải nghe tới cuối.' },
+          { id: 'b3', t: 'What price do they agree on?', o: ['$11.20', '$11.00', '$11.50', '$12.00'], lesson: 'l-14',
+            why: '"Let\'s say eleven twenty." Người Anh, người Mỹ hay đọc giá gọn như vậy: eleven twenty là 11.20.' },
+          { id: 'b4', t: 'What does the buyer have to do this week?', o: ['Pay the deposit', 'Visit the factory', 'Pay for the packing', 'Send the samples back'], lesson: 'l-14',
+            why: 'Điều kiện nằm sau chữ "if": "if you can pay the deposit this week".' }
+        ]
+      },
+      {
+        id: 'note', kind: 'fill', name: 'Lời nhắn điện thoại', points: 1, audio: 'message.mp3',
+        guide: 'Nghe lời nhắn của nhà cung cấp và điền vào phiếu ghi. Viết ngắn, số thì viết bằng chữ số.',
+        script: [
+          ['Peter Clark', 'Hello, Ms. Lan. It\'s Peter Clark here, from Harbour Supplies.', 0],
+          ['Peter Clark', 'I\'m calling about your purchase order, number four one seven.', 4.31],
+          ['Peter Clark', 'I\'m afraid the second shipment\'s going to be late. One of our machines isn\'t working.', 8.69],
+          ['Peter Clark', 'So, the new delivery date is the eighteenth of March, not the eleventh.', 14.21],
+          ['Peter Clark', 'And of course, we\'ll pay the one percent penalty, as we agreed.', 19.18],
+          ['Peter Clark', 'Oh, and one more thing. The ship\'s going to arrive at Da Nang now, not Hai Phong.', 23.78],
+          ['Peter Clark', 'Could you call me back before noon tomorrow? Thanks. Bye.', 29.43]],
+        qs: [
+          { id: 'd1', t: 'Purchase order number: ___', model: '417', key: ['417', '4 1 7', 'no 417', 'number 417'], lesson: 'l-16', why: 'Số đơn hàng đọc từng chữ số: "four one seven".' },
+          { id: 'd2', t: 'New delivery date: ___', model: '18 March', key: ['[the] (18|18th|eighteenth) [of] march', 'march [the] (18|18th|eighteenth)', '18 (3|03)'], lesson: 'l-15',
+            why: '"The eighteenth of March, not the eleventh." Người nói nhắc cả ngày cũ để đính chính, ngày đứng sau "not" là ngày sai.' },
+          { id: 'd3', t: 'The ship will arrive at: ___', model: 'Da Nang', key: ['[port of] da nang [port]', '[port of] danang [port]', 'da nang city'], lesson: 'l-15', why: '"Arrive at Da Nang now, not Hai Phong." Lại là kiểu đính chính: ý đúng đứng trước "not".' }
         ]
       }
     ]

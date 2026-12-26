@@ -3,7 +3,7 @@
      practice.html?do=<mã đề>    đang làm. Câu trả lời tự lưu, tải lại trang vẫn làm tiếp được, đồng hồ không dừng
      practice.html?try=<mã bài>  kết quả một lượt đã nộp */
 (function () {
-  var el = TL.examEl, user, exam, items, part = 0, timer = null, saveSoon = null, ending = false;
+  var el = TL.examEl, user, exam, items, part = 0, timer = null, saveSoon = null, ending = false, playing = null;
   var ICON = { full: 'i-exam', listen: 'i-listen', read: 'i-doc', write: 'i-write' };
   function $(id) { return document.getElementById(id); }
   // Luôn đọc lại từ TL.db: lưu hỏng hoặc tab khác vừa lưu thì đối tượng cũ không còn đúng
@@ -111,15 +111,53 @@
     return box;
   }
   function gapText(i) { var q = exam.parts[part].qs[i], v = answers()[q.id]; return v === undefined ? '(' + noOf(q) + ')' : q.o[v]; }
+  // Đang làm đề: mỗi file nghe được exam.plays lần, không tua. Bấm nghe là tính một lần, giống phòng thi
+  function player(file) {
+    var row = el('div', 'ex-audio'), b = el('button', 'btn'), bar = el('div', 'bar'), fill = el('i'), say = el('span', 'muted'), audio = new Audio('../../audio/' + exam.topic + '/' + file);
+    function left() { return exam.plays - ((draft().plays || {})[file] || 0); }
+    function draw(on) {
+      b.disabled = on || left() < 1;
+      b.textContent = on ? 'Đang phát' : left() === exam.plays ? 'Bấm để nghe' : left() ? 'Nghe lại' : 'Hết lượt nghe';
+      say.textContent = 'Còn ' + left() + ' lần nghe';
+    }
+    b.type = 'button';
+    bar.setAttribute('aria-hidden', 'true');
+    fill.style.width = '0';
+    bar.append(fill);
+    row.append(b, bar, say);
+    b.addEventListener('click', function () {
+      if (playing) playing.stop();
+      b.disabled = true;
+      audio.currentTime = 0;
+      audio.play().then(function () {
+        if (!draft()) return;
+        var p = draft().plays = draft().plays || {};
+        p[file] = (p[file] || 0) + 1;
+        TL.save();
+        draw(true);
+      }, function (e) { // không phát được thì không trừ lượt
+        draw(false);
+        if (e.name !== 'AbortError') TL.toast('Không mở được file âm thanh. Bạn tải lại trang rồi thử lại nhé.', 'bad');
+      });
+      playing = { stop: function () { audio.pause(); fill.style.width = '0'; draw(false); playing = null; } };
+    });
+    audio.addEventListener('timeupdate', function () { if (audio.duration) fill.style.width = audio.currentTime / audio.duration * 100 + '%'; });
+    audio.addEventListener('ended', function () { if (playing) playing.stop(); });
+    draw(false);
+    return row;
+  }
   function noOf(q) { return items.filter(function (x) { return x.q === q; })[0].no; }
   function drawPart() {
+    if (playing) playing.stop();
     var p = exam.parts[part], box = el('div', 'card'), nodes = [];
-    var head = el('p', 'muted', p.guide + ' Mỗi câu ' + TL.point(p.points) + ' điểm.');
-    p.qs.forEach(function (q) {
+    var head = el('p', 'muted', p.guide + ' Mỗi câu ' + TL.point(p.points) + ' điểm.' + (p.audio || p.qs[0].audio ? ' Mỗi bài nghe được ' + exam.plays + ' lần.' : ''));
+    if (p.audio) box.append(player(p.audio));
+    p.qs.forEach(function (q, i) {
       var div = el('div', 'ex-q'), t = el('p', 'ex-q-text');
       div.id = 'q-' + q.id;
-      t.append(el('b', '', noOf(q) + '.'), q.t ? TL.examAsk(p, q) : 'Chỗ trống (' + noOf(q) + ')');
+      t.append(el('b', '', noOf(q) + '.'), q.t ? TL.examAsk(p, q) : q.say ? 'Câu nghe số ' + (i + 1) : 'Chỗ trống (' + noOf(q) + ')');
       div.append(t);
+      if (q.audio) div.append(player(q.audio));
       div.append(p.kind === 'mcq' ? mcq(q) : field(q, p.kind));
       box.append(div);
     });
@@ -189,6 +227,7 @@
     var d = draft();
     if (ending) return;
     if (!d) { go(); return; }
+    if (playing) playing.stop();
     ending = true;
     clearTimeout(saveSoon);
     var stop = d.end ? Math.min(Date.now(), d.end) : Date.now();
