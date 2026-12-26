@@ -68,12 +68,14 @@
   // Số việc đang chờ, hiện cạnh mục menu: <span class="nav-n" data-badge="...">
   var BADGES = {
     todo: function (u) { // bài tập sinh viên còn phải nộp
-      return TL.todoWork(u.id).length;
+      return TL.todoWork(u.id).length + TL.todoTasks(u.id).length;
     },
     cards: function (u) { // flashcard đến hạn ôn
       return TL.dueCards(u.id);
     },
-    grade: function () { return TL.pendingCount(); },
+    grade: function () { return TL.pendingCount() + TL.waitingTries().length; }, // cả mục Bài tập
+    assigned: function () { return TL.pendingCount(); },            // bài giao cho lớp chờ chấm
+    practice: function () { return TL.waitingTries().length; },     // bài tự luyện có phần tự viết chờ chấm
     approve: function () { return TL.db.users.filter(function (x) { return x.status === 'pending'; }).length; }
   };
   function drawBadges() {
@@ -139,14 +141,22 @@
       document.querySelectorAll('.brand-name').forEach(function (el) { el.textContent = TL.db.settings.name; });
       document.querySelectorAll('[data-pass]').forEach(function (el) { el.textContent = TL.passScore(); });
     }
-    // Ô chọn lớp ở đầu các trang của giảng viên. Đổi lớp thì mở lại trang để mọi số liệu tính lại theo lớp đó
+    // Ô chọn lớp trên thanh trên của giảng viên, luôn nhìn thấy khi cuộn trang.
+    // Đổi lớp thì mở lại trang để mọi số liệu tính lại theo lớp đó
     var pick = document.querySelector('[data-class-pick]');
     if (pick) {
-      [['', 'Tất cả lớp']].concat(TL.classNames().map(function (c) { return [c, c]; }), TL.noClass() ? [['-', 'Chưa xếp lớp']] : []).forEach(function (o) {
-        pick.add(new Option(o[1], o[0]));
-      });
-      pick.value = TL.classPicked();
+      var classes = TL.myClasses(), cid = TL.classPicked();
+      if (classes.length > 1) pick.add(new Option('Tất cả lớp (' + classes.length + ')', ''));
+      classes.forEach(function (c) { pick.add(new Option(c.name, c.id)); });
+      pick.value = cid;
+      pick.closest('.class-pick').hidden = !classes.length;
+      pick.closest('.class-pick').classList.toggle('on', !!cid);
       pick.addEventListener('change', function () { TL.pickClass(pick.value); location.href = location.pathname; });
+      // Câu dưới tiêu đề trang: đang xem lớp nào
+      document.querySelectorAll('[data-class-now]').forEach(function (el) {
+        var c = TL.classById(cid);
+        el.textContent = c ? 'Đang xem lớp ' + c.name + (c.note ? ' (' + c.note + ')' : '') + '.' : classes.length ? 'Đang xem cả ' + classes.length + ' lớp của bạn.' : '';
+      });
     }
     var warn = document.getElementById('persist-warn');
     if (warn && !TL.persist) warn.hidden = false;
@@ -197,6 +207,8 @@
     var user = checkLogin(area, root);
     if (!user) return;
     TL.me = user;
+    // ?class=<mã lớp>: mở trang ở đúng lớp đó (thẻ lớp, việc cần làm, ô tìm nhanh đều dẫn kiểu này)
+    if (TL.query('class')) { TL.pickClass(TL.query('class')); TL.setQuery({ class: '' }); }
     bindLayout(user, root);
     drawBadges();
 
@@ -294,6 +306,13 @@
   TL.dialogError = function (dlg, msg) {
     dlg.querySelector('[data-err]').textContent = msg;
   };
+  // Dòng có data-row: bấm chỗ nào trên dòng cũng như bấm vào tên (phần tử data-main, dùng được bằng bàn phím).
+  // Bấm trúng nút khác thì nút đó chạy. Đang bôi đen để chép chữ thì không mở.
+  document.addEventListener('click', function (e) {
+    var row = e.target.closest('[data-row]');
+    if (!row || e.target.closest('a, button, input, select, label') || String(window.getSelection())) return;
+    row.querySelector('[data-main]').click();
+  });
   // Nút có data-close trong hộp thoại: đóng hộp thoại đó.
   // Bấm ra vùng tối bên ngoài hộp thoại cũng đóng.
   document.addEventListener('click', function (e) {

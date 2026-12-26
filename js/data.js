@@ -266,8 +266,10 @@
   var OLD_MEANINGS = { 'lead-time': 'thời gian giao hàng', compromise: 'sự nhượng bộ', 'wire-transfer': 'chuyển tiền quốc tế' };
   TL.refreshContent = function (db) {
     // Bản cũ chưa có lớp học và lời khen
-    if (!db.users.some(function (u) { return u.group !== undefined; })) assignClasses(db.users);
     if (!db.kudos) db.kudos = [];
+    if (!db.examTasks) db.examTasks = [];
+    if (!db.classes) moveToClasses(db);
+    if (!db.examTries) { db.examTries = sampleTries(db.users); shiftDates(db.examTries, ['at'], daysFromSeed()); } // bản cũ chưa có mục Luyện thi
     db.lessons.forEach(function (l) {
       if (OLD_TITLES[l.id] === l.title) l.title = LESSONS[l.id.slice(2) - 1][2];
     });
@@ -473,7 +475,7 @@
       var a = {
         id: 'a-' + m[0] + '-' + m[1], topic: m[0], type: m[1], level: m[2],
         title: topicShort[m[0]] + ' – ' + (m[1] === 'vocab' ? 'Từ vựng' : 'Hội thoại'),
-        due: m[5], published: true, updated: '2026-11-24', questions: []
+        due: m[5], owner: 'u-trong', classes: {}, updated: '2026-11-24', questions: []
       };
       a.seed = { submitted: m[3], pending: m[4] }; // chỉ dùng để sinh bài nộp mẫu, xóa sau khi sinh xong
       var pool = terms.filter(function (t) { return t.topic === m[0] && t.level === m[2]; });
@@ -548,9 +550,94 @@
     nego: 'Both sides are happy with the * in contract number #.', pay: 'Please send us the * for invoice number # today.'
   };
 
-  // Chia sinh viên mẫu vào 3 lớp
-  function assignClasses(users) {
-    users.filter(function (u) { return u.role === 'student'; }).forEach(function (u, i) { u.group = 'Lớp 0' + (i % 3 + 1); });
+  // ---------- Lớp học ----------
+  // db.classes: { id, name, note: lịch học hoặc phòng, code: mã để sinh viên tự vào, open: mã còn dùng được không, owner: giảng viên, ended: lớp đã kết thúc }
+  // Sinh viên thuộc một lớp: user.classId, user.joined = ngày vào lớp. Bài tập giao cho lớp nào: assignment.classes = { mã lớp: hạn nộp }.
+  // Bỏ các ký tự dễ đọc nhầm khi chép từ bảng: 0 O, 1 I L
+  var CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  TL.makeCode = function (rand) {
+    var s = '';
+    for (var i = 0; i < 6; i++) s += CODE_CHARS[Math.floor(rand() * CODE_CHARS.length)];
+    return s;
+  };
+  function makeClasses(list, owner) { // list: [[tên, ghi chú], ...]
+    var r = rng(4711);
+    return list.map(function (x, i) { return { id: 'c-' + (i + 1), name: x[0], note: x[1], code: TL.makeCode(r), open: true, owner: owner, ended: false }; });
+  }
+  // Dữ liệu mẫu: một giảng viên dạy bốn lớp, mỗi lớp một hạn nộp. Năm bạn không có bài chờ chấm để ngoài lớp, để thử thêm sinh viên.
+  function sampleClasses(users, assignments, submissions) {
+    var classes = makeClasses([['TATM 01', 'Thứ 2, ca 1, phòng 305'], ['TATM 02', 'Thứ 3, ca 2, phòng 201'], ['TATM 03', 'Thứ 5, ca 1, phòng 305'], ['TATM 04', 'Thứ 7, học trực tuyến']], 'u-trong');
+    var busy = {}, out = 0, n = 0;
+    submissions.forEach(function (s) { if (s.score === null) busy[s.userId] = 1; });
+    users.forEach(function (u) {
+      if (u.role !== 'student') return;
+      if (!busy[u.id] && u.status === 'active' && /-\d+$/.test(u.id) && out < 5) { out++; return; }
+      u.classId = classes[n++ % classes.length].id;
+    });
+    assignments.forEach(function (a) {
+      classes.forEach(function (c, i) { a.classes[c.id] = addDays(a.due, i); });
+      delete a.due;
+    });
+    return classes;
+  }
+  function addDays(date, n) {
+    var d = new Date(date + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  // Bản cũ ghi tên lớp ngay trong tài khoản (user.group), bài tập giao cho mọi sinh viên và mọi giảng viên thấy hết.
+  // Chuyển thành lớp thật: giữ tên lớp, ai lớp nào ở lớp đó, bài đang giao thì giao cho mọi lớp với đúng hạn cũ.
+  function moveToClasses(db) {
+    var names = [], byName = {};
+    if (!db.users.some(function (u) { return u.group !== undefined; })) { // bản cũ hơn nữa, chưa có lớp
+      db.users.filter(function (u) { return u.role === 'student'; }).forEach(function (u, i) { u.group = 'Lớp 0' + (i % 3 + 1); });
+    }
+    db.users.forEach(function (u) { if (u.role === 'student' && u.group && names.indexOf(u.group) < 0) names.push(u.group); });
+    names.sort(function (a, b) { return a.localeCompare(b, 'vi', { numeric: true }); });
+    var teachers = db.users.filter(function (u) { return u.role === 'teacher'; });
+    var owner = teachers.filter(function (u) { return u.id === 'u-trong' && u.status === 'active'; })[0] ||
+      teachers.filter(function (u) { return u.status === 'active'; })[0] || teachers[0];
+    db.classes = makeClasses(names.map(function (n) { return [n, '']; }), owner ? owner.id : '');
+    db.classes.forEach(function (c) { byName[c.name] = c.id; });
+    db.users.forEach(function (u) {
+      if (u.role === 'student' && u.group) u.classId = byName[u.group];
+      delete u.group;
+    });
+    db.assignments.forEach(function (a) {
+      a.owner = owner ? owner.id : '';
+      a.classes = {};
+      if (a.published) db.classes.forEach(function (c) { a.classes[c.id] = a.due; });
+      delete a.published;
+      delete a.due;
+    });
+    var tasks = [];
+    db.examTasks.forEach(function (k) {
+      db.classes.forEach(function (c) {
+        if (k.group && k.group !== c.name) return;
+        var one = Object.assign({}, k, { id: k.group ? k.id : k.id + '-' + c.id, classId: c.id });
+        delete one.group;
+        tasks.push(one);
+      });
+    });
+    db.examTasks = tasks;
+  }
+
+  // Bài luyện thi mẫu, để trang của giảng viên có bài chờ chấm và số liệu. Đáp án trắc nghiệm: 0 là đúng (js/exams/nego.js).
+  function sampleTries(users) {
+    function mcq(ids, picks) { var a = {}; ids.split(' ').forEach(function (id, i) { if (picks[i] !== '-') a[id] = Number(picks[i]); }); return a; }
+    var FULL = 'm1 m2 m3 m4 m5 m6 m7 m8 c1 c2 c3 c4 c5 c6 r1 r2 r3 r4 r5', LISTEN = 'a1 a2 a3 b1 b2 b3 b4';
+    return [
+      ['nego', 'u-nam', iso(25, 8, 40), 31, mcq(FULL, '0001020100120000112'), { w1: 'you will order 1,000 units, we will reduce the price.', w2: 'must be paid before Friday.', w3: 'you send us the contract today?', w4: 'is more high than our price.', p1: 'Your price is over our budget, so we have to say no.', p2: 'If the goods arrive late, you must pay a penalty.' }],
+      ['nego', 'u-ha', iso(24, 20, 15), 27, mcq(FULL, '0000000000000000012'), { w1: 'you order 1,000 units, we will reduce the price.', w2: 'must be paid by the buyer before Friday.', w3: 'you please send us the contract today?', w4: 'is higher than ours.', p1: 'We are not able to pay this price. It is too high for us.', p2: 'You will be fined for late delivery.' }],
+      ['nego', 'u-quan', iso(24, 15, 5), 35, mcq(FULL, '020110110012001121-'), { w1: 'you ordered 1,000 units, we will reduce the price.', w2: 'must paid before Friday.', w3: 'you to send us the contract today?', p1: 'We cannot accept your price because it is above our budget.' }],
+      ['nego-write', 'u-lan', iso(25, 7, 20), 0, {}, { g1: 'must be signed.', g2: 'you confirm today, we can deliver next week.', g3: 'you tell us your delivery date?', g4: 'hear from you soon.', h1: 'Dear Mr. Brown,\nThank you for your quotation. Your bags are very nice, but the price is too high for our budget.\nIf you will give us 11 dollars for one bag, we will order 800 bags. Please tell me when can you deliver the bags to Hai Phong.\nI look forward to hearing from you.\nBest regards,\nLan' }],
+      ['nego-listen', 'u-bao', iso(23, 21, 10), 0, mcq(LISTEN, '0100210'), { d1: '417', d2: '11 March', d3: 'Da Nang' }],
+      ['nego-listen', 'u-manh', iso(23, 19, 30), 0, mcq(LISTEN, '0000120'), { d1: '417', d2: '18 March', d3: 'Hai Phong' }]
+    ].filter(function (x) { return users.some(function (u) { return u.id === x[1]; }); }).map(function (x, i) {
+      var listen = x[0] === 'nego-listen'; // bài nghe máy chấm hết
+      return { id: 'x-' + (i + 1), examId: x[0], userId: x[1], studentName: users.filter(function (u) { return u.id === x[1]; })[0].name, at: x[2], used: x[3],
+        answers: Object.assign(x[4], x[5]), wait: !listen, graded: false, given: {}, feedback: '' };
+    });
   }
 
   function buildSubmissions(users, assignments, ability) {
@@ -729,7 +816,6 @@
     });
 
     var users = buildUsers();
-    assignClasses(users);
     var assignments = buildAssignments(terms);
     var ability = buildAbility(users);
     var submissions = buildSubmissions(users, assignments, ability);
@@ -738,7 +824,12 @@
 
     var days = daysFromSeed();
     shiftDates(assignments, ['due', 'updated'], days);
+    var classes = sampleClasses(users, assignments, submissions);
     shiftDates(submissions, ['at'], days);
+    var examTries = sampleTries(users);
+    shiftDates(examTries, ['at'], days);
+    var examTasks = [{ id: 'k-1', examId: 'nego-listen', dict: false, lines: 0, title: 'Luyện nghe: Đàm phán hợp đồng', classId: users.filter(function (u) { return u.id === 'u-bao'; })[0].classId, due: iso(30, 0, 0).slice(0, 10), at: iso(23, 8, 0) }];
+    shiftDates(examTasks, ['at', 'due'], days);
     shiftDates(users, ['created'], days);
     shiftDates(lessons, ['updated'], days);
     shiftDates(Object.keys(progress).map(function (id) { return progress[id]; }), ['seen'], days);
@@ -747,8 +838,8 @@
       v: 1,
       settings: { name: 'TradeLang', email: 'hotro@tradelang.com', allowRegister: true, teacherNeedsApproval: true, passScore: 70 },
       topics: topics, terms: terms, lessons: lessons, dialogs: dialogs,
-      assignments: assignments, submissions: submissions, users: users,
-      progress: progress, logs: [], kudos: [], rules: 2, // rules: xem cuối store.js
+      assignments: assignments, submissions: submissions, users: users, classes: classes,
+      progress: progress, logs: [], kudos: [], examTries: examTries, examTasks: examTasks, rules: 2, // rules: xem cuối store.js
       front: { student: FRONT_STUDENT, teacher: FRONT_TEACHER },
       session: null
     };

@@ -37,9 +37,10 @@ Trình duyệt đã mở bản cũ: bài đọc tự đổi sang bản mới; b�
 index.html                 trang chuyển sang pages/index.html (để mở demo từ thư mục gốc)
 pages/index.html, pages/guest-terms.html, pages/guest-dialog.html   Khách
 pages/login.html, pages/register.html                                Đăng nhập, đăng ký
-pages/student/   overview, lessons, lesson, terms, dialog, quiz, assignments, assignment, flashcards
+pages/student/   overview, lessons, lesson, terms, dialog, quiz, practice, dictation, assignments, assignment, flashcards
                 (lesson: học theo 5 bước; bài có dưới 2 thuật ngữ thì chỉ đọc văn bản mẫu)
-pages/teacher/   overview, glossary (3 tab), theory, assignments, analytics
+pages/<vai>/guide.html   Hướng dẫn sử dụng của từng vai trò
+pages/teacher/   overview, classes, class, glossary (3 tab), theory, practice, assignments, analytics
 pages/admin/     overview, users, settings
 css/style.css       màu, font và giao diện chung (không viết CSS inline trong HTML/JS)
 css/theme.css       phông chữ, biểu tượng, chuyển động, ô tìm nhanh; nạp sau style.css
@@ -52,13 +53,20 @@ js/guides.js   ghép nội dung 5 bước của một bài: máy tự dựng, nh
 js/guides/*.js nội dung soạn sẵn cho 24 bài, mỗi chủ đề một file
 js/replies.js  câu trả lời sai trong trang Hội thoại (cả vai mua và vai bán) và lý do sai
 js/grade.js    chấm câu tự viết trong bài 5 bước: dò ý, bắt lỗi chính tả
+js/exams.js    tự luyện: cách chấm, cách hiện đề và lời giải (xem docs/exams.md)
+js/exams/*.js  nội dung đề, mỗi chủ đề một file
+js/dictation.js  so câu chép chính tả
+audio/         file nghe, mỗi chủ đề một thư mục
+tools/         tạo file nghe, kiểm tra nội dung đề
 js/api.js      mock API: tải và lưu dữ liệu, hiện cất trong localStorage (xem docs/api.md)
 js/store.js    bản dữ liệu trang đang dùng + các hàm tính (mở level, điểm, tiến độ)
 js/csv.js      đọc, ghi file CSV (nhập thuật ngữ, xuất bảng điểm)
 js/report.js   tính số liệu cả lớp cho trang Tổng quan và Phân tích lớp của giảng viên
 js/ui.js       hàm dùng chung (hộp xác nhận, thông báo, phân trang, phiên âm)
 js/page.js     kiểm tra đăng nhập, menu, 4 trạng thái (mọi trang đều dùng)
-js/account.js  menu tài khoản: hồ sơ, hướng dẫn, đăng xuất (mọi trang có tên người dùng)
+js/give.js     danh sách chọn lớp và hạn nộp khi giao bài
+js/guide-data.js  chữ của trang hướng dẫn. Đổi tên nút thì chạy: node tools/test-guide.js
+js/account.js  menu tài khoản: hồ sơ, lớp của tôi (sinh viên), hướng dẫn, đăng xuất (mọi trang có tên người dùng)
 js/search.js   ô tìm nhanh Ctrl + K (các trang cần đăng nhập)
 js/pages/*.js  mỗi trang một file, tên khớp tên trang
 ```
@@ -77,7 +85,14 @@ js/pages/*.js  mỗi trang một file, tên khớp tên trang
 ## Luồng chính nên thử
 - Sinh viên: Tổng quan -> Bài học -> đi hết các bước của bài -> Kiểm tra từ vựng (đạt từ 70% thì mở level sau) -> Hội thoại (vai mua rồi đổi sang vai bán) -> Bài tập (tự lưu nháp, nộp).
 - Giảng viên: Glossary & hội thoại (thêm / sửa / xóa) -> Quản lý lý thuyết (chú thích thuật ngữ, Soạn phần luyện tập) -> Soạn & chấm bài tập (sinh viên vừa nộp sẽ hiện trong danh sách chấm; lưu điểm xong tự mở bài chờ kế tiếp).
-- Lớp học: quản trị viên xếp sinh viên vào lớp. Giảng viên chọn lớp ở đầu trang, số liệu và danh sách bài nộp đổi theo. Mọi giảng viên xem được mọi lớp, vì gán lớp cho từng người thì giảng viên mới vào sẽ thấy trang trống
+- Lớp học:
+  - Giảng viên tạo lớp ở "Lớp của tôi", mỗi lớp có mã 6 ký tự (không có 0, 1, O, I, L cho khỏi đọc nhầm). Sinh viên nhập mã trong menu tài khoản hoặc lúc đăng ký. Web chưa có server nên mã chỉ dùng được trong cùng trình duyệt.
+  - Một giảng viên dạy nhiều lớp và chỉ thấy lớp của mình. Chọn lớp ở thanh trên cùng thì mọi trang đổi theo, mỗi tab nhớ lớp riêng. `?class=<id>` mở trang ở đúng lớp đó.
+  - Một sinh viên ở một lớp tại một thời điểm. Chuyển lớp thì điểm và bài đã nộp đi theo. Bài hết hạn trước ngày vào lớp không tính là nợ.
+  - Một đề giao cho nhiều lớp, mỗi lớp một hạn. Đề dùng chung nên sửa câu hỏi là sửa cho mọi lớp.
+  - Kết thúc lớp thì giữ điểm và mở lại được. Lớp chưa có sinh viên mới xóa hẳn được.
+  - Quản trị viên xếp sinh viên vào lớp có sẵn và đổi giảng viên của lớp.
+  - Dữ liệu bản cũ (tên lớp nằm trong `group` của sinh viên) tự chuyển sang danh sách `classes` ở lần mở đầu tiên, xem `moveToClasses` trong js/data.js.
 - Hai bài tự luận giống hệt nhau (không kể hoa thường, dấu câu) thì lúc chấm có cảnh báo. Web không tự trừ điểm, và không bắt được bài đã sửa vài chữ
 - Lời khen: mỗi loại một lần một ngày cho một sinh viên, để lời khen còn giá trị
 - Tài khoản bị khóa hoặc đổi vai trò khi đang mở trang thì bị đưa ra ngay, trang Đăng nhập báo lý do. Web chưa có server nên chỉ có tác dụng trong cùng trình duyệt. Không khóa hay hạ quyền được quản trị viên cuối cùng đang hoạt động.

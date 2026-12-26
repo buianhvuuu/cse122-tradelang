@@ -37,11 +37,14 @@
       add('Hội thoại', 'chat', db.dialogs.filter(isOpen).map(function (d) {
         return { name: d.name, note: place(d), href: link('dialog', { id: d.id }) };
       }));
-      add('Bài tập', 'work', db.assignments.filter(function (a) { return TL.submissionOf(me.id, a.id) || (a.published && isOpen(a)); }).map(function (a) {
-        return { name: a.title, note: 'Hạn ' + TL.fmtDate(a.due), href: link('assignment', { id: a.id }) };
+      add('Bài tập', 'work', db.assignments.filter(function (a) { return TL.submissionOf(me.id, a.id) || (TL.isGivenTo(a, me.id) && isOpen(a)); }).map(function (a) {
+        return { name: a.title, note: TL.dueOf(a, me.id) ? 'Hạn ' + TL.fmtDate(TL.dueOf(a, me.id)) : '', href: link('assignment', { id: a.id }) };
       }));
     }
     if (area === 'teacher') {
+      add('Lớp', 'users', TL.myClasses().map(function (c) {
+        return { name: c.name, note: c.note, more: c.note + ' ' + c.code, href: link('class', { class: c.id }) };
+      }));
       add('Thuật ngữ', 'term', db.terms.map(function (t) {
         return { name: t.en, note: t.vi, more: t.vi, href: link('glossary', { tab: 'terms', edit: t.id }) };
       }));
@@ -51,12 +54,12 @@
       add('Hội thoại mẫu', 'chat', db.dialogs.map(function (d) {
         return { name: d.name, note: place(d), href: link('glossary', { tab: 'dialogs', edit: d.id }) };
       }));
-      add('Bài tập', 'grade', db.assignments.map(function (a) {
+      add('Bài tập', 'grade', TL.myWorks().map(function (a) {
         var n = TL.pendingCount(a.id);
         return { name: a.title, note: n ? n + ' chờ chấm' : '', href: link('assignments', { id: a.id }) };
       }));
       add('Sinh viên', 'users', TL.students().map(function (u) {
-        return { name: u.name, note: u.email, more: u.email, href: link('analytics', { student: u.id }) };
+        return { name: u.name, note: TL.className(u.id), more: u.email, href: link('analytics', { student: u.id }) };
       }));
     }
     if (area === 'admin') {

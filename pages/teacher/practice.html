@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chấm bài tự luyện · TradeLang</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/theme.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="../../css/port.css">
+  <!-- Chờ đọc xong trang rồi mới vẽ, để chuyển trang không bị nháy khung trống -->
+  <link rel="expect" href="#page-end" blocking="render">
+</head>
+<body data-area="teacher" data-root="../">
+  <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
+  <header class="topbar">
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
+    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true"></span><span class="brand-name">TradeLang</span></a>
+    <!-- Lớp đang xem: đổi ở đây thì mọi số liệu, danh sách bài nộp trong trang tính theo lớp đó -->
+    <label class="class-pick" hidden><span class="ico i-users" aria-hidden="true"></span><select data-class-pick aria-label="Lớp đang xem"></select></label>
+    <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
+    <div class="topbar-right">
+      <button type="button" class="who" data-act="account" aria-label="Tài khoản" aria-expanded="false">
+        <span class="who-text"><strong data-user-name>Giảng viên</strong><span>Giảng viên</span></span>
+        <span class="avatar" aria-hidden="true" data-user-initials>GV</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- Menu trái: trang đang mở có class "on" và aria-current="page" -->
+    <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+      <nav>
+        <a href="overview.html"><span class="ico i-home" aria-hidden="true"></span>Tổng quan</a>
+        <a href="classes.html"><span class="ico i-users" aria-hidden="true"></span>Lớp của tôi</a>
+        <a href="glossary.html"><span class="ico i-term" aria-hidden="true"></span>Glossary &amp; hội thoại</a>
+        <a href="theory.html"><span class="ico i-doc" aria-hidden="true"></span>Quản lý lý thuyết</a>
+        <a href="assignments.html" class="on" aria-current="page"><span class="ico i-grade" aria-hidden="true"></span>Soạn &amp; chấm bài tập <span class="nav-n" data-badge="grade" hidden></span></a>
+        <a href="analytics.html"><span class="ico i-chart" aria-hidden="true"></span>Phân tích lớp</a>
+      </nav>
+      <button type="button" class="logout" data-act="logout"><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>
+    </aside>
+    <div class="scrim" data-act="menu"></div>
+
+    <main class="content" id="main">
+      <p class="notice warn" id="persist-warn" hidden>Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</p>
+
+      <header class="page-head">
+        <div>
+          <h1>Soạn &amp; chấm bài tập</h1>
+          <p class="muted">Máy đã chấm trắc nghiệm và câu có đáp án sẵn. Bạn chấm phần tự viết, và các câu viết lại máy không khớp được. <span data-class-now></span></p>
+        </div>
+        <div class="page-actions"><button type="button" class="btn primary" id="btn-give">+ Giao bài luyện</button></div>
+      </header>
+
+      <!-- Mục Bài tập có hai phần, mỗi phần một trang -->
+      <nav class="tabs" aria-label="Loại bài tập">
+        <a href="assignments.html">Bài giao cho lớp <span class="nav-n" data-badge="assigned" hidden></span></a>
+        <a href="practice.html" aria-current="page">Bài luyện <span class="nav-n" data-badge="practice" hidden></span></a>
+      </nav>
+
+      <!-- Trạng thái 1: Đang tải (khung xương) -->
+      <section class="card" data-state="loading" aria-label="Đang tải dữ liệu">
+        <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+        <p class="muted text-center">Đang tải...</p>
+      </section>
+
+      <!-- Trạng thái 2: Rỗng -->
+      <section class="card state" data-state="empty" hidden>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-empty"></span></div>
+        <h2>Chưa có bài tự luyện nào</h2>
+        <p class="muted">Bài tự luyện sẽ hiện ở đây khi được thêm vào hệ thống.</p>
+        <a class="btn primary" href="overview.html">Về tổng quan</a>
+      </section>
+
+      <!-- Trạng thái 3: Lỗi -->
+      <section class="card state bad" data-state="error" role="alert" hidden>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-alert"></span></div>
+        <h2>Không tải được dữ liệu</h2>
+        <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
+        <button type="button" class="btn primary" data-retry>Thử lại</button>
+      </section>
+
+      <!-- Trạng thái 4: Thành công -->
+      <div class="stack" data-state="success" hidden>
+        <section class="card" aria-labelledby="h-tasks">
+          <h2 id="h-tasks">Đang giao</h2>
+          <ul class="plain-list" id="tasks"></ul>
+          <p class="muted" id="tasks-none" hidden>Chưa giao bài luyện nào. Sinh viên vẫn tự luyện được, giao bài thì có thêm hạn nộp và danh sách ai chưa làm.</p>
+        </section>
+
+        <section class="card table-card" aria-labelledby="h-subs">
+          <div class="card-head ex-pad">
+            <h2 id="h-subs">Bài đã nộp</h2>
+            <div class="row">
+              <span class="badge" id="wait-n"></span>
+              <label class="switch switch-flat"><input type="checkbox" id="only-wait"> Chỉ bài chờ chấm</label>
+            </div>
+          </div>
+          <div class="table-wrap" id="subs">
+            <table class="t t-cards">
+              <thead><tr><th scope="col">Sinh viên</th><th scope="col">Bài luyện</th><th scope="col">Nộp lúc</th><th scope="col">Điểm</th><th scope="col">Thao tác</th></tr></thead>
+              <tbody id="subs-body"></tbody>
+            </table>
+            <div id="subs-pager"></div>
+          </div>
+          <p class="muted ex-pad" id="subs-none" hidden></p>
+        </section>
+
+        <section class="card" aria-labelledby="h-weak">
+          <div class="card-head">
+            <div>
+              <h2 id="h-weak">Lớp yếu chỗ nào</h2>
+              <p class="muted">Tính trên lượt làm đầu tiên của mỗi người, vì từ lượt hai đã xem đáp án.</p>
+            </div>
+            <select id="pick-exam" aria-label="Chọn đề"></select>
+          </div>
+          <p class="muted" id="weak-none" hidden>Chưa có ai trong lớp làm đề này.</p>
+          <div class="split even" id="weak">
+            <div><h3>Điểm từng phần</h3><ul class="plain-list bars-wide" id="weak-parts"></ul></div>
+            <div><h3>Câu nhiều người sai nhất</h3><ol class="plain-list" id="weak-qs"></ol></div>
+          </div>
+          <details class="ex-key mt"><summary>Xem đề và đáp án</summary><div id="exam-key"></div></details>
+        </section>
+      </div>
+
+      <template id="tpl-row">
+        <tr data-row>
+          <td data-label="Sinh viên"><span class="cell-user"><button type="button" class="link" data-main data-f="student"></button><small data-f="group"></small></span></td><td data-label="Bài luyện" data-f="exam"></td>
+          <td data-label="Nộp lúc"><time data-f="at"></time></td><td data-label="Điểm" data-f="score"></td>
+          <td data-label="Thao tác"><button type="button" class="link" data-f="action"></button></td>
+        </tr>
+      </template>
+      <template id="tpl-task">
+        <li class="task-row">
+          <div><strong data-f="title"></strong><p class="muted" data-f="info"></p></div>
+          <span data-f="count"></span>
+          <button type="button" class="btn sm">Xem</button>
+        </li>
+      </template>
+      <template id="tpl-hbar">
+        <li class="hbar">
+          <span data-f="label"></span>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+          <span class="v" data-f="value"></span>
+        </li>
+      </template>
+
+      <!-- Hộp giao bài luyện, sửa hạn -->
+      <dialog class="modal" id="dlg-give" aria-labelledby="h-give">
+        <form id="form-give" novalidate>
+          <h2 id="h-give"></h2>
+          <div class="field"><label for="t-exam">Bài luyện</label><select id="t-exam"></select></div>
+          <div data-give></div>
+          <p class="hint">Điểm lấy từ lượt làm đầu tiên sau khi giao, vì làm lại là đã xem đáp án.</p>
+          <p class="err" role="alert" data-err></p>
+          <div class="modal-actions">
+            <button type="button" class="btn" data-close>Hủy</button>
+            <button type="submit" class="btn primary" id="t-save"></button>
+          </div>
+        </form>
+      </dialog>
+
+      <!-- Hộp xem ai đã nộp một bài luyện -->
+      <dialog class="modal wide" id="dlg-task" aria-labelledby="h-task">
+        <div><h2 id="h-task"></h2><p class="muted" id="k-info"></p></div>
+        <div><h3 id="k-yes-n"></h3><ul class="plain-list" id="k-yes"></ul></div>
+        <details class="missing" id="k-no-box"><summary id="k-no-n"></summary><ul class="plain-list missing-list" id="k-no"></ul></details>
+        <div class="modal-actions">
+          <button type="button" class="btn danger" id="k-del">Gỡ bài</button>
+          <button type="button" class="btn" id="k-edit">Sửa hạn nộp</button>
+          <button type="button" class="btn primary" data-close>Đóng</button>
+        </div>
+      </dialog>
+
+      <!-- Hộp chấm bài -->
+      <dialog class="modal" id="dlg-grade" aria-labelledby="h-grade" data-keep>
+        <form id="form-grade" novalidate>
+          <div><h2 id="h-grade"></h2><p class="muted" id="g-sub"></p></div>
+          <div id="g-items"></div>
+          <div class="field">
+            <label for="g-feedback">Nhận xét cho sinh viên</label>
+            <textarea id="g-feedback" rows="3" maxlength="500"></textarea>
+          </div>
+          <p class="err" role="alert" data-err></p>
+          <div class="modal-actions">
+            <button type="button" class="btn" data-close>Hủy</button>
+            <button type="submit" class="btn primary" id="g-save">Lưu điểm</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+  </div>
+
+  <script src="../../js/data.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/store.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/page.js"></script>
+  <script src="../../js/account.js"></script>
+  <script src="../../js/give.js"></script>
+  <script src="../../js/search.js"></script>
+  <script src="../../js/exams.js"></script>
+  <script src="../../js/exams/nego.js"></script>
+  <script src="../../js/dictation.js"></script>
+  <script src="../../js/pages/teacher-practice.js"></script>
+  <template id="page-end"></template>
+</body>
+</html>
