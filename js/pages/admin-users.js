@@ -17,7 +17,7 @@
     return TL.db.users.filter(function (u) {
       return (!S.role || u.role === S.role) &&
              (!S.status || u.status === S.status) &&
-             (!q || TL.matches(u.name + ' ' + u.email + ' ' + (u.group || ''), q));
+             (!q || TL.matches(u.name + ' ' + u.email + ' ' + TL.className(u.id), q));
     }).sort(compare);
   }
   // S.sort = 'name' hoặc 'created', có dấu trừ phía trước là giảm dần
@@ -32,7 +32,7 @@
   // ---------- Một dòng bảng từ <template id="tpl-user"> ----------
   function makeRow(u) {
     var row = TL.fromTemplate('tpl-user', {
-      name: u.name, email: u.email, role: TL.roleLabel(u.role), group: u.role !== 'student' ? '' : u.group || 'Chưa xếp lớp', created: TL.fmtDate(u.created)
+      name: u.name, email: u.email, role: TL.roleLabel(u.role), group: u.role !== 'student' ? '' : TL.className(u.id) || 'Chưa có lớp', created: TL.fmtDate(u.created)
     });
     row.dataset.id = u.id;
     row.querySelector('time').dateTime = u.created;
@@ -116,7 +116,7 @@
 
   // ---------- Vẽ lại bảng theo bộ lọc ----------
   function render() {
-    TL.fillList(document.getElementById('class-list'), TL.classNames().map(function (c) { return new Option(c, c); }));
+    drawClasses();
     var list = filtered(), total = list.length;
     drawLogs();
     TL.setQuery({ q: S.q.trim(), role: S.role, status: S.status, sort: S.sort === '-created' ? '' : S.sort, page: S.page > 1 ? S.page : '' });
@@ -151,7 +151,8 @@
     form.elements.email.value = u ? u.email : '';
     form.elements.role.value = u ? u.role : 'student';
     form.elements.status.value = u ? u.status : 'active';
-    form.elements.group.value = (u && u.group) || '';
+    fillClasses(form.elements.group, 'Chưa có lớp');
+    form.elements.group.value = (u && TL.classOf(u.id) && u.classId) || '';
     showGroup();
     form.elements.pass.value = isNew ? '123456' : '';
     document.getElementById('u-pass-label').textContent = isNew ? 'Mật khẩu ban đầu' : 'Đặt lại mật khẩu';
@@ -183,23 +184,28 @@
   var LAST_ADMIN = 'Đây là quản trị viên cuối cùng đang hoạt động. Cấp quyền quản trị viên cho người khác trước.';
   function saveUser(name, email) {
     var f = form.elements, u = editing, role = f.role.value, status = f.status.value, done = [];
-    var group = role === 'student' ? className(f.group.value) : '';
+    var group = role === 'student' ? f.group.value : '';
     if (u && u.role === 'admin' && u.status === 'active' && (role !== 'admin' || status !== 'active') && !TL.adminLeftWithout([u])) {
       return TL.dialogError(document.getElementById('dlg-user'), LAST_ADMIN);
     }
     if (!u) {
-      u = { id: TL.nextId('u-'), name: name, email: email, role: role, status: status, created: TL.today(), pass: f.pass.value, group: group };
+      u = { id: TL.nextId('u-'), name: name, email: email, role: role, status: status, created: TL.today(), pass: f.pass.value };
+      if (group) TL.setClass(u, group);
       TL.db.users.unshift(u);
       TL.log(me, 'thêm tài khoản', name, TL.roleLabel(role));
     } else {
       if (u.name !== name || u.email !== email) done.push('sửa tên hoặc email');
-      if ((u.group || '') !== group) done.push('lớp: ' + (group || 'chưa xếp'));
-      u.name = name; u.email = email; u.group = group;
+      u.name = name; u.email = email;
+      if ((TL.classOf(u.id) ? u.classId : '') !== group) {
+        TL.setClass(u, group);
+        done.push('lớp: ' + (TL.className(u.id) || 'chưa có'));
+      }
       if (f.pass.value) { u.pass = f.pass.value; done.push('đặt lại mật khẩu'); }
       if (u.id !== me.id) {
         if (u.role !== role) done.push('vai trò: ' + TL.roleLabel(u.role) + ' → ' + TL.roleLabel(role));
         if (u.status !== status) done.push('trạng thái: ' + TL.statusLabel(u.status) + ' → ' + TL.statusLabel(status));
         u.role = role; u.status = status;
+        if (role !== 'student') TL.setClass(u, '');
         if (status !== 'locked') delete u.lockReason;
       }
       if (done.length) TL.log(me, 'sửa tài khoản', name, done.join(', '));
@@ -215,22 +221,65 @@
   }
 
   // ---------- Xếp lớp ----------
-  // Gõ "lớp 01" khi đã có "Lớp 01" thì dùng tên đang có, tránh sinh ra hai lớp gần giống nhau
-  function className(text) {
-    text = text.trim().replace(/\s+/g, ' ');
-    return TL.classNames().filter(function (c) { return TL.fold(c) === TL.fold(text); })[0] || text;
+  // Lớp do giảng viên tạo ở trang "Lớp của tôi". Ở đây chọn lớp đang có, và giao lớp cho giảng viên khác khi cần.
+  function ownerName(c) { var u = TL.user(c.owner); return u ? u.name : 'chưa có giảng viên'; }
+  function liveClasses() {
+    return TL.db.classes.filter(function (c) { return !c.ended; }).sort(function (a, b) { return ownerName(a).localeCompare(ownerName(b), 'vi') || a.name.localeCompare(b.name, 'vi', { numeric: true }); });
+  }
+  function fillClasses(select, none) {
+    TL.fillList(select, [new Option(none, '')].concat(liveClasses().map(function (c) { return new Option(c.name + ' (' + ownerName(c) + ')', c.id); })));
   }
   document.getElementById('form-class').addEventListener('submit', function (e) {
     e.preventDefault();
-    var dlg = document.getElementById('dlg-class'), group = className(document.getElementById('class-name').value), users = pickedUsers().filter(isStudent);
-    if (!group) return TL.dialogError(dlg, 'Nhập tên lớp.');
-    users.forEach(function (u) { u.group = group; });
-    TL.log(me, 'xếp vào ' + group, users.length === 1 ? users[0].name : users.length + ' sinh viên');
+    var dlg = document.getElementById('dlg-class'), c = TL.classById(document.getElementById('class-name').value), users = pickedUsers().filter(isStudent);
+    if (!c) return TL.dialogError(dlg, liveClasses().length ? 'Chọn một lớp.' : 'Chưa có lớp nào. Giảng viên tạo lớp ở trang "Lớp của tôi".');
+    users.forEach(function (u) { if (u.classId !== c.id) TL.setClass(u, c.id); });
+    TL.log(me, 'xếp vào ' + c.name, users.length === 1 ? users[0].name : users.length + ' sinh viên');
     TL.commit(dlg).then(function (ok) {
       if (!ok) return;
       dlg.close();
-      TL.toast('Đã xếp ' + users.length + ' sinh viên vào ' + group, 'ok');
+      TL.toast('Đã xếp ' + users.length + ' sinh viên vào ' + c.name, 'ok');
       picked = {};
+      render();
+    });
+  });
+
+  // Danh sách lớp và giảng viên phụ trách. Giảng viên bị khóa hoặc nghỉ thì lớp hiện lên đầu để chuyển người
+  function noTeacher(c) { var u = TL.user(c.owner); return !u || u.role !== 'teacher' || u.status !== 'active'; }
+  var moving = null;
+  function drawClasses() {
+    var list = liveClasses().sort(function (a, b) { return noTeacher(b) - noTeacher(a); }), bad = list.filter(noTeacher).length;
+    document.getElementById('cls-n').textContent = list.length;
+    document.getElementById('cls-bad').hidden = !bad;
+    document.getElementById('cls-bad').textContent = bad + ' lớp cần đổi giảng viên';
+    document.getElementById('cls-empty').hidden = list.length > 0;
+    TL.fillList(document.getElementById('cls-list'), list.map(function (c) {
+      var n = TL.db.users.filter(function (u) { return u.classId === c.id; }).length;
+      var li = TL.fromTemplate('tpl-cls', { name: c.name, info: 'Giảng viên ' + ownerName(c) + (noTeacher(c) ? ' (không còn dạy được)' : ''), count: n + ' sinh viên' });
+      li.querySelector('button').dataset.owner = c.id;
+      li.querySelector('button').setAttribute('aria-label', 'Đổi giảng viên của ' + c.name);
+      return li;
+    }));
+  }
+  document.getElementById('cls-list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-owner]');
+    if (!b) return;
+    moving = TL.classById(b.dataset.owner);
+    document.getElementById('h-dlg-owner').textContent = 'Đổi giảng viên lớp ' + moving.name;
+    TL.fillList(document.getElementById('owner'), TL.db.users.filter(function (u) { return u.role === 'teacher' && u.status === 'active' && u.id !== moving.owner; })
+      .sort(function (a, b) { return firstName(a).localeCompare(firstName(b), 'vi'); }).map(function (u) { return new Option(u.name + ' (' + u.email + ')', u.id); }));
+    TL.openDialog('dlg-owner');
+  });
+  document.getElementById('form-owner').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var dlg = document.getElementById('dlg-owner'), to = TL.user(document.getElementById('owner').value);
+    if (!to) return TL.dialogError(dlg, 'Chưa có giảng viên nào khác đang hoạt động.');
+    TL.moveClass(moving, to.id);
+    TL.log(me, 'giao lớp ' + moving.name + ' cho', to.name);
+    TL.commit(dlg).then(function (ok) {
+      if (!ok) return;
+      dlg.close();
+      TL.toast('Đã giao ' + moving.name + ' cho ' + to.name, 'ok');
       render();
     });
   });
@@ -317,7 +366,7 @@
     var b = e.target.closest('[data-bulk]');
     if (!b) return;
     if (b.dataset.bulk === 'none') { picked = {}; render(); }
-    else if (b.dataset.bulk === 'class') { document.getElementById('form-class').reset(); TL.openDialog('dlg-class'); }
+    else if (b.dataset.bulk === 'class') { fillClasses(document.getElementById('class-name'), 'Chọn lớp'); TL.openDialog('dlg-class'); }
     else run(b.dataset.bulk, pickedUsers());
   });
 

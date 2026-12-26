@@ -70,12 +70,14 @@
         }
       }
     });
+    // Chỉ sinh viên mới có mã lớp
+    registerForm.elements.role.addEventListener('change', function () { document.getElementById('code-field').hidden = this.value !== 'student'; });
     document.getElementById('admin-email').textContent = TL.db.settings.email;
 
     registerForm.addEventListener('submit', function (e) {
       e.preventDefault();
       var f = registerForm; // dùng f.elements.name vì f.name là thuộc tính tên của chính form
-      var r = TL.register({ name: f.elements.name.value, email: f.elements.email.value, pass: f.elements.pass.value, role: f.elements.role.value });
+      var r = TL.register({ name: f.elements.name.value, email: f.elements.email.value, pass: f.elements.pass.value, role: f.elements.role.value, code: f.elements.code.value });
       if (!r.ok) { showError(f, r.error); return; }
       TL.commit(f).then(function (ok) {
         if (!ok) return;

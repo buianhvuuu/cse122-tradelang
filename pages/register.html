@@ -68,6 +68,11 @@
               <option value="teacher">Giảng viên</option>
             </select>
           </div>
+          <div class="field" id="code-field">
+            <label for="code">Mã lớp (không bắt buộc)</label>
+            <input id="code" name="code" type="text" class="code-input" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-hint">
+            <span class="hint" id="code-hint">Giảng viên gửi mã này. Chưa có thì để trống, vào lớp sau cũng được.</span>
+          </div>
           <p class="err" data-err role="alert"></p>
           <button class="btn primary block" type="submit">Tạo tài khoản</button>
         </form>

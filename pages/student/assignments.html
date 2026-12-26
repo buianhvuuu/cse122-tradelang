@@ -46,9 +46,20 @@
       <div class="page-head">
         <div>
           <h1>Bài tập</h1>
-          <p class="muted">Làm bài, nộp cho giảng viên chấm. Mỗi bài chỉ được nộp một lần.</p>
+          <p class="muted" id="class-line">Bài giảng viên giao, có hạn nộp. Mỗi bài chỉ tính lần nộp đầu tiên.</p>
         </div>
       </div>
+      <!-- Mục Bài tập có hai phần, mỗi phần một trang -->
+      <nav class="tabs" aria-label="Loại bài tập">
+        <a href="assignments.html" aria-current="page">Được giao <span class="nav-n" data-badge="todo" hidden></span></a>
+        <a href="practice.html">Tự luyện</a>
+      </nav>
+
+      <!-- Chưa vào lớp thì chưa ai giao bài được cho bạn -->
+      <section class="notice join-note" id="no-class" hidden>
+        <span>Bạn chưa vào lớp nào nên chưa có bài tập được giao. Nhập mã giảng viên gửi để vào lớp.</span>
+        <button type="button" class="btn sm primary" data-act="join">Nhập mã lớp</button>
+      </section>
 
       <!-- Trạng thái 1: Đang tải (khung xương) -->
       <section class="card" data-state="loading" aria-label="Đang tải dữ liệu">
@@ -60,8 +71,8 @@
       <section class="card state" data-state="empty" hidden>
         <div class="state-icon" aria-hidden="true"><span class="ico i-empty"></span></div>
         <h2>Chưa có bài tập nào</h2>
-        <p class="muted">Giảng viên chưa giao bài tập. Bạn quay lại sau nhé.</p>
-        
+        <p class="muted">Chưa có bài nào được giao cho bạn. Trong lúc chờ, bạn có thể tự luyện.</p>
+        <a class="btn primary" href="practice.html">Tự luyện</a>
       </section>
 
       <!-- Trạng thái 3: Lỗi -->
@@ -107,6 +118,8 @@
   <script src="../../js/page.js"></script>
   <script src="../../js/account.js"></script>
   <script src="../../js/search.js"></script>
+  <script src="../../js/exams.js"></script>
+  <script src="../../js/exams/nego.js"></script>
   <script src="../../js/pages/student-assignments.js"></script>
   <template id="page-end"></template>
 </body>

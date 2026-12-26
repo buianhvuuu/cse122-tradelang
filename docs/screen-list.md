@@ -29,8 +29,10 @@ File Canva có 45 trang: trang 1-22 là bản PC (1440x900), trang 23-45 là b�
 | 8 | Nội dung một bài học | - | - | `student/lesson.html` |
 | 9 | Danh sách bài tập | - | - | `student/assignments.html` |
 | 10 | Flashcard (làm thêm) | - | - | `student/flashcards.html` |
+| 11 | Bài tập, tab Tự luyện (làm thêm) | - | - | `student/practice.html` |
+| 12 | Chép chính tả (làm thêm) | - | - | `student/dictation.html` |
 
-Các dòng 8-10 chưa vẽ trong Canva, làm thêm để học chạy đủ luồng.
+Các dòng 8-12 chưa vẽ trong Canva, làm thêm để học chạy đủ luồng.
 
 ## Giảng viên - phụ trách: Trọng
 | STT | Màn hình | Canva PC | Canva mobile | File HTML |
@@ -42,6 +44,11 @@ Các dòng 8-10 chưa vẽ trong Canva, làm thêm để học chạy đủ lu�
 | 5 | Phân tích lớp | 14 | 37 | `teacher/analytics.html` |
 | 6 | Glossary - tab Hội thoại (có hộp sửa hội thoại) | 15 | 38 | `teacher/glossary.html` |
 | 7 | Glossary - tab Bài học (có hộp sửa bài học) | 16 | 39 | `teacher/glossary.html` |
+| 8 | Chấm bài tự luyện (làm thêm) | - | - | `teacher/practice.html` |
+| 9 | Lớp của tôi (làm thêm) | - | - | `teacher/classes.html` |
+| 10 | Một lớp: mã vào lớp, bài đã giao, sinh viên (làm thêm) | - | - | `teacher/class.html` |
+
+Mỗi vai trò có thêm trang Hướng dẫn sử dụng: `student/guide.html`, `teacher/guide.html`, `admin/guide.html`. Chữ nằm ở `js/guide-data.js`.
 
 Glossary là một trang có 3 tab nên dòng 3, 6, 7 cùng một file HTML.
 
@@ -83,4 +90,4 @@ Cả 3 màn viết theo kiểu HTML tĩnh: khung trang và 4 khối `data-state`
 
 ## Tổng kết
 - Mockup Canva: 22 màn PC và 23 màn mobile.
-- Trang HTML chạy được: 22 file (Khách 3, đăng nhập và đăng ký 2, Sinh viên 9, Giảng viên 5, Quản trị viên 3).
+- Trang HTML chạy được: 30 file (Khách 3, đăng nhập và đăng ký 2, Sinh viên 12, Giảng viên 9, Quản trị viên 4).
