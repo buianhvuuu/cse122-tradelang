@@ -29,6 +29,9 @@
       TL.setBadge(li.querySelector('.badge'), mem[0], mem[1]);
       li.querySelector('[data-term]').dataset.term = t.id;
       li.querySelector('[data-say]').dataset.say = t.en;
+      var kBtn = li.querySelector('[data-known]');
+      kBtn.dataset.known = t.id;
+      kBtn.textContent = known.indexOf(t.id) >= 0 ? 'Bỏ đã thuộc' : 'Đã thuộc';
       return li;
     });
     TL.fillList(document.getElementById('term-list'), rows);
@@ -107,7 +110,13 @@
   });
   document.getElementById('term-list').addEventListener('click', function (e) {
     var b = e.target.closest('[data-term]');
-    if (b) openTerm(b.dataset.term);
+    if (b) { openTerm(b.dataset.term); return; }
+    var k = e.target.closest('[data-known]');
+    if (k) {
+      var id = k.dataset.known;
+      TL.setKnown(user.id, id, TL.knownTermIds(user.id).indexOf(id) < 0);
+      draw();
+    }
   });
   document.getElementById('dt-known').addEventListener('click', function () {
     TL.setKnown(user.id, current.id, TL.knownTermIds(user.id).indexOf(current.id) < 0);
