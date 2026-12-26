@@ -1,5 +1,5 @@
 /* ============================================================
-   give.js - Giao bài cho lớp, dùng chung cho Bài giao cho lớp và Bài luyện.
+   give.js - Giao bài cho lớp, dùng chung cho Bài giao cho lớp, Bài luyện và trang một lớp.
    Khung trống trong HTML: <div data-give></div>. File này vẽ danh sách lớp vào đó:
    đánh dấu lớp nào thì giao lớp đó, mỗi lớp một hạn nộp.
    ============================================================ */

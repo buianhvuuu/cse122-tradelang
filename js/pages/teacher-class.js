@@ -90,6 +90,32 @@
     });
   }
 
+  // ---------- Giao bài cho lớp này ----------
+  $('btn-give').addEventListener('click', function () {
+    var works = TL.myWorks().filter(function (a) { return a.questions.length && !a.classes[c.id]; });
+    var tasks = TL.taskChoices().filter(function (x) { return !TL.taskOpen(x, c.id); });
+    function group(label, list) {
+      var g = document.createElement('optgroup');
+      g.label = label;
+      list.forEach(function (o) { g.append(new Option(o[1], o[0])); });
+      return list.length ? [g] : [];
+    }
+    TL.fillList($('w-pick'), group('Bài tập bạn đã soạn', works.map(function (a) { return ['a:' + a.id, a.title + ' (Level ' + a.level + ')']; }))
+      .concat(group('Bài luyện có sẵn', tasks.map(function (x) { return ['k:' + x.value, x.name]; }))));
+    $('h-give').textContent = 'Giao bài cho ' + c.name;
+    $('w-due').value = TL.nextWeek();
+    TL.openDialog('dlg-give');
+  });
+  $('form-give').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var dlg = $('dlg-give'), v = $('w-pick').value, due = $('w-due').value;
+    if (!v) return TL.dialogError(dlg, 'Lớp đã được giao mọi bài đang có. Soạn thêm bài mới nhé.');
+    if (!due || due < TL.today()) return TL.dialogError(dlg, 'Chọn hạn nộp từ hôm nay trở đi.');
+    if (v.slice(0, 2) === 'a:') TL.assignment(v.slice(2)).classes[c.id] = due;
+    else TL.giveTask(TL.taskChoices().filter(function (x) { return x.value === v.slice(2); })[0], c.id, due);
+    saved(dlg, 'Đã giao cho ' + c.name);
+  });
+
   // ---------- Sửa lớp ----------
   $('btn-edit').addEventListener('click', function () {
     $('c-name').value = c.name;

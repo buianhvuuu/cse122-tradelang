@@ -54,6 +54,7 @@
         <div class="page-actions">
           <button type="button" class="btn" id="btn-edit">Sửa lớp</button>
           <button type="button" class="btn" id="btn-add">Thêm sinh viên</button>
+          <button type="button" class="btn primary" id="btn-give">Giao bài</button>
         </div>
       </header>
 
@@ -84,7 +85,7 @@
           <div class="card-head"><h2 id="h-works">Bài đã giao</h2><a class="link" href="assignments.html">Soạn và chấm bài</a></div>
           <ul class="plain-list" id="works"></ul>
           <button type="button" class="link" id="works-all" hidden></button>
-          <p class="muted" id="works-none" hidden>Lớp chưa có bài nào.</p>
+          <p class="muted" id="works-none" hidden>Lớp chưa có bài nào. Bấm "Giao bài" để chọn một đề đã soạn hoặc một bài luyện có sẵn.</p>
         </section>
 
         <section class="card" aria-labelledby="h-students">
@@ -128,6 +129,21 @@
       <td data-label="Thao tác"><button type="button" class="link" data-move>Đổi lớp</button></td>
     </tr>
   </template>
+
+  <!-- Giao bài cho riêng lớp này -->
+  <dialog class="modal small" id="dlg-give" aria-labelledby="h-give">
+    <form id="form-give" novalidate>
+      <h2 id="h-give"></h2>
+      <div class="field"><label for="w-pick">Bài</label><select id="w-pick"></select></div>
+      <div class="field"><label for="w-due">Hạn nộp</label><input id="w-due" type="date"></div>
+      <p class="hint">Chưa có đề phù hợp? <a href="assignments.html?new=1">Soạn bài tập mới</a>. Muốn giao cho nhiều lớp cùng lúc thì vào <a href="assignments.html">Soạn và chấm bài</a>.</p>
+      <p class="err" role="alert" data-err></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close>Hủy</button>
+        <button type="submit" class="btn primary">Giao bài</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- Sửa lớp, kết thúc lớp -->
   <dialog class="modal small" id="dlg-edit" aria-labelledby="h-edit">
@@ -194,6 +210,7 @@
   <script src="../../js/page.js"></script>
   <script src="../../js/account.js"></script>
   <script src="../../js/search.js"></script>
+  <script src="../../js/give.js"></script>
   <script src="../../js/pages/teacher-class.js"></script>
   <template id="page-end"></template>
 </body>
