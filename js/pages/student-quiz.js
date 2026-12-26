@@ -5,7 +5,7 @@
   var q = new URLSearchParams(location.search);
   var topic = q.get('topic'), level = Number(q.get('level'));
   var picking = !TL.topic(topic) || !(level >= 1 && level <= 3);
-  var user, p, qs = [], need = 0, running = false, started = false, cur = 0, ans = [];
+  var user, p, qs = [], need = 0, running = false, started = false, cur = 0, ans = [], startedAt = 0;
 
   function show(id) { // chỉ hiện 1 trong 4 màn con
     ['picker', 'locked', 'runner', 'result'].forEach(function (x) { document.getElementById(x).hidden = x !== id; });
@@ -102,6 +102,12 @@
       return li;
     }));
   }
+  function timeText(ms) {
+    var sec = Math.max(0, Math.floor(ms / 1000));
+    var min = Math.floor(sec / 60);
+    var rem = sec % 60;
+    return min > 0 ? ('Thời gian làm bài: ' + min + ' phút ' + rem + ' giây') : ('Thời gian làm bài: ' + rem + ' giây');
+  }
   function finish() {
     running = false;
     TL.busyExam = false;
@@ -119,6 +125,7 @@
     icon.className = 'state-icon ' + (pass ? 'is-pass' : 'is-warn');
     icon.innerHTML = '<span class="ico ' + (pass ? 'i-check' : 'i-alert') + '"></span>';
     setText('r-score', 'Bạn đúng ' + n + ' / ' + qs.length + ' câu (' + pct + '%)');
+    setText('r-time', timeText(Date.now() - startedAt));
     drawWrong();
     setText('r-cards-n', qs.length - n);
 
@@ -165,6 +172,7 @@
       ans = qs.map(function () { return -1; });
       cur = 0;
       running = true;
+      startedAt = Date.now();
       TL.busyExam = true; // đang thi: tắt ô tìm nhanh (js/search.js)
       document.body.classList.add('exam');
       setText('quiz-sub', 'Kiểm tra Level ' + level + ' · ' + TL.topic(topic).name + '. Đạt từ ' + TL.passScore() + '% (' + need + '/' + qs.length + ' câu)' +
