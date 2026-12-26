@@ -71,6 +71,8 @@
       var tr = document.createElement('tr'), th = cell('th', ''), b = cell('button', x.user.name, 'link');
       b.type = 'button';
       b.dataset.student = x.user.id;
+      b.dataset.main = '';
+      tr.dataset.row = '';
       th.scope = 'row';
       th.append(b);
       tr.append(th);
@@ -164,8 +166,8 @@
   }
 
   TL.page({
-    // Chưa có bài kiểm tra hay bài tập nào có điểm thì chưa phân tích được
-    isEmpty: function () { rep = TL.classReport(); return rep.avg === null; },
+    // Chưa có bài kiểm tra hay bài tập nào có điểm thì chưa phân tích được. Mở hồ sơ một người thì vẫn xem được
+    isEmpty: function () { rep = TL.classReport(); return rep.avg === null && !TL.query('student'); },
 
     render: function () {
       $('st-avg').textContent = pctText(rep.avg);

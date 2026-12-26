@@ -306,6 +306,13 @@
   TL.dialogError = function (dlg, msg) {
     dlg.querySelector('[data-err]').textContent = msg;
   };
+  // Dòng có data-row: bấm chỗ nào trên dòng cũng như bấm vào tên (phần tử data-main, dùng được bằng bàn phím).
+  // Bấm trúng nút khác thì nút đó chạy. Đang bôi đen để chép chữ thì không mở.
+  document.addEventListener('click', function (e) {
+    var row = e.target.closest('[data-row]');
+    if (!row || e.target.closest('a, button, input, select, label') || String(window.getSelection())) return;
+    row.querySelector('[data-main]').click();
+  });
   // Nút có data-close trong hộp thoại: đóng hộp thoại đó.
   // Bấm ra vùng tối bên ngoài hộp thoại cũng đóng.
   document.addEventListener('click', function (e) {

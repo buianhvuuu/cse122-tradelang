@@ -26,6 +26,18 @@
     }));
   }
   $('tasks').addEventListener('click', function (e) { var b = e.target.closest('[data-task]'); if (b) openTask(b.dataset.task); });
+  // Tên sinh viên trong hộp thoại: có bài nộp thì mở bài, không thì mở hồ sơ học
+  function opener(text, tryId, cls) {
+    var b = el('button', cls || 'link', text);
+    b.type = 'button';
+    b.addEventListener('click', function () { $('dlg-task').close(); openGrade(tryId); });
+    return b;
+  }
+  function person(u) {
+    var a = el('a', 'link', u.name);
+    a.href = 'analytics.html?student=' + encodeURIComponent(u.id);
+    return a;
+  }
   function openTask(id) {
     S.task = id;
     var k = task(id), exam = TL.exam(k.examId), yes = [], no = [];
@@ -35,19 +47,18 @@
     $('k-yes-n').textContent = 'Đã nộp: ' + yes.length;
     TL.fillList($('k-yes'), yes.map(function (x) {
       var li = el('li', 'task-row'), who = el('div'), m = k.dict ? null : TL.markExam(exam, x[1]);
-      who.append(el('strong', '', x[0].name), el('p', 'muted', 'Nộp ' + TL.fmtDM(x[1].at) + (TL.isLate(x[1], k.due) ? ', muộn' : '')));
+      who.append(k.dict ? person(x[0]) : opener(x[0].name, x[1].id), el('p', 'muted', 'Nộp ' + TL.fmtDM(x[1].at) + (TL.isLate(x[1], k.due) ? ', muộn' : '')));
       li.append(who, el('span', '', k.dict ? 'Đúng ngay ' + x[1].right + ' / ' + k.lines + ' câu' : TL.markText(m, 'bạn')));
       if (!k.dict) {
-        var b = el('button', 'btn sm', m.open ? 'Chấm' : 'Xem bài');
-        b.type = 'button';
-        b.addEventListener('click', function () { $('dlg-task').close(); openGrade(x[1].id); });
-        li.append(b);
+        li.append(opener(m.open ? 'Chấm' : 'Xem bài', x[1].id, 'btn sm'));
       }
+      li.dataset.row = '';
+      who.firstChild.dataset.main = '';
       return li;
     }));
     $('k-no-box').hidden = !no.length;
     $('k-no-n').textContent = 'Chưa nộp: ' + no.length + ' sinh viên';
-    TL.fillList($('k-no'), no.map(function (u) { return el('li', '', u.name); }));
+    TL.fillList($('k-no'), no.map(function (u) { var li = el('li'); li.append(person(u)); return li; }));
     TL.openDialog('dlg-task').scrollTop = 0;
   }
   // id: sửa hạn của một bài đang giao. Không có id: giao bài mới, chọn được nhiều lớp
@@ -108,7 +119,7 @@
         at: TL.fmtDM(t.at), score: waits || !m.open ? TL.markText(m, 'bạn') : 'Không cần chấm, đã có lượt mới hơn', action: waits ? 'Chấm' : 'Xem bài'
       });
       tr.querySelector('time').dateTime = t.at;
-      tr.querySelector('button').dataset.id = t.id;
+      tr.querySelectorAll('button').forEach(function (b) { b.dataset.id = t.id; });
       return tr;
     }));
     $('subs-pager').innerHTML = TL.pager(list.length, S.page, S.size, 'bài');

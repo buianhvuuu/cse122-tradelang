@@ -171,6 +171,8 @@ table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
 .t tr:last-child td { border-bottom: 0; }
 .t tr.sel td { background: var(--primary-soft); }
 .t tbody tr:hover td { background: #f1f3f1; }
+[data-row] { cursor: pointer; }
+[data-row] .link { text-align: left; }
 .t .actions { white-space: nowrap; display: flex; gap: 12px; }
 .t .num { text-align: right; }
 .cell-user { display: flex; flex-direction: column; line-height: 1.35; }
