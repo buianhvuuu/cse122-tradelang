@@ -6,6 +6,7 @@ Hiện có chủ đề Đàm phán hợp đồng. Thêm chủ đề khác: viế
 |---|---|---|
 | Đề tổng hợp | trắc nghiệm 8, đục lỗ 6, bài đọc 5, viết lại câu 4, paraphrase 2 | 35 phút |
 | Luyện nghe | câu hỏi ngắn 3, hội thoại 4, lời nhắn 3 | không giới hạn, mỗi file nghe 2 lần |
+| Luyện đọc | thư trả giá 4, phụ lục hợp đồng 4 | không giới hạn |
 
 Mỗi bài thang 10 điểm.
 

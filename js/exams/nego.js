@@ -183,4 +183,46 @@
       }
     ]
   });
+
+  // ---------- Luyện đọc ----------
+  window.TL.EXAMS.push({
+    id: 'nego-read', topic: 'nego', skill: 'read', name: 'Luyện đọc: Đàm phán hợp đồng', minutes: 0,
+    parts: [
+      {
+        id: 'letter', kind: 'mcq', name: 'Thư trả giá', points: 1.25,
+        guide: 'Đọc email rồi trả lời câu hỏi.',
+        text: 'Subject: Your order for 2,000 boxes of green tea\nDear Mr. Sato,\nThank you for your email of 3 March. We are glad that your customers like our tea.\n' +
+          'You asked for a ten percent discount. I am sorry, but we cannot go that far, because the cost of packing has gone up this year. However, we do not want to lose your order, so I have two suggestions.\n' +
+          'Option 1: We give you six percent off if you order 2,500 boxes instead of 2,000.\nOption 2: You keep the order at 2,000 boxes, and we give you four percent off if you pay the full amount before shipment.\n' +
+          'In both cases, the tea will leave Hai Phong ten days after we receive your purchase order. Please let me know your choice by 12 March, because our prices will change after that date.\nKind regards,\nNguyen Mai\nSales Manager',
+        qs: [
+          { id: 'e1', t: 'Why did Ms. Mai write this email?', o: ['To suggest two ways to get a lower price', 'To say that she does not want the order', 'To ask Mr. Sato to pay an old invoice', 'To say sorry for a late delivery'], lesson: 'l-15',
+            why: 'Từ chối mức 10% xong, thư đưa ngay "two suggestions". Phần đó chiếm gần hết thư nên là mục đích chính.' },
+          { id: 'e2', t: 'What does "we cannot go that far" mean here?', o: ['We cannot give such a big discount.', 'We cannot ship to a place so far away.', 'We cannot travel to meet you.', 'We cannot wait for such a long time.'], lesson: 'l-14',
+            why: 'Câu ngay trước nói về mức giảm 10%, nên "that far" là mức giảm đó, không phải khoảng cách. Gặp cụm lạ thì đọc câu đứng trước nó.' },
+          { id: 'e3', t: 'Mr. Sato wants exactly 2,000 boxes and a lower price. What must he do?', o: ['Pay the full amount before shipment', 'Order 500 more boxes', 'Wait until after 12 March', 'Pay for the packing'], lesson: 'l-14',
+            why: 'Giữ nguyên 2,000 hộp là Option 2, điều kiện là "pay the full amount before shipment".' },
+          { id: 'e4', t: 'When will the tea leave Hai Phong?', o: ['Ten days after the purchase order arrives', 'On 12 March', 'Ten days after the payment arrives', 'On 3 March'], lesson: 'l-16',
+            why: '"Ten days after we receive your purchase order." Mốc tính là đơn đặt hàng, không phải lúc trả tiền.' }
+        ]
+      },
+      {
+        id: 'amend', kind: 'mcq', name: 'Phụ lục hợp đồng', points: 1.25,
+        guide: 'Văn bản này được ký sau email ở phần trước. Câu đầu tiên cần đọc cả hai bài.',
+        text: 'AMENDMENT No. 1 TO CONTRACT No. 77/2026\nBoth sides agree to amend the contract as follows:\n1. Quantity: 2,500 boxes instead of 2,000 boxes.\n2. Price: The discount is six percent.\n' +
+          '3. Deadline: The seller must ship the goods before 25 March. If the seller misses this deadline, the penalty is two percent of the contract value for each week.\n' +
+          '4. Inspection: The buyer can check the goods at the seller\'s warehouse before shipment. The buyer pays for this inspection.\nAll other clauses of the contract stay the same.',
+        qs: [
+          { id: 'f1', t: 'Which option from the email did Mr. Sato choose?', o: ['Option 1', 'Option 2'], fixed: true, a: 0, lesson: 'l-18',
+            why: 'Phụ lục ghi 2,500 hộp và giảm 6%, khớp với Option 1. Bài đọc đôi hay hỏi kiểu này: tìm con số có ở cả hai bài.' },
+          { id: 'f2', t: 'If the goods are shipped on 10 April, the seller has to pay a penalty.', o: ['True', 'False', 'Not given'], fixed: true, a: 0, lesson: 'l-17',
+            why: 'Hạn là trước 25 March. Giao ngày 10 April là trễ hơn hai tuần, nên phải chịu phạt theo điều 3.' },
+          { id: 'f3', t: 'The seller pays for the inspection.', o: ['True', 'False', 'Not given'], fixed: true, a: 1, lesson: 'l-18',
+            why: 'Điều 4 ghi "The buyer pays for this inspection". Bài nói ngược lại nên là False.' },
+          { id: 'f4', t: 'The buyer has already checked the goods.', o: ['True', 'False', 'Not given'], fixed: true, a: 2, lesson: 'l-18',
+            why: 'Bài chỉ nói người mua được quyền kiểm tra ("can check"), không nói đã kiểm tra hay chưa.' }
+        ]
+      }
+    ]
+  });
 })();
