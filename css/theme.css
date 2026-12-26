@@ -357,6 +357,19 @@ a.card.card-link:hover { border-color: #7db7b8; }
 .ex-more summary { width: max-content; max-width: 100%; padding: 6px 0; color: var(--sea); font-weight: 600; cursor: pointer; }
 .ex-audio .bar { flex: 1 1 140px; }
 #x-part > .muted { margin-bottom: 10px; }
+/* Chép chính tả */
+#d-form label { display: block; margin-bottom: 8px; }
+#d-form textarea { font-size: 18px; }
+.d-names, .d-keys { margin: 8px 0 0; font-size: 14px; }
+#d-say { margin-top: 12px; }
+#d-say p { margin: 0 0 6px; }
+.d-hint { font-size: 18px; line-height: 1.7; overflow-wrap: anywhere; }
+.d-hint .right { color: var(--color-success); }
+.d-hint .next { padding: 0 4px; border-radius: 4px; background: var(--bad-soft); color: var(--color-danger); font-weight: 650; }
+.d-hint .mask { color: var(--color-text-muted); letter-spacing: 1px; }
+.d-en { font-size: 20px; font-weight: 650; }
+#d-say mark { background: var(--bad-soft); color: var(--color-danger); border-radius: 4px; padding: 0 3px; }
+@media (hover: none) { .d-keys { display: none; } }
 @media (max-width: 900px) {
   .ex-cols { grid-template-columns: minmax(0, 1fr); }
   .ex-cols > .ex-text { position: static; max-height: none; }

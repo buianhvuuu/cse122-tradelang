@@ -30,8 +30,9 @@ File Canva có 45 trang: trang 1-22 là bản PC (1440x900), trang 23-45 là b�
 | 9 | Danh sách bài tập | - | - | `student/assignments.html` |
 | 10 | Flashcard (làm thêm) | - | - | `student/flashcards.html` |
 | 11 | Luyện thi (làm thêm) | - | - | `student/practice.html` |
+| 12 | Chép chính tả (làm thêm) | - | - | `student/dictation.html` |
 
-Các dòng 8-11 chưa vẽ trong Canva, làm thêm để học chạy đủ luồng.
+Các dòng 8-12 chưa vẽ trong Canva, làm thêm để học chạy đủ luồng.
 
 ## Giảng viên - phụ trách: Trọng
 | STT | Màn hình | Canva PC | Canva mobile | File HTML |

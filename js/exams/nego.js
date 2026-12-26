@@ -2,7 +2,7 @@
    Đáp án đúng của câu trắc nghiệm LUÔN viết đầu tiên trong o, web tự đảo thứ tự khi hiện (fixed: true thì giữ nguyên thứ tự, lúc đó a là số thứ tự đáp án đúng).
    Câu viết lại và câu điền: key là các cách viết được chấp nhận. (a|b) là chọn một, [x] là có cũng được, không có cũng được.
    Mỗi câu gắn với lesson (bài cần ôn) hoặc grammar (thẻ ngữ pháp ở js/exams.js). Cách thêm một đề mới: docs/exams.md
-   plays: số lần được nghe mỗi file khi làm đề.
+   plays: số lần được nghe mỗi file khi làm đề. dict: ghi chú cho phần chép chính tả, mỗi câu [nghĩa, chỗ khó nghe, tên riêng].
    Lời trong bài nghe (script) phải khớp file âm thanh. Nguồn tạo âm thanh: tools/listening.json */
 (function () {
   window.TL.EXAMS.push({
@@ -124,7 +124,11 @@
     id: 'nego-listen', topic: 'nego', skill: 'listen', name: 'Luyện nghe: Đàm phán hợp đồng', minutes: 0, plays: 2,
     parts: [
       {
-        id: 'reply', kind: 'mcq', name: 'Nghe câu hỏi, chọn câu đáp', points: 1,
+        id: 'reply', kind: 'mcq', name: 'Nghe câu hỏi, chọn câu đáp', dictName: 'Câu hỏi ngắn', points: 1,
+        dict: [
+          ['Vậy bên bạn có thể cho giá tốt hơn không?', '"Could you" nói liền thành "cu-dju". "Give us a" dính vào nhau, chữ "a" rất nhẹ.'],
+          ['Khi nào thì chúng tôi nhận được lô hàng?', '"When can we" nói lướt, "can" chỉ còn "kần". Chữ được nhấn là "expect" và "shipment".'],
+          ['Và ai sẽ ký hợp đồng?', '"Who\'s going to" nói nhanh thành "hu-z gơn-nờ". Viết "going to", dạng "gonna" chỉ dùng khi nói.']],
         guide: 'Bấm nghe từng câu rồi chọn câu trả lời hợp nhất.',
         qs: [
           { id: 'a1', audio: 's1.mp3', say: 'So, could you give us a better price?', o: ['Yes, if you order more than 500 units.', 'Yes, the goods arrived yesterday.', 'The price list is on your desk.'], lesson: 'l-13',
@@ -137,6 +141,20 @@
       },
       {
         id: 'talk', kind: 'mcq', name: 'Hội thoại', points: 1, audio: 'call.mp3',
+        dict: [
+          ['Chào anh Brown. Cảm ơn anh đã gửi mẫu hàng!', '"Thanks for" nói liền, "for" chỉ còn "fờ".', 'Mr. Brown'],
+          ['Chúng tôi rất thích mẫu túi, nhưng 12 đô la thì hơi cao.', '"But" và "well" kéo dài vì người nói đang lựa lời. "Is a bit" nối thành "i-zơ-bít".'],
+          ['Tôi hiểu. Vậy chị định lấy bao nhiêu?', '"Were" đọc rất nhẹ, "thinking of" nối thành "thinking-gợv".'],
+          ['Khoảng 600 cái, cho đơn đầu tiên.', '"For the first order": "for the" lướt qua, nhấn vào "first order".'],
+          ['600 à. Tôi có thể để giá 11,50.', '"Eleven fifty" là 11,50 đô la. Khi trả giá người ta bỏ chữ "dollars".'],
+          ['Vấn đề là chúng tôi có một chào giá khác, 11 đô.', '"We\'ve got another offer at eleven": "got another" nối, "t" nghe như "đ". Chữ "\'ve" gần như mất.'],
+          ['Vâng, nhưng giá đó có gồm đóng gói không? Vì giá bên tôi thì có.', '"Does that include": hai chữ "t" và "i" nối liền. "Does" ở cuối câu thì nhấn rõ.'],
+          ['Thế này nhé. Nếu chị lấy 1.000 cái, tôi để giá 11 đô.', '"Tell you what" là câu mở đầu một đề nghị. "I\'ll" ngắn, nghe gần như "ồl".'],
+          ['Ồ, lúc này 1.000 cái thì nhiều quá. 800 cái thì sao?', '"A thousand\'s" là "a thousand is". "What about" nối thành "wa-đờ-bao".'],
+          ['800 à. Được rồi. Vậy chốt 11,20 nhé, nếu chị trả tiền cọc trong tuần này.', '"Eleven twenty" là 11,20 đô la. "If you can" lướt nhanh, nhấn vào "deposit" và "this week".'],
+          ['Vâng, được đấy! Anh gửi hợp đồng cho tôi hôm nay được không?', '"That works" nghĩa là đồng ý. "Could you" lại thành "cu-dju".'],
+          ['Tất nhiên rồi. Chị sẽ nhận được trước 5 giờ.', '"You\'ll have it" nối thành "diu-ha-vịt".'],
+          ['Tuyệt. Cảm ơn anh nhiều!', '"Thanks a lot" nối thành "thanh-xờ-lót".']],
         guide: 'Người mua và người bán đang trả giá. Đọc câu hỏi trước, rồi mới bấm nghe.',
         script: [
           ['Người mua', 'Hi, Mr. Brown. Thanks for sending those samples!', 0],
@@ -165,6 +183,14 @@
       },
       {
         id: 'note', kind: 'fill', name: 'Lời nhắn điện thoại', points: 1, audio: 'message.mp3',
+        dict: [
+          ['Chào cô Lan. Tôi là Peter Clark ở Harbour Supplies.', 'Đây là giọng Anh, chữ "r" cuối "here" và "Harbour" không đọc ra.', 'Ms. Lan, Peter Clark, Harbour Supplies'],
+          ['Tôi gọi về đơn đặt hàng số 417 của cô.', 'Số đơn đọc rời từng chữ số. Gõ 417 hay "four one seven" đều được.'],
+          ['Tôi e là lô hàng thứ hai sẽ bị trễ. Một máy bên tôi đang hỏng.', '"I\'m afraid" báo trước tin xấu. "Shipment\'s" là "shipment is". "One of our" nối liền.'],
+          ['Nên ngày giao mới là 18 tháng 3, không phải ngày 11.', '"Eighteenth" có âm "th" rất nhẹ ở cuối. "Of" chỉ còn "ợv".'],
+          ['Và tất nhiên, chúng tôi sẽ trả 1% tiền phạt như đã thỏa thuận.', '"As we agreed" nối thành "ơz-uy-ờ-grid".'],
+          ['À, còn một việc nữa. Tàu sẽ cập cảng Đà Nẵng, không phải Hải Phòng.', '"Going to arrive at" nói liền một hơi, "at" rất nhẹ.', 'Da Nang, Hai Phong'],
+          ['Cô gọi lại cho tôi trước trưa mai được không? Cảm ơn cô. Chào cô.', '"Call me back" nhấn ở "back". "Could you" thành "cu-dju".']],
         guide: 'Nghe lời nhắn của nhà cung cấp và điền vào phiếu ghi. Viết ngắn, số thì viết bằng chữ số.',
         script: [
           ['Peter Clark', 'Hello, Ms. Lan. It\'s Peter Clark here, from Harbour Supplies.', 0],

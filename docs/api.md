@@ -8,7 +8,7 @@ Các trang không đụng tới `localStorage`. Trang sửa `TL.db`, gọi `TL.s
 | `POST /<danh sách>` | thêm một mục | `POST /terms`, `POST /submissions` |
 | `PUT /<danh sách>/<id>` | sửa một mục | `PUT /submissions/s-12` khi chấm điểm |
 | `DELETE /<danh sách>/<id>` | xóa một mục | `DELETE /dialogs/d-3` |
-| `PUT /progress/<id sinh viên>` | học bài, làm kiểm tra, ôn thẻ, đang làm đề luyện thi (`exams`) | `PUT /progress/u-an` |
+| `PUT /progress/<id sinh viên>` | học bài, làm kiểm tra, ôn thẻ, đang làm đề luyện thi (`exams`), chép chính tả (`dict`) | `PUT /progress/u-an` |
 | `PUT /settings` | quản trị viên đổi cấu hình | |
 
 Danh sách: `users`, `topics`, `terms`, `lessons`, `dialogs`, `assignments`, `submissions`, `kudos` (lời khen), `examTries` (bài luyện thi đã nộp), `logs`. Lớp học không có danh sách riêng, tên lớp là trường `group` của từng sinh viên.

@@ -45,13 +45,29 @@
     b.addEventListener('click', function () { if (doing) go({ do: e.id }); else askStart(e); });
     return li;
   }
+  // Chép chính tả đi sau bài nghe của cùng đoạn: chép trước là biết hết đáp án
+  function dictRow(e) {
+    var all = TL.dictClips(e).reduce(function (n, c) { return n + c.lines.length; }, 0), saved = (TL.progress(user.id).dict || {})[e.id] || {}, n = Object.keys(saved).length;
+    var li = TL.fromTemplate('tpl-set', { name: 'Chép chính tả', info: all + ' câu lấy từ bài nghe ở trên: nghe từng câu, gõ lại, sai đâu sửa đó.', past: n ? 'Đã chép ' + n + ' / ' + all + ' câu.' : '' });
+    var b = li.querySelector('.btn');
+    li.querySelector('.ico').classList.add('i-write');
+    b.textContent = n >= all ? 'Xem kết quả' : n ? 'Làm tiếp' : 'Bắt đầu';
+    b.setAttribute('aria-label', b.textContent + ': chép chính tả');
+    function open() { location.href = 'dictation.html?id=' + encodeURIComponent(e.id); }
+    b.addEventListener('click', function () {
+      if (n || TL.triesOf(user.id, e.id).length) { open(); return; }
+      TL.confirm({ title: 'Làm bài luyện nghe trước?', message: 'Chép chính tả cho bạn đọc hết lời của bài nghe, nên làm trước thì bài nghe không còn đo được gì.', ok: 'Làm bài nghe', cancel: 'Cứ chép luôn' })
+        .then(function (yes) { if (!yes) open(); else if (drafts()[e.id]) go({ do: e.id }); else start(e); });
+    });
+    return li;
+  }
   function drawList() {
     show('list');
     TL.fillList($('list'), TL.db.topics.filter(function (t) { return TL.EXAMS.some(function (e) { return e.topic === t.id; }); }).map(function (t) {
       var card = el('section', 'card'), ul = el('ul', 'plain-list'), left = TL.lessonsOf(t.id).length - TL.learnedIn(user.id, t.id).length;
       card.append(el('h2', '', t.name));
       if (left) card.append(el('p', 'muted', 'Đề dùng từ của cả 3 level. Bạn còn ' + left + ' bài chưa học ở chủ đề này, vẫn làm thử được để biết mình thiếu gì.'));
-      TL.EXAMS.filter(function (e) { return e.topic === t.id; }).forEach(function (e) { ul.append(row(e)); });
+      TL.EXAMS.filter(function (e) { return e.topic === t.id; }).forEach(function (e) { ul.append(row(e)); if (e.skill === 'listen') ul.append(dictRow(e)); });
       card.append(ul);
       return card;
     }));

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chép chính tả · TradeLang</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/theme.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="../../css/port.css">
+  <!-- Chờ đọc xong trang rồi mới vẽ, để chuyển trang không bị nháy khung trống -->
+  <link rel="expect" href="#page-end" blocking="render">
+</head>
+<body data-area="student" data-root="../">
+  <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
+  <header class="topbar">
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
+    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true"></span><span class="brand-name">TradeLang</span></a>
+    <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
+    <div class="topbar-right">
+      <button type="button" class="who" data-act="account" aria-label="Tài khoản" aria-expanded="false">
+        <span class="who-text"><strong data-user-name>Sinh viên</strong><span>Sinh viên</span></span>
+        <span class="avatar" aria-hidden="true" data-user-initials></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- Menu trái: trang đang mở có class "on" và aria-current="page" -->
+    <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+      <nav>
+        <a href="overview.html"><span class="ico i-home" aria-hidden="true"></span>Tổng quan</a>
+        <a href="lessons.html"><span class="ico i-lesson" aria-hidden="true"></span>Bài học</a>
+        <a href="terms.html"><span class="ico i-term" aria-hidden="true"></span>Thuật ngữ</a>
+        <a href="flashcards.html"><span class="ico i-card" aria-hidden="true"></span>Flashcard <span class="nav-n" data-badge="cards" hidden></span></a>
+        <a href="dialog.html"><span class="ico i-chat" aria-hidden="true"></span>Hội thoại</a>
+        <a href="quiz.html"><span class="ico i-quiz" aria-hidden="true"></span>Kiểm tra từ vựng</a>
+        <a href="practice.html" class="on" aria-current="page"><span class="ico i-exam" aria-hidden="true"></span>Luyện thi</a>
+        <a href="assignments.html"><span class="ico i-work" aria-hidden="true"></span>Bài tập <span class="nav-n" data-badge="todo" hidden></span></a>
+      </nav>
+      <button type="button" class="logout" data-act="logout"><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>
+    </aside>
+    <div class="scrim" data-act="menu"></div>
+
+    <main class="content" id="main">
+      <p class="notice warn" id="persist-warn" hidden>Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</p>
+      <div class="page-head" id="head">
+        <div>
+          <h1>Chép chính tả</h1>
+          <p class="muted">Nghe từng câu rồi gõ lại. Viết hoa, dấu câu và viết tắt không tính lỗi.</p>
+        </div>
+        <div class="page-actions"><a class="btn" href="practice.html">‹ Luyện thi</a></div>
+      </div>
+
+      <!-- Trạng thái 1: Đang tải (khung xương) -->
+      <section class="card" data-state="loading" aria-label="Đang tải dữ liệu">
+        <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+        <p class="muted text-center">Đang tải...</p>
+      </section>
+
+      <!-- Trạng thái 2: Rỗng -->
+      <section class="card state" data-state="empty" hidden>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-empty"></span></div>
+        <h2>Không tìm thấy bài chép</h2>
+        <p class="muted">Bài này không còn hoặc đường dẫn bị sai. Bạn chọn lại trong mục Luyện thi nhé.</p>
+        <a class="btn primary" href="practice.html">Về Luyện thi</a>
+      </section>
+
+      <!-- Trạng thái 3: Lỗi -->
+      <section class="card state bad" data-state="error" role="alert" hidden>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-alert"></span></div>
+        <h2>Không tải được dữ liệu</h2>
+        <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
+        <button type="button" class="btn primary" data-retry>Thử lại</button>
+      </section>
+
+      <!-- Trạng thái 4: Thành công. JS hiện một trong hai màn con -->
+      <div data-state="success" hidden>
+        <!-- a) Đang chép từng câu -->
+        <section id="run" hidden>
+          <ol class="g-steps ex-steps" id="d-steps"></ol>
+          <form class="card" id="d-form" autocomplete="off">
+            <div class="ex-audio">
+              <button type="button" class="btn" id="d-play">Nghe câu này</button>
+              <select id="d-speed" aria-label="Tốc độ nghe">
+                <option value="1">Tốc độ thường</option>
+                <option value="0.85">Chậm hơn</option>
+                <option value="0.7">Rất chậm</option>
+              </select>
+              <span class="muted" id="d-no"></span>
+            </div>
+            <label for="d-text" id="d-label">Gõ lại câu bạn nghe được</label>
+            <textarea id="d-text" lang="en" rows="3" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="Type what you hear..."></textarea>
+            <p class="muted d-names" id="d-names" hidden></p>
+            <div id="d-say" role="status"></div>
+            <div class="row mt">
+              <button type="submit" class="btn primary" id="d-check">Kiểm tra</button>
+              <button type="button" class="btn" id="d-skip">Bỏ qua, xem đáp án</button>
+              <button type="button" class="btn" id="d-back">Câu trước</button>
+            </div>
+            <p class="muted d-keys">Phím tắt: <kbd>Ctrl</kbd> nghe lại, <kbd>Enter</kbd> kiểm tra và sang câu sau.</p>
+          </form>
+        </section>
+
+        <!-- b) Chép xong -->
+        <div class="stack" id="result" hidden>
+          <section class="card" aria-labelledby="d-score">
+            <h2 class="ex-score" id="d-score" tabindex="-1"></h2>
+            <p class="muted" id="d-sub"></p>
+            <div class="row mt">
+              <button type="button" class="btn primary" id="d-weak"></button>
+              <button type="button" class="btn" id="d-again">Chép lại từ đầu</button>
+              <a class="btn" href="practice.html">Chọn bài khác</a>
+            </div>
+          </section>
+          <section class="card" aria-labelledby="h-script">
+            <h2 id="h-script">Nghe cả bài và xem lời thoại</h2>
+            <p class="muted">Bấm vào một câu để nghe từ câu đó.</p>
+            <div id="d-script"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../js/data.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/store.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/page.js"></script>
+  <script src="../../js/account.js"></script>
+  <script src="../../js/search.js"></script>
+  <script src="../../js/exams.js"></script>
+  <script src="../../js/exams/nego.js"></script>
+  <script src="../../js/dictation.js"></script>
+  <script src="../../js/pages/student-dictation.js"></script>
+  <template id="page-end"></template>
+</body>
+</html>
