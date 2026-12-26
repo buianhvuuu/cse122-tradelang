@@ -215,6 +215,11 @@
   }
 
   // ---------- c) Tổng kết ----------
+  function rememberRate(c) {
+    var sum = c[0] + c[1] + c[2] + c[3];
+    if (sum === 0) return 0;
+    return Math.round(((c[2] + c[3]) / sum) * 100);
+  }
   function finish() {
     var r = run || { c: [0, 0, 0, 0] }, sum = r.c[0] + r.c[1] + r.c[2] + r.c[3];
     var nd = nextDue(pool()), more = buildQueue().length;
@@ -226,6 +231,8 @@
     view('summary');
     $('fc-sub').textContent = sum ? 'Kết quả lượt học này' : 'Bạn chưa chấm thẻ nào';
     $('sum-grid').hidden = !sum;
+    $('sum-rate').hidden = !sum;
+    $('sum-rate').textContent = 'Nhớ được ' + rememberRate(r.c) + '% số lượt.';
     document.querySelectorAll('[data-sum]').forEach(function (el) { el.textContent = r.c[el.dataset.sum]; });
     $('sum-text').hidden = !sum;
     $('sum-text').textContent = 'Đã chấm ' + sum + ' lượt.' + (nd ? ' Thẻ kế tiếp đến hạn sau ' + TL.fc.fmt(nd) + '.' : '');
