@@ -19,6 +19,7 @@
         ['Ôn từ bằng flashcard', 'Con số cạnh mục Flashcard là số thẻ cần ôn hôm nay. Từ nào hay quên sẽ quay lại sớm hơn.', 'flashcards'],
         ['Luyện hội thoại', 'Đóng vai người mua hoặc người bán. Chọn sai sẽ được giải thích vì sao.', 'dialog'],
         ['Kiểm tra để lên level', 'Học hết bài của level rồi làm kiểm tra. Đạt từ ' + pass + '% thì level tiếp theo mở ra.', 'quiz'],
+        ['Luyện thi', 'Đề tổng hợp có tính giờ. Nộp xong có lời giải và biết nên ôn gì trước.', 'practice'],
         ['Nộp bài tập', 'Bài giảng viên giao nằm ở đây. Mỗi bài chỉ nộp được một lần, nên xem lại trước khi nộp.', 'assignments']
       ],
       teacher: [

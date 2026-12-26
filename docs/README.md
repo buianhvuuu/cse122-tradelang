@@ -37,7 +37,7 @@ Trình duyệt đã mở bản cũ: bài đọc tự đổi sang bản mới; b�
 index.html                 trang chuyển sang pages/index.html (để mở demo từ thư mục gốc)
 pages/index.html, pages/guest-terms.html, pages/guest-dialog.html   Khách
 pages/login.html, pages/register.html                                Đăng nhập, đăng ký
-pages/student/   overview, lessons, lesson, terms, dialog, quiz, assignments, assignment, flashcards
+pages/student/   overview, lessons, lesson, terms, dialog, quiz, practice, assignments, assignment, flashcards
                 (lesson: học theo 5 bước; bài có dưới 2 thuật ngữ thì chỉ đọc văn bản mẫu)
 pages/teacher/   overview, glossary (3 tab), theory, assignments, analytics
 pages/admin/     overview, users, settings

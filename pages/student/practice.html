@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Luyện thi · TradeLang</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/theme.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="../../css/port.css">
+  <!-- Chờ đọc xong trang rồi mới vẽ, để chuyển trang không bị nháy khung trống -->
+  <link rel="expect" href="#page-end" blocking="render">
+</head>
+<body data-area="student" data-root="../">
+  <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
+  <header class="topbar">
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
+    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true"></span><span class="brand-name">TradeLang</span></a>
+    <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
+    <div class="topbar-right">
+      <button type="button" class="who" data-act="account" aria-label="Tài khoản" aria-expanded="false">
+        <span class="who-text"><strong data-user-name>Sinh viên</strong><span>Sinh viên</span></span>
+        <span class="avatar" aria-hidden="true" data-user-initials></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- Menu trái: trang đang mở có class "on" và aria-current="page" -->
+    <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+      <nav>
+        <a href="overview.html"><span class="ico i-home" aria-hidden="true"></span>Tổng quan</a>
+        <a href="lessons.html"><span class="ico i-lesson" aria-hidden="true"></span>Bài học</a>
+        <a href="terms.html"><span class="ico i-term" aria-hidden="true"></span>Thuật ngữ</a>
+        <a href="flashcards.html"><span class="ico i-card" aria-hidden="true"></span>Flashcard <span class="nav-n" data-badge="cards" hidden></span></a>
+        <a href="dialog.html"><span class="ico i-chat" aria-hidden="true"></span>Hội thoại</a>
+        <a href="quiz.html"><span class="ico i-quiz" aria-hidden="true"></span>Kiểm tra từ vựng</a>
+        <a href="practice.html" class="on" aria-current="page"><span class="ico i-exam" aria-hidden="true"></span>Luyện thi</a>
+        <a href="assignments.html"><span class="ico i-work" aria-hidden="true"></span>Bài tập <span class="nav-n" data-badge="todo" hidden></span></a>
+      </nav>
+      <button type="button" class="logout" data-act="logout"><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>
+    </aside>
+    <div class="scrim" data-act="menu"></div>
+
+    <main class="content" id="main">
+      <p class="notice warn" id="persist-warn" hidden>Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</p>
+      <div class="page-head" id="head">
+        <div>
+          <h1 id="p-title">Luyện thi</h1>
+          <p class="muted" id="p-sub">Làm đề như lúc đi thi. Đáp án và lời giải hiện sau khi nộp.</p>
+        </div>
+        <div class="page-actions"><a class="btn" id="p-back" href="practice.html" hidden>‹ Luyện thi</a></div>
+      </div>
+
+      <!-- Trạng thái 1: Đang tải (khung xương) -->
+      <section class="card" data-state="loading" aria-label="Đang tải dữ liệu">
+        <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+        <p class="muted text-center">Đang tải...</p>
+      </section>
+
+      <!-- Trạng thái 2: Rỗng -->
+      <section class="card state" data-state="empty" hidden>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-empty"></span></div>
+        <h2>Chưa có đề nào</h2>
+        <p class="muted">Đề luyện thi sẽ hiện ở đây. Trong lúc chờ, bạn học bài và ôn từ trước nhé.</p>
+        <a class="btn primary" href="lessons.html">Về bài học</a>
+      </section>
+
+      <!-- Trạng thái 3: Lỗi -->
+      <section class="card state bad" data-state="error" role="alert" hidden>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-alert"></span></div>
+        <h2>Không tải được dữ liệu</h2>
+        <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
+        <button type="button" class="btn primary" data-retry>Thử lại</button>
+      </section>
+
+      <!-- Trạng thái 4: Thành công. Trang có 3 màn con, JS chỉ hiện 1 màn -->
+      <div data-state="success" hidden>
+        <!-- a) Danh sách: mỗi chủ đề một đề tổng hợp -->
+        <div id="list" hidden></div>
+
+        <!-- b) Đang làm bài -->
+        <section id="run" hidden>
+          <div class="ex-top">
+            <div><strong id="x-name"></strong><span class="muted" id="x-done"></span></div>
+            <span class="ex-clock" id="x-clock" role="timer" hidden></span>
+            <button type="button" class="btn primary" id="x-submit">Nộp bài</button>
+          </div>
+          <p class="sr" role="status" id="x-say"></p>
+          <p class="err" role="alert" data-err></p>
+          <ol class="g-steps ex-steps" id="x-steps"></ol>
+          <div id="x-part"></div>
+          <div class="q-foot">
+            <button type="button" class="btn" id="x-prev">Phần trước</button>
+            <button type="button" class="btn primary" id="x-next">Phần tiếp theo</button>
+          </div>
+        </section>
+
+        <!-- c) Kết quả -->
+        <div class="stack" id="result" hidden>
+          <section class="card" aria-labelledby="r-score">
+            <h2 class="ex-score" id="r-score" tabindex="-1"></h2>
+            <p class="muted" id="r-sub"></p>
+            <p class="notice info mt-s" id="r-wait" hidden></p>
+            <div class="notice ok mt-s" id="r-feedback" hidden></div>
+            <ul class="plain-list bars-wide mt" id="r-parts"></ul>
+            <div class="row mt">
+              <button type="button" class="btn primary" id="r-again">Làm lại</button>
+              <a class="btn" href="practice.html">Chọn bài khác</a>
+            </div>
+          </section>
+          <section class="card" id="r-fix" aria-labelledby="h-fix" hidden>
+            <h2 id="h-fix">Nên ôn trước</h2>
+            <ul class="plain-list" id="r-grammar"></ul>
+            <ul class="plain-list" id="r-lessons"></ul>
+          </section>
+          <section class="card" aria-labelledby="h-review">
+            <div class="card-head">
+              <h2 id="h-review">Xem lại từng câu</h2>
+              <label class="switch switch-flat" id="r-only-box"><input type="checkbox" id="r-only"> Chỉ câu chưa trọn điểm</label>
+            </div>
+            <div id="r-review"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Một đề hoặc một bài luyện trong danh sách -->
+      <template id="tpl-set">
+        <li class="ex-row">
+          <span class="ico" aria-hidden="true"></span>
+          <div><strong data-f="name"></strong><p class="muted" data-f="info"></p><p class="muted" data-f="past"></p></div>
+          <a class="link" data-old hidden>Xem bài đã nộp</a>
+          <button type="button" class="btn"></button>
+        </li>
+      </template>
+      <template id="tpl-hbar">
+        <li class="hbar">
+          <span data-f="label"></span>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+          <span class="v" data-f="value"></span>
+        </li>
+      </template>
+      <template id="tpl-grammar">
+        <li class="g-pattern">
+          <strong data-f="name"></strong>
+          <p class="g-en" data-f="form"></p>
+          <p>Ví dụ: <span lang="en" data-f="ex"></span></p>
+          <p class="muted" data-f="trap"></p>
+        </li>
+      </template>
+    </main>
+  </div>
+
+  <script src="../../js/data.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/store.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/page.js"></script>
+  <script src="../../js/account.js"></script>
+  <script src="../../js/search.js"></script>
+  <script src="../../js/exams.js"></script>
+  <script src="../../js/exams/nego.js"></script>
+  <script src="../../js/pages/student-practice.js"></script>
+  <template id="page-end"></template>
+</body>
+</html>

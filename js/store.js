@@ -544,6 +544,13 @@
   TL.pendingCount = function (aid) { // không truyền aid: đếm mọi bài tập
     return TL.db.submissions.filter(function (s) { return TL.isPending(s) && TL.inClass(s.userId) && (!aid || s.assignmentId === aid); }).length;
   };
+  // ---------- Luyện thi ----------
+  // TL.db.examTries: mỗi lượt nộp một bản ghi { id, examId, userId, studentName, at, used, answers, wait, graded, given, feedback }.
+  // Cách chấm nằm ở js/exams.js. Bài đang làm dở nằm ở progress.exams[mã đề] = { at, end, seed, answers }.
+  TL.triesOf = function (uid, examId) { // mới nhất đứng đầu
+    return TL.db.examTries.filter(function (t) { return t.userId === uid && (!examId || t.examId === examId); });
+  };
+
   // ---------- Lớp học ----------
   // Lớp là một chữ ghi ở từng sinh viên (user.group), quản trị viên xếp ở trang Người dùng.
   // Giảng viên chọn lớp ở đầu trang; danh sách sinh viên, bài nộp, số liệu đều chỉ tính lớp đó. '' = tất cả, '-' = chưa xếp lớp.

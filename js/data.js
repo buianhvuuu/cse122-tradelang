@@ -268,6 +268,7 @@
     // Bản cũ chưa có lớp học và lời khen
     if (!db.users.some(function (u) { return u.group !== undefined; })) assignClasses(db.users);
     if (!db.kudos) db.kudos = [];
+    if (!db.examTries) db.examTries = []; // bản cũ chưa có mục Luyện thi
     db.lessons.forEach(function (l) {
       if (OLD_TITLES[l.id] === l.title) l.title = LESSONS[l.id.slice(2) - 1][2];
     });
@@ -748,7 +749,7 @@
       settings: { name: 'TradeLang', email: 'hotro@tradelang.com', allowRegister: true, teacherNeedsApproval: true, passScore: 70 },
       topics: topics, terms: terms, lessons: lessons, dialogs: dialogs,
       assignments: assignments, submissions: submissions, users: users,
-      progress: progress, logs: [], kudos: [], rules: 2, // rules: xem cuối store.js
+      progress: progress, logs: [], kudos: [], examTries: [], rules: 2, // rules: xem cuối store.js
       front: { student: FRONT_STUDENT, teacher: FRONT_TEACHER },
       session: null
     };
