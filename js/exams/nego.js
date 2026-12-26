@@ -225,4 +225,42 @@
       }
     ]
   });
+
+  // ---------- Luyện viết ----------
+  window.TL.EXAMS.push({
+    id: 'nego-write', topic: 'nego', skill: 'write', name: 'Luyện viết: Đàm phán hợp đồng', minutes: 0,
+    parts: [
+      {
+        id: 'lines', kind: 'rewrite', name: 'Câu hay dùng trong thư', points: 1,
+        guide: 'Viết tiếp câu từ chữ cho sẵn, giữ nguyên nghĩa. Bốn câu này dùng lại được ở phần viết email.',
+        qs: [
+          { id: 'g1', t: 'You must sign both copies of the contract.', start: 'Both copies of the contract', grammar: 'passive', model: 'Both copies of the contract must be signed.',
+            key: ['both copies of the contract (must|have to) be signed [by you]'], why: 'Đưa bản hợp đồng lên đầu thì dùng bị động "must be signed". Trong thư, cách này đỡ nghe như ra lệnh cho người nhận.' },
+          { id: 'g2', t: 'We can deliver next week, but you must confirm today.', start: 'If', grammar: 'cond', model: 'If you confirm today, we can deliver next week.',
+            key: ['if you confirm [the order|it] today [then] we (can|will) deliver [the goods] next week', 'if you confirm [it] today [then] we will be able to deliver [the goods] next week'], why: 'Việc khách phải làm đưa vào vế "if", thì hiện tại, không có "will".' },
+          { id: 'g3', t: 'Tell us your delivery date.', start: 'Could', grammar: 'request', model: 'Could you tell us your delivery date?',
+            key: ['could you [please] [kindly] (tell us|let us know) your delivery date [please]', 'could you [please] tell us (the delivery date|when you can deliver) [please]'], why: 'Sau "could you" là động từ nguyên mẫu. Cuối câu nhớ dấu hỏi.' },
+          { id: 'g4', t: 'We are waiting for your reply.', start: 'We look forward to', grammar: 'ing', model: 'We look forward to receiving your reply.',
+            key: ['we look forward to (hearing from you|receiving your reply|getting your reply|your reply) [soon]'], why: 'Đây là câu kết thư quen thuộc nhất. Sau "look forward to" là danh từ hoặc động từ thêm "-ing".' }
+        ]
+      },
+      {
+        id: 'mail', kind: 'para', name: 'Viết email trả giá', points: 6,
+        guide: 'Viết một email hoàn chỉnh, 60 đến 80 từ. Giảng viên chấm phần này.',
+        qs: [
+          { id: 'h1', email: true, min: 60, max: 80, lesson: 'l-15',
+            t: 'Bạn là Lan, nhân viên mua hàng của ABC Trading. Mr. Brown vừa báo giá 12 đô một chiếc túi. Viết email trả lời Mr. Brown.',
+            ideas: [
+              ['Cảm ơn về báo giá', /\bthank(s| you)\b/],
+              ['Nói giá hơi cao so với ngân sách', /\b(too|a (little|bit)|quite|slightly|rather) (high|higher|expensive|much)\b|\b(over|above|higher than|more than|beyond) (our|the|my) budget\b|\bhigher than\b/],
+              ['Đề nghị giá 11 đô', /\b(11|eleven)\b/],
+              ['Nói sẽ đặt 800 chiếc', /\b(800|eight hundred)\b/],
+              ['Hỏi ngày giao hàng', /\b(delivery (date|time)|when (can|could|will|would) you (deliver|ship|send)|how (long|soon)|deliver(ed)? (by|before))\b/],
+              ['Kết thư lịch sự', /\b(look(ing)? forward|(best|kind|warm) regards|regards|yours|sincerely)\b/]],
+            model: ['Dear Mr. Brown,\nThank you for your quotation. We like the quality of your bags very much. However, twelve dollars is a little higher than our budget.\nCould you offer us USD 11 per bag if we order 800 bags? We plan to buy more next year if the first order goes well.\nCould you also tell us your earliest delivery date?\nWe look forward to hearing from you.\nBest regards,\nLan'],
+            why: 'Thư mẫu đi theo thứ tự: cảm ơn, nêu vấn đề, đề nghị kèm điều kiện, hỏi ngày giao, kết thư. Mỗi đoạn một ý nên người đọc không phải tìm.' }
+        ]
+      }
+    ]
+  });
 })();

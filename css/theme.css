@@ -336,6 +336,9 @@ a.card.card-link:hover { border-color: #7db7b8; }
 .ex-q .opt { padding: 9px 12px; }
 .ex-line { display: flex; align-items: center; gap: 10px; }
 .ex-line label { flex: none; font-weight: 650; }
+.ex-q textarea.tall { min-height: 230px; }
+.ex-todo { margin: 0 0 12px; padding-left: 20px; }
+.ex-count { margin: 6px 0 0; font-size: 14px; color: var(--color-text-muted); }
 .ex-audio { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
 .ex-audio audio { flex: 1 1 260px; min-width: 0; height: 44px; }
 .ex-audio select { width: auto; }

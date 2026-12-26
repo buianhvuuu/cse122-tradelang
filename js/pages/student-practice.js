@@ -90,7 +90,7 @@
     return set;
   }
   function field(q, kind) {
-    var box = el('div'), input = el(kind === 'para' ? 'textarea' : 'input');
+    var box = el('div'), input = el(kind === 'para' ? 'textarea' : 'input', q.email ? 'tall' : '');
     input.id = 'f-' + q.id;
     input.name = q.id;
     input.lang = 'en';
@@ -100,8 +100,14 @@
     input.value = answers()[q.id] || '';
     if (kind !== 'para') input.type = 'text';
     if (kind === 'para') {
-      input.setAttribute('aria-label', 'Câu của bạn');
-      box.append(input);
+      input.setAttribute('aria-label', q.email ? 'Email của bạn' : 'Câu của bạn');
+      if (q.email) {
+        var ul = el('ul', 'ex-todo'), n = el('p', 'ex-count');
+        q.ideas.forEach(function (d) { ul.append(el('li', '', d[0])); });
+        n.dataset.words = q.id;
+        n.textContent = TL.countWords(input.value) + ' từ, cần ' + q.min + ' đến ' + q.max;
+        box.append(ul, input, n);
+      } else box.append(input);
     } else {
       var row = el('div', 'ex-line'), label = el('label', '', q.start || 'Điền:');
       label.htmlFor = input.id;
@@ -200,6 +206,8 @@
       document.querySelectorAll('[data-gap]').forEach(function (b) { b.textContent = gapText(Number(b.dataset.gap)); });
     } else {
       answers()[x.name] = x.value;
+      var n = document.querySelector('[data-words="' + x.name + '"]');
+      if (n) n.textContent = TL.countWords(x.value) + n.textContent.replace(/^\d+/, '');
     }
     counts();
     clearTimeout(saveSoon);
