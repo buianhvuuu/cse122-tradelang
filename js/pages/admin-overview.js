@@ -21,6 +21,10 @@
 
       // 1. Bốn thẻ số liệu
       document.getElementById('st-total').textContent = users.length;
+      var from = new Date(TL.today());                    // lùi 7 ngày để có ngày bắt đầu đếm
+      from.setDate(from.getDate() - 7);
+      var since = from.toISOString().slice(0, 10);        // dạng 2026-12-19, cùng dạng với u.created
+      document.getElementById('st-new').textContent = count(function (u) { return u.created >= since; });
       document.getElementById('st-students').textContent = stu;
       document.getElementById('st-teachers').textContent = tea;
       document.getElementById('st-locked').textContent = count(function (u) { return u.status === 'locked'; });
