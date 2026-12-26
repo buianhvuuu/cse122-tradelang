@@ -22,6 +22,8 @@ Giảng viên giao một bài luyện hoặc phần chép chính tả cho một 
 - Giảng viên chấm: paraphrase, email, và câu viết lại không khớp đáp án nào (có thể đúng theo cách khác). Máy chỉ gợi ý câu đó đủ ý chưa, không tự cho điểm.
 - Tự luyện nhiều lượt thì giảng viên chỉ phải chấm lượt mới nhất. Bài được giao thì chấm lượt tính điểm.
 
+- Còn câu chờ chấm thì bài chưa có điểm trên 10. Web chỉ ghi phần máy đã chấm, ví dụ "Máy chấm 3/4 · còn 2 câu chờ bạn", và không đưa bài đó vào điểm trung bình.
+
 ## Chép chính tả
 Theo cách làm của Daily Dictation: nghe một câu, gõ lại, sai thì hiện phần đã đúng cùng một từ kế tiếp, phần còn lại che bằng dấu sao. Hoa thường, dấu câu, viết tắt và cách viết số không tính lỗi.
 

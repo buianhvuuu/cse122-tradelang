@@ -132,8 +132,9 @@
     drawMissing(a);
 
     var rows = list.slice((S.page - 1) * SUB_SIZE, S.page * SUB_SIZE).map(function (s) {
-      var p = isPending(s);
-      var tr = TL.fromTemplate('tpl-sub', { student: s.studentName, group: TL.classPicked() ? '' : TL.className(s.userId), at: TL.fmtDM(s.at) + (TL.isLate(s, TL.dueOf(a, s.userId)) ? ' · muộn' : ''), score: p ? '—' : s.score + '/' + total, action: p ? 'Chấm' : 'Sửa điểm' });
+      var p = isPending(s), part = TL.autoPart(a, s);
+      var wait = !s.answers ? 'Chưa chấm' : part.wait.length ? TL.waitText(s.auto, part.max, part.wait.length, 'bạn') : 'Máy chấm ' + TL.point(s.auto) + '/' + TL.point(part.max) + ' · chờ bạn duyệt';
+      var tr = TL.fromTemplate('tpl-sub', { student: s.studentName, group: TL.classPicked() ? '' : TL.className(s.userId), at: TL.fmtDM(s.at) + (TL.isLate(s, TL.dueOf(a, s.userId)) ? ' · muộn' : ''), score: p ? wait : TL.point(s.score) + '/' + total, action: !p ? 'Sửa điểm' : s.answers && !part.wait.length ? 'Duyệt' : 'Chấm' });
       tr.dataset.id = s.id;
       tr.querySelector('time').dateTime = s.at;
       if (s.id === S.gid) tr.classList.add('sel');
@@ -169,17 +170,19 @@
     $('g-class').textContent = TL.className(g.userId);
     $('g-max').textContent = total;
     $('g-score').max = total;
-    // Đề toàn câu chấm tự động: điền sẵn điểm máy chấm, giảng viên chỉ cần bấm Lưu
-    var allAuto = g.answers && a.questions.every(function (q) { return q.kind !== 'manual'; });
-    $('g-score').value = !isPending(g) ? g.score : allAuto ? g.auto : '';
+    // Không có câu tự luận nào cần đọc: điền sẵn điểm máy chấm, giảng viên chỉ cần bấm Lưu
+    var part = TL.autoPart(a, g);
+    $('g-score').value = !isPending(g) ? g.score : g.answers && !part.wait.length ? g.auto : '';
+    $('g-tip').textContent = !g.answers ? '' : part.wait.length ? 'Tự cộng: máy chấm ' + TL.point(g.auto) + ' + điểm bạn cho từng câu ở trên. Bạn sửa lại được.' : 'Máy đã chấm hết. Xem lại rồi bấm lưu để sinh viên thấy điểm.';
     $('g-feedback').value = g.feedback || '';
     $('g-err').textContent = '';
 
     // Bài làm của sinh viên (dữ liệu mẫu cũ không có chi tiết thì báo)
     var lines;
     if (g.answers) {
-      var copies = [];
-      lines = a.questions.map(function (q, i) {
+      // Câu tự luận lên trước, câu máy đã chấm thu gọn ở dưới
+      var copies = [], hand = [], auto = [];
+      a.questions.forEach(function (q, i) {
         var same = TL.sameWork(g, q).map(function (s) { return s.studentName; });
         if (same.length) copies.push('Câu ' + (i + 1) + ' giống hệt bài của ' + same.join(', ') + '. Xem lại trước khi cho điểm.');
         var v = g.answers[q.id];
@@ -190,15 +193,41 @@
           var ok = q.kind === 'mcq' ? text === right : TL.sameAnswer(text, right);
           text += ok ? '  ✓ đúng' : '  ✗ sai (đáp án: ' + right + ')';
         }
-        return TL.fromTemplate('tpl-answer', { label: 'Câu ' + (i + 1) + ' (' + q.points + ' điểm):', value: text });
+        (q.kind === 'manual' ? hand : auto).push(TL.fromTemplate('tpl-answer', { label: 'Câu ' + (i + 1) + ' (' + q.points + ' điểm):', value: text }));
+        if (part.wait.indexOf(q) >= 0) hand.push(giveRow(q, i, g));
       });
-      lines.push(TL.fromTemplate('tpl-answer', { label: 'Phần tự động chấm:', value: g.auto + ' điểm' }));
-      copies.forEach(function (c) { lines.push(TL.fromTemplate('tpl-copy', { text: c })); });
+      lines = hand.concat(copies.map(function (c) { return TL.fromTemplate('tpl-copy', { text: c }); }));
+      if (auto.length) {
+        var more = TL.fromTemplate('tpl-auto', { head: 'Máy đã chấm ' + auto.length + ' câu: ' + TL.point(g.auto) + '/' + TL.point(part.max) + ' điểm' });
+        more.append.apply(more, auto);
+        more.open = !part.wait.length; // không có câu tự luận thì mở sẵn để duyệt
+        lines.push(more);
+      }
     } else {
       lines = [TL.fromTemplate('tpl-answer', { label: '', value: 'Bài này chỉ có điểm mẫu, không có chi tiết bài làm.' })];
     }
     TL.fillList($('g-answers'), lines);
   }
+
+  // Ô cho điểm một câu tự luận. Đủ điểm các câu thì điểm cả bài tự cộng
+  function giveRow(q, i, g) {
+    var row = TL.fromTemplate('tpl-give', { max: 'trên ' + TL.point(q.points) }), input = row.querySelector('input');
+    input.id = 'give-' + q.id;
+    input.dataset.give = q.id;
+    input.max = q.points;
+    input.value = g.given && g.given[q.id] !== undefined ? g.given[q.id] : '';
+    row.querySelector('label').htmlFor = input.id;
+    row.querySelector('label').textContent = 'Cho điểm câu ' + (i + 1);
+    return row;
+  }
+  function gives() { return Array.prototype.slice.call(document.querySelectorAll('#g-answers [data-give]')); }
+  function badGive(i) { return i.value === '' ? i.validity.badInput : Number(i.value) < 0 || Number(i.value) > Number(i.max); }
+  $('g-answers').addEventListener('input', function () {
+    $('g-err').textContent = '';
+    var g = db.submissions.filter(function (s) { return s.id === S.gid; })[0], list = gives();
+    if (list.some(function (i) { return i.value === '' || badGive(i); })) { $('g-score').value = ''; return; }
+    $('g-score').value = list.reduce(function (sum, i) { return sum + Number(i.value); }, g.auto);
+  });
 
   function draw() { drawList(); drawEditor(); drawGrading(); }
 
@@ -387,19 +416,26 @@
     S.gid = id;
     drawGrading();
     $('form-grade').scrollIntoView({ block: 'center' });
-    $('g-score').focus({ preventScroll: true });
+    (gives()[0] || $('g-score')).focus({ preventScroll: true });
   }
 
   $('form-grade').addEventListener('submit', function (e) {
     e.preventDefault();
     var g = db.submissions.filter(function (s) { return s.id === S.gid; })[0];
-    var total = TL.totalPoints(current()), v = $('g-score').value;
+    var total = TL.totalPoints(current()), v = $('g-score').value, bad = gives().filter(badGive)[0];
+    if (bad) {
+      $('g-err').textContent = 'Cho điểm câu này từ 0 đến ' + TL.point(Number(bad.max)) + '.';
+      bad.focus();
+      return;
+    }
     if (v === '' || isNaN(Number(v)) || Number(v) < 0 || Number(v) > total) {
       $('g-err').textContent = 'Nhập điểm từ 0 đến ' + total + '.';
       return;
     }
     var wasPending = isPending(g);
     g.score = Number(v);
+    g.given = {};
+    gives().forEach(function (i) { if (i.value !== '') g.given[i.dataset.give] = Number(i.value); });
     g.feedback = $('g-feedback').value.trim();
     TL.commit($('form-grade')).then(function (ok) { if (ok) afterGrade(wasPending); });
   });

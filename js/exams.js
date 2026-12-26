@@ -38,7 +38,6 @@
     return out;
   };
   TL.examTotal = function (exam) { return exam.parts.reduce(function (s, p) { return s + p.points * p.qs.length; }, 0); };
-  TL.point = function (n) { return String(Math.round(n * 100) / 100).replace('.', ','); }; // 7.25 -> 7,25
   TL.examRight = function (q) { return q.a || 0; };
   // Thứ tự hiện đáp án của một lượt làm: trả về các số thứ tự gốc
   TL.examOrder = function (q, seed) {
@@ -147,6 +146,11 @@
         return { part: p, got: sum(mine, 'got'), max: sum(mine, 'max'), open: mine.some(function (x) { return x.open; }) };
       })
     };
+  };
+
+  TL.markText = function (m, who) {
+    var wait = m.items.filter(function (x) { return x.open; });
+    return wait.length ? TL.waitText(m.got, m.total - wait.reduce(function (s, x) { return s + x.max; }, 0), wait.length, who) : TL.point(m.got) + ' / ' + TL.point(m.total);
   };
 
   // ---------- Hiện đề: dùng chung cho trang của sinh viên và giảng viên ----------

@@ -10,7 +10,7 @@
   function workRow(u, a) {
     var s = TL.submissionOf(u.id, a.id), hasScore = s && !TL.isPending(s);
     return { title: a.title, sub: 'Level ' + a.level, due: TL.dueOf(a, u.id), ws: TL.workStatus(u.id, a), done: s, locked: lockedFor(u, a), lockText: 'Mở khi qua Level ' + (a.level - 1),
-      score: hasScore ? s.score + ' / ' + TL.totalPoints(a) : '—', href: 'assignment.html?id=' + encodeURIComponent(a.id) };
+      score: hasScore ? TL.point(s.score) + ' / ' + TL.totalPoints(a) : '—', href: 'assignment.html?id=' + encodeURIComponent(a.id) };
   }
   function taskRow(u, k) {
     var r = TL.taskDone(u.id, k), exam = TL.exam(k.examId), m = r && !k.dict && exam ? TL.markExam(exam, r) : null;

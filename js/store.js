@@ -521,6 +521,22 @@
     });
     return sum;
   };
+  TL.point = function (n) { return String(Math.round(n * 100) / 100).replace('.', ','); }; // 7.25 -> 7,25
+  /* Bài còn câu chờ chấm thì chưa có điểm trên 10: chỉ ghi phần máy đã chấm, trên đúng số điểm của phần đó.
+     got / max: điểm và mức tối đa của phần máy. wait: số câu còn chờ. who: ai chấm ("bạn", "giảng viên") */
+  TL.waitText = function (got, max, wait, who) {
+    var left = wait + ' câu chờ ' + who;
+    return max ? 'Máy chấm ' + TL.point(got) + '/' + TL.point(max) + ' · còn ' + left : 'Còn ' + left;
+  };
+  // Bài nộp chia hai phần: max = điểm tối đa phần máy chấm, wait = các câu tự luận có trả lời, chờ giảng viên
+  TL.autoPart = function (a, s) {
+    var max = 0, wait = [];
+    a.questions.forEach(function (q) {
+      if (q.kind !== 'manual') max += Number(q.points) || 0;
+      else if (s.answers && String(s.answers[q.id] || '').trim()) wait.push(q);
+    });
+    return { max: max, wait: wait };
+  };
   // 'todo' | 'draft' | 'submitted' | 'graded'
   TL.workStatus = function (uid, a) {
     var s = TL.submissionOf(uid, a.id);

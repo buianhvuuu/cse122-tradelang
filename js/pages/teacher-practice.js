@@ -36,7 +36,7 @@
     TL.fillList($('k-yes'), yes.map(function (x) {
       var li = el('li', 'task-row'), who = el('div'), m = k.dict ? null : TL.markExam(exam, x[1]);
       who.append(el('strong', '', x[0].name), el('p', 'muted', 'Nộp ' + TL.fmtDM(x[1].at) + (TL.isLate(x[1], k.due) ? ', muộn' : '')));
-      li.append(who, el('span', '', k.dict ? 'Đúng ngay ' + x[1].right + ' / ' + k.lines + ' câu' : TL.point(m.got) + ' / ' + TL.point(m.total) + (m.open ? ' · chờ chấm' : '')));
+      li.append(who, el('span', '', k.dict ? 'Đúng ngay ' + x[1].right + ' / ' + k.lines + ' câu' : TL.markText(m, 'bạn')));
       if (!k.dict) {
         var b = el('button', 'btn sm', m.open ? 'Chấm' : 'Xem bài');
         b.type = 'button';
@@ -105,7 +105,7 @@
       var e = TL.exam(t.examId), m = TL.markExam(e, t), waits = TL.tryWaits(t);
       var tr = TL.fromTemplate('tpl-row', {
         student: t.studentName, group: TL.classPicked() ? '' : TL.className(t.userId), exam: (e.skill === 'full' ? TL.SKILLS.full : 'Luyện ' + TL.SKILLS[e.skill].toLowerCase()) + ' · ' + TL.topic(e.topic).short,
-        at: TL.fmtDM(t.at), score: TL.point(m.got) + ' / ' + TL.point(m.total) + (waits ? ' · chờ chấm' : ''), action: waits ? 'Chấm' : 'Xem bài'
+        at: TL.fmtDM(t.at), score: waits || !m.open ? TL.markText(m, 'bạn') : 'Không cần chấm, đã có lượt mới hơn', action: waits ? 'Chấm' : 'Xem bài'
       });
       tr.querySelector('time').dateTime = t.at;
       tr.querySelector('button').dataset.id = t.id;
@@ -131,7 +131,8 @@
     S.id = id;
     var t = current(), exam = TL.exam(t.examId), m = TL.markExam(exam, t), hand = m.items.filter(byHand);
     $('h-grade').textContent = t.studentName + ', ' + TL.className(t.userId);
-    $('g-sub').textContent = exam.name + '. ' + (hand.length ? 'Máy đã chấm ' + (m.items.length - hand.length) + ' câu, còn ' + hand.length + ' câu cần bạn cho điểm.' : 'Bài này máy chấm hết.');
+    $('g-sub').textContent = exam.name + '. ' + (!hand.length ? 'Máy đã chấm hết: ' + TL.markText(m) + ' điểm.' : m.open ? 'Còn ' + hand.length + ' câu cần bạn cho điểm. Sinh viên thấy điểm trên ' + TL.point(m.total) + ' sau khi bạn lưu.' : 'Đã chấm xong: ' + TL.markText(m) + ' điểm. Bạn đã cho điểm ' + hand.length + ' câu.');
+    $('g-save').textContent = hand.length ? 'Lưu điểm' : 'Lưu nhận xét';
     var nodes = hand.map(function (x) {
       var box = TL.examAnswer(x), row = el('div', 'ex-give'), input = el('input'), label = el('label', '', 'Cho điểm');
       input.type = 'number';
@@ -147,10 +148,11 @@
       box.append(row);
       return box;
     });
-    var rest = m.items.filter(function (x) { return !byHand(x) && !x.ok; });
+    // Câu máy đã chấm: để dưới cùng và thu gọn, cần đối chiếu mới mở
+    var rest = m.items.filter(function (x) { return !byHand(x); });
     if (rest.length) {
-      var more = el('details', 'ex-more');
-      more.append(el('summary', '', 'Xem ' + rest.length + ' câu sai hoặc bỏ trống khác'));
+      var more = el('details', 'ex-more'), right = rest.filter(function (x) { return x.ok; }).length;
+      more.append(el('summary', '', 'Máy đã chấm ' + rest.length + ' câu: ' + right + ' câu đúng, ' + (rest.length - right) + ' câu sai hoặc bỏ trống'));
       rest.forEach(function (x) { more.append(TL.examAnswer(x)); });
       nodes.push(more);
     }
@@ -178,7 +180,7 @@
       drawTasks();
       drawWeak();
       var next = was && mine().filter(TL.tryWaits)[0]; // vừa chấm xong một bài chờ thì mở luôn bài kế tiếp
-      TL.toast(next ? 'Đã lưu điểm, mở bài kế tiếp' : 'Đã lưu điểm', 'ok');
+      TL.toast(next ? 'Đã lưu điểm, mở bài kế tiếp' : Object.keys(given).length ? 'Đã lưu điểm' : 'Đã lưu nhận xét', 'ok');
       if (next) openGrade(next.id);
     });
   });

@@ -153,7 +153,7 @@
       var shut = !s && a.level > TL.unlockedLevel(id, a.topic); // chưa qua level nên chưa mở được đề
       var li = TL.fromTemplate('tpl-work', { title: a.title });
       TL.setBadge(li.querySelector('.badge'),
-        !s ? (late ? 'Quá hạn' : 'Chưa nộp') + (shut ? ' · chưa mở level' : '') : TL.isPending(s) ? 'Chờ chấm' : s.score + '/' + TL.totalPoints(a),
+        !s ? (late ? 'Quá hạn' : 'Chưa nộp') + (shut ? ' · chưa mở level' : '') : TL.isPending(s) ? 'Chờ chấm' : TL.point(s.score) + '/' + TL.totalPoints(a),
         !s ? (late ? 'bad' : '') : TL.isPending(s) ? 'warn' : s.score / TL.totalPoints(a) * 100 < TL.passScore() ? 'bad' : 'ok');
       var link = li.querySelector('a');
       if (s && a.owner === TL.me.id) { link.href = 'assignments.html?grade=' + encodeURIComponent(s.id); link.textContent = TL.isPending(s) ? 'Chấm' : 'Xem bài'; }

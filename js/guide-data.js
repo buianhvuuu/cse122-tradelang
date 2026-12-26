@@ -104,7 +104,7 @@
         'Bấm **Nộp bài**. Web chấm ngay phần có đáp án, kèm lời giải từng câu.',
         'Xem mục **Nên ôn trước** để biết bài học nào cần đọc lại.'
       ],
-      tips: ['Đề tổng hợp: đồng hồ chạy cả khi bạn rời trang, hết giờ thì bài tự nộp.', 'Làm sai không bị trừ điểm, nên đừng bỏ trống câu nào.', 'Câu tự viết do giảng viên chấm, nên điểm lúc đầu có thể là điểm tạm tính.'],
+      tips: ['Đề tổng hợp: đồng hồ chạy cả khi bạn rời trang, hết giờ thì bài tự nộp.', 'Làm sai không bị trừ điểm, nên đừng bỏ trống câu nào.', 'Câu tự viết do giảng viên chấm, nên lúc mới nộp chỉ thấy phần máy đã chấm. Chấm xong mới có điểm trên 10.'],
       go: ['Mở Tự luyện', 'practice.html']
     },
     {
@@ -199,10 +199,10 @@
       steps: [
         'Chọn lớp ở thanh trên, vào **Soạn & chấm bài tập** và chọn bài có nhãn chờ chấm.',
         'Đánh dấu **Chỉ bài chờ chấm**, rồi bấm **Chấm** ở dòng của sinh viên.',
-        'Nhập điểm và phản hồi, bấm **Lưu điểm & phản hồi**. Web tự mở bài chờ kế tiếp.',
+        'Câu tự luận nằm trên cùng. Cho điểm từng câu, web tự cộng với phần máy chấm. Viết phản hồi rồi bấm **Lưu điểm & phản hồi**, web mở luôn bài chờ kế tiếp.',
         'Cuối danh sách có mục **Chưa nộp** để biết cần nhắc ai.'
       ],
-      tips: ['Hai bài tự luận giống hệt nhau thì web cảnh báo lúc chấm. Web không tự trừ điểm.', 'Chấm nhầm thì bấm **Sửa điểm** ở dòng đó.', 'Số màu vàng cạnh menu là số bài chờ chấm của lớp đang chọn, gồm cả bài luyện.'],
+      tips: ['Hai bài tự luận giống hệt nhau thì web cảnh báo lúc chấm. Web không tự trừ điểm.', 'Dòng ghi "Máy chấm 2/5 · còn 1 câu chờ bạn" nghĩa là 2 điểm mới chỉ là phần của máy, chưa phải điểm cả bài.', 'Đề không có câu tự luận thì nút ghi **Duyệt**: xem lại điểm máy chấm rồi lưu.', 'Chấm nhầm thì bấm **Sửa điểm** ở dòng đó.', 'Số màu vàng cạnh menu là số bài chờ chấm của lớp đang chọn, gồm cả bài luyện.'],
       go: ['Mở Soạn & chấm bài tập', 'assignments.html']
     },
     {

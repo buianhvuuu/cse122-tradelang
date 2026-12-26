@@ -71,7 +71,7 @@
     document.getElementById('st-noans').hidden = !sub || !!sub.answers;
     document.getElementById('a-guide').textContent = sub ? 'Bạn đã nộp bài này, chỉ xem lại được.' : 'Làm hết các câu rồi bấm Nộp bài.';
     if (hasScore) {
-      document.getElementById('st-score').textContent = 'Điểm: ' + sub.score + ' / ' + total;
+      document.getElementById('st-score').textContent = 'Điểm: ' + TL.point(sub.score) + ' / ' + total;
       var fb = document.getElementById('st-feedback');
       fb.hidden = !sub.feedback;
       fb.textContent = 'Phản hồi của giảng viên: ' + (sub.feedback || '');

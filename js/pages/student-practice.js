@@ -34,7 +34,7 @@
     var tries = TL.triesOf(user.id, e.id), doing = drafts()[e.id], past = '';
     if (tries.length) {
       var m = TL.markExam(e, tries[0]);
-      past = 'Đã làm ' + tries.length + ' lượt. Lượt gần nhất: ' + TL.point(m.got) + ' / ' + TL.point(m.total) + (m.open ? ', còn phần chờ giảng viên chấm' : '') + '.';
+      past = 'Đã làm ' + tries.length + ' lượt. Lượt gần nhất: ' + TL.markText(m, 'giảng viên') + '.';
     }
     var info = e.skill === 'full'
       ? sizeOf(e) + ', ' + e.minutes + ' phút: ' + e.parts.map(function (p) { return p.name.toLowerCase(); }).join(', ') + '.'
@@ -331,15 +331,15 @@
     $('p-sub').textContent = exam.name;
     $('p-back').hidden = false;
     document.title = 'Kết quả ' + exam.name + ' · TradeLang';
-    $('r-score').textContent = TL.point(mark.got) + ' / ' + TL.point(mark.total) + ' điểm' + (wait.length ? ' (tạm tính)' : '');
+    $('r-score').textContent = wait.length ? 'Chưa có điểm cuối' : TL.markText(mark) + ' điểm';
     $('r-sub').textContent = 'Lượt ' + no + ', nộp ' + TL.fmtDM(t.at) + (t.used ? ', làm trong ' + t.used + ' phút' : '') + '.' + (task ? ' Bài giảng viên giao, hạn ' + TL.fmtDate(task.due) + (TL.isLate(t, task.due) ? ', nộp muộn.' : '.') : '') + (TL.query('late') ? ' Hết giờ nên bài tự nộp.' : '');
     $('r-wait').hidden = !wait.length;
-    $('r-wait').textContent = TL.tryWaits(t) ? 'Còn ' + wait.length + ' câu chờ giảng viên chấm, tối đa thêm ' + TL.point(wait.reduce(function (s, x) { return s + x.max; }, 0)) + ' điểm. Câu mẫu có sẵn ở dưới để bạn tự so trước.'
+    $('r-wait').textContent = TL.tryWaits(t) ? TL.markText(mark, 'giảng viên') + '. Chấm xong sẽ có điểm trên ' + TL.point(mark.total) + '. Câu mẫu có sẵn ở dưới để bạn tự so trước.'
       : 'Lượt này còn câu chưa chấm. Bạn đã làm lại, nên giảng viên chỉ chấm lượt mới nhất.';
     $('r-feedback').hidden = !t.feedback;
     $('r-feedback').textContent = 'Nhận xét của giảng viên: ' + t.feedback;
     TL.fillList($('r-parts'), mark.parts.map(function (p) {
-      var li = TL.fromTemplate('tpl-hbar', { label: p.part.name, value: p.open ? 'Chờ' : TL.point(p.got) + '/' + TL.point(p.max) }), pct = p.got / p.max * 100;
+      var li = TL.fromTemplate('tpl-hbar', { label: p.part.name, value: p.open ? 'Chờ' : TL.point(p.got) + '/' + TL.point(p.max) }), pct = p.open ? 0 : p.got / p.max * 100;
       TL.setBar(li.querySelector('.bar'), pct, p.open ? '' : pct < 50 ? 'bad' : pct < 80 ? 'warn' : 'ok', p.part.name);
       return li;
     }));
