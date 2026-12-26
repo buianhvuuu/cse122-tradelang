@@ -51,6 +51,7 @@
       if (mine) li.classList.add('me');
       if (i >= fresh) li.classList.add('new'); // câu vừa hiện thì trượt nhẹ vào
       li.querySelector('[data-say]').dataset.say = t.en;
+      li.querySelector('.vi').hidden = document.getElementById('hide-vi').checked;
       return li;
     }));
     fresh = shown.length;
@@ -146,6 +147,10 @@
     TL.save();
   });
   document.getElementById('again').addEventListener('click', start);
+  document.getElementById('hide-vi').addEventListener('change', function () {
+    var hide = this.checked;
+    document.querySelectorAll('#chat .vi').forEach(function (el) { el.hidden = hide; });
+  });
   function play(role) {
     me = role;
     TL.setQuery({ id: d.id, role: me === 'S' ? 'S' : '' });
