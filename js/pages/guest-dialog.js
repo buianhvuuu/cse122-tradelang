@@ -12,6 +12,7 @@
       var rows = d.turns.slice(0, 4).map(function (t) {
         var buyer = t.r === 'B';
         var li = TL.fromTemplate('tpl-turn', { who: buyer ? 'Người mua' : 'Người bán', en: t.en, vi: t.vi });
+        li.querySelector('[data-say]').dataset.say = t.en;
         if (buyer) li.classList.add('me');
         return li;
       });
