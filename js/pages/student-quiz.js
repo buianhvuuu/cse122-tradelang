@@ -10,6 +10,13 @@
   function show(id) { // chỉ hiện 1 trong 4 màn con
     ['picker', 'locked', 'runner', 'result'].forEach(function (x) { document.getElementById(x).hidden = x !== id; });
   }
+  function nextBlank() {
+    for (var k = 1; k < ans.length; k++) {
+      var idx = (cur + k) % ans.length;
+      if (ans[idx] < 0) return idx;
+    }
+    return -1;
+  }
   function setText(id, text) { document.getElementById(id).textContent = text; }
 
   // ---------- a) Màn chọn level ----------
@@ -58,6 +65,8 @@
     }));
 
     document.getElementById('prev').disabled = cur === 0;
+    var nb = nextBlank();
+    document.getElementById('skip-to').hidden = nb < 0 || nb === cur;
     document.getElementById('next').hidden = last;
     document.getElementById('next').textContent = ans[cur] < 0 ? 'Để sau' : 'Câu tiếp';
     document.getElementById('finish').hidden = !last;
@@ -208,6 +217,7 @@
     if (o) pick(Number(o.dataset.o));
     else if (n) { cur = Number(n.dataset.q); drawRunner(); focusOn('#q-nav [aria-current]'); }
     else if (id === 'prev') { cur--; drawRunner(); focusOn('.opt.sel, .opt'); }
+    else if (id === 'skip-to') { cur = nextBlank(); drawRunner(); focusOn('.opt.sel, .opt'); }
     else if (id === 'next') { cur++; drawRunner(); focusOn('.opt.sel, .opt'); }
     else if (id === 'finish') {
       var left = ans.filter(function (v) { return v < 0; }).length;
