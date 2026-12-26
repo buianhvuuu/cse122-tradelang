@@ -32,7 +32,7 @@
       ],
       admin: [
         ['Duyệt tài khoản mới', 'Con số cạnh mục Người dùng là số tài khoản đang chờ duyệt.', 'users'],
-        ['Xếp lớp', 'Đánh dấu các sinh viên rồi bấm "Xếp lớp" và chọn lớp giảng viên đã tạo.', 'users'],
+        ['Xếp lớp', 'Đánh dấu các sinh viên rồi bấm "Xếp lớp" và chọn lớp giảng viên đã tạo. Lớp cần đổi giảng viên thì xem ở mục "Lớp học" cuối trang.', 'users'],
         ['Khóa hoặc sửa tài khoản', 'Tìm theo tên, email hoặc lớp. Khi khóa hãy ghi lý do, người bị khóa sẽ đọc được lúc đăng nhập.', 'users'],
         ['Đặt điểm đạt và đăng ký', 'Đổi điểm tối thiểu để lên level (đang là ' + pass + '%), mở hoặc đóng đăng ký tài khoản mới.', 'settings']
       ]

@@ -140,6 +140,13 @@
         </div>
       </section>
 
+      <!-- Các lớp đang mở và giảng viên phụ trách -->
+      <details class="card mt missing" id="classes">
+        <summary>Lớp học (<span id="cls-n">0</span>) <span class="badge warn" id="cls-bad" hidden></span></summary>
+        <p class="muted mt-s" id="cls-empty">Chưa có lớp nào. Giảng viên tạo lớp ở trang "Lớp của tôi".</p>
+        <ul class="plain-list" id="cls-list"></ul>
+      </details>
+
       <!-- Nhật ký: ai đã khóa, duyệt, đổi quyền, đổi cấu hình -->
       <details class="card mt missing" id="logs">
         <summary>Nhật ký thao tác</summary>
@@ -167,6 +174,11 @@
         </div>
       </td>
     </tr>
+  </template>
+
+  <!-- Mẫu một dòng lớp học -->
+  <template id="tpl-cls">
+    <li class="task-row"><div><strong data-f="name"></strong><p class="muted" data-f="info"></p></div><span data-f="count"></span><button type="button" class="btn sm">Đổi giảng viên</button></li>
   </template>
 
   <!-- Mẫu một dòng nhật ký -->
@@ -234,6 +246,23 @@
       <div class="modal-actions">
         <button type="button" class="btn" data-close>Hủy</button>
         <button type="submit" class="btn primary">Xếp lớp</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Giao một lớp cho giảng viên khác -->
+  <dialog class="modal small" id="dlg-owner" aria-labelledby="h-dlg-owner">
+    <form id="form-owner" novalidate>
+      <h2 id="h-dlg-owner"></h2>
+      <div class="field">
+        <label for="owner">Giảng viên mới</label>
+        <select id="owner"></select>
+        <span class="hint">Người mới nhận sinh viên, bài đang giao và bài chờ chấm của lớp. Đề gốc của người cũ vẫn còn.</span>
+      </div>
+      <p class="err" role="alert" data-err></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close>Hủy</button>
+        <button type="submit" class="btn primary">Đổi giảng viên</button>
       </div>
     </form>
   </dialog>

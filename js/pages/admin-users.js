@@ -116,6 +116,7 @@
 
   // ---------- Vẽ lại bảng theo bộ lọc ----------
   function render() {
+    drawClasses();
     var list = filtered(), total = list.length;
     drawLogs();
     TL.setQuery({ q: S.q.trim(), role: S.role, status: S.status, sort: S.sort === '-created' ? '' : S.sort, page: S.page > 1 ? S.page : '' });
@@ -220,7 +221,7 @@
   }
 
   // ---------- Xếp lớp ----------
-  // Lớp do giảng viên tạo ở trang "Lớp của tôi". Ở đây chọn lớp đang có.
+  // Lớp do giảng viên tạo ở trang "Lớp của tôi". Ở đây chọn lớp đang có, và giao lớp cho giảng viên khác khi cần.
   function ownerName(c) { var u = TL.user(c.owner); return u ? u.name : 'chưa có giảng viên'; }
   function liveClasses() {
     return TL.db.classes.filter(function (c) { return !c.ended; }).sort(function (a, b) { return ownerName(a).localeCompare(ownerName(b), 'vi') || a.name.localeCompare(b.name, 'vi', { numeric: true }); });
@@ -239,6 +240,46 @@
       dlg.close();
       TL.toast('Đã xếp ' + users.length + ' sinh viên vào ' + c.name, 'ok');
       picked = {};
+      render();
+    });
+  });
+
+  // Danh sách lớp và giảng viên phụ trách. Giảng viên bị khóa hoặc nghỉ thì lớp hiện lên đầu để chuyển người
+  function noTeacher(c) { var u = TL.user(c.owner); return !u || u.role !== 'teacher' || u.status !== 'active'; }
+  var moving = null;
+  function drawClasses() {
+    var list = liveClasses().sort(function (a, b) { return noTeacher(b) - noTeacher(a); }), bad = list.filter(noTeacher).length;
+    document.getElementById('cls-n').textContent = list.length;
+    document.getElementById('cls-bad').hidden = !bad;
+    document.getElementById('cls-bad').textContent = bad + ' lớp cần đổi giảng viên';
+    document.getElementById('cls-empty').hidden = list.length > 0;
+    TL.fillList(document.getElementById('cls-list'), list.map(function (c) {
+      var n = TL.db.users.filter(function (u) { return u.classId === c.id; }).length;
+      var li = TL.fromTemplate('tpl-cls', { name: c.name, info: 'Giảng viên ' + ownerName(c) + (noTeacher(c) ? ' (không còn dạy được)' : ''), count: n + ' sinh viên' });
+      li.querySelector('button').dataset.owner = c.id;
+      li.querySelector('button').setAttribute('aria-label', 'Đổi giảng viên của ' + c.name);
+      return li;
+    }));
+  }
+  document.getElementById('cls-list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-owner]');
+    if (!b) return;
+    moving = TL.classById(b.dataset.owner);
+    document.getElementById('h-dlg-owner').textContent = 'Đổi giảng viên lớp ' + moving.name;
+    TL.fillList(document.getElementById('owner'), TL.db.users.filter(function (u) { return u.role === 'teacher' && u.status === 'active' && u.id !== moving.owner; })
+      .sort(function (a, b) { return firstName(a).localeCompare(firstName(b), 'vi'); }).map(function (u) { return new Option(u.name + ' (' + u.email + ')', u.id); }));
+    TL.openDialog('dlg-owner');
+  });
+  document.getElementById('form-owner').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var dlg = document.getElementById('dlg-owner'), to = TL.user(document.getElementById('owner').value);
+    if (!to) return TL.dialogError(dlg, 'Chưa có giảng viên nào khác đang hoạt động.');
+    TL.moveClass(moving, to.id);
+    TL.log(me, 'giao lớp ' + moving.name + ' cho', to.name);
+    TL.commit(dlg).then(function (ok) {
+      if (!ok) return;
+      dlg.close();
+      TL.toast('Đã giao ' + moving.name + ' cho ' + to.name, 'ok');
       render();
     });
   });

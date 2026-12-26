@@ -666,6 +666,27 @@
     if (!c.open) return { error: 'Lớp ' + c.name + ' đang tạm ngừng nhận sinh viên. Bạn hỏi lại giảng viên nhé.' };
     return { found: c };
   };
+  // Giao lớp cho giảng viên khác. Đề của người cũ có thể đang dùng cho lớp khác, nên chép riêng một bản cho lớp này
+  // rồi đưa bài nộp, bài làm dở của lớp sang bản mới: người mới chấm tiếp được, người cũ không mất đề.
+  TL.moveClass = function (c, teacherId) {
+    var ids = {};
+    TL.db.users.forEach(function (u) { if (u.classId === c.id) ids[u.id] = 1; });
+    TL.db.assignments.filter(function (a) { return a.classes[c.id] && a.owner !== teacherId; }).forEach(function (a) {
+      var b = JSON.parse(JSON.stringify(a));
+      b.id = TL.nextId('a-');
+      b.owner = teacherId;
+      b.classes = {};
+      b.classes[c.id] = a.classes[c.id];
+      delete a.classes[c.id];
+      TL.db.assignments.push(b);
+      TL.db.submissions.forEach(function (s) { if (s.assignmentId === a.id && ids[s.userId]) s.assignmentId = b.id; });
+      Object.keys(ids).forEach(function (uid) {
+        var w = TL.progress(uid).work;
+        if (w[a.id]) { w[b.id] = w[a.id]; delete w[a.id]; }
+      });
+    });
+    c.owner = teacherId;
+  };
 
   // ---------- Lời khen của giảng viên ----------
   TL.BADGES = ['Chăm chỉ', 'Tiến bộ', 'Hội thoại tốt', 'Điểm cao'];
