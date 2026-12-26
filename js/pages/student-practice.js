@@ -177,7 +177,7 @@
   function noOf(q) { return items.filter(function (x) { return x.q === q; })[0].no; }
   function drawPart() {
     if (playing) playing.stop();
-    var p = exam.parts[part], box = el('div', 'card'), nodes = [];
+    var p = exam.parts[part], box = el('div', 'card'), foot = $('x-prev').parentNode;
     var head = el('p', 'muted', p.guide + ' Mỗi câu ' + TL.point(p.points) + ' điểm.' + (p.audio || p.qs[0].audio ? ' Mỗi bài nghe được ' + exam.plays + ' lần.' : ''));
     if (p.audio) box.append(player(p.audio));
     p.qs.forEach(function (q, i) {
@@ -190,17 +190,26 @@
       box.append(div);
     });
     if (p.text) {
-      var cols = el('div', 'ex-cols');
-      cols.append(TL.examText(p, function (i) {
+      // Bài đọc và câu hỏi là hai khung cuộn riêng (css: .ex-split). Hướng dẫn và nút chuyển phần nằm trong khung câu hỏi cho đỡ tốn chỗ
+      var cols = el('div', 'ex-cols'), text = TL.examText(p, function (i) {
         var b = el('button', 'ex-gap', gapText(i));
         b.type = 'button';
         b.dataset.gap = i;
         b.setAttribute('aria-label', 'Chỗ trống ' + noOf(p.qs[i]));
         return b;
-      }), box);
-      nodes = [head, cols];
-    } else nodes = [head, box];
-    TL.fillList($('x-part'), nodes);
+      });
+      text.tabIndex = 0; // để cuộn được bằng phím mũi tên
+      text.setAttribute('role', 'region');
+      text.setAttribute('aria-label', 'Bài đọc');
+      box.prepend(head);
+      box.append(foot);
+      cols.append(text, box);
+      TL.fillList($('x-part'), [cols]);
+    } else {
+      TL.fillList($('x-part'), [head, box]);
+      $('run').append(foot);
+    }
+    $('run').classList.toggle('ex-split', !!p.text);
     $('x-prev').disabled = part === 0;
     $('x-next').hidden = part === exam.parts.length - 1;
     counts();

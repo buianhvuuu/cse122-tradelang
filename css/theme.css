@@ -326,7 +326,22 @@ a.card.card-link:hover { border-color: #7db7b8; }
 .ex-cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .ex-text { font-size: 16px; line-height: 1.65; }
 .ex-text p { margin: 0 0 10px; }
-.ex-cols > .ex-text { position: sticky; top: calc(var(--topbar-h) + 84px); max-height: calc(100vh - var(--topbar-h) - 104px); overflow-y: auto; }
+/* Màn đủ rộng và đủ cao: trang đứng yên, bài đọc và câu hỏi cuộn riêng, chuột ở khung nào thì khung đó cuộn.
+   contain: cuộn hết khung này thì dừng, không kéo sang phần khác. Màn nhỏ hơn thì xếp dọc, cuộn cả trang. */
+@media (min-width: 901px) and (min-height: 560px) {
+  .content:has(> [data-state="success"] > .ex-split:not([hidden])) { padding-top: 12px; padding-bottom: 12px; }
+  .ex-split { display: flex; flex-direction: column; height: calc(100vh - var(--topbar-h) - 24px); }
+  .ex-split[hidden] { display: none; }
+  .ex-split .ex-top { margin-bottom: 10px; }
+  .ex-split .ex-steps { flex: none; margin-bottom: 12px; }
+  .ex-split .ex-steps button span { display: inline; margin-left: 6px; }
+  .ex-split .err:empty { display: none; }
+  .ex-split #x-part { flex: 1; min-height: 0; }
+  .ex-split .ex-cols { height: 100%; align-items: stretch; }
+  /* relative: ô chọn ẩn (absolute) nằm trong khung, không làm cả trang dài ra */
+  .ex-split .ex-cols > * { position: relative; min-height: 0; margin: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding: 12px; }
+  .ex-split .ex-q { scroll-margin-top: 12px; }
+}
 .ex-gap { display: inline-block; min-width: 74px; padding: 0 8px; border: 0; border-bottom: 2px solid var(--color-primary); background: var(--primary-soft); color: var(--color-primary); font: inherit; font-weight: 650; text-align: center; cursor: pointer; }
 .ex-q { padding: 18px 0; border-top: 1px solid var(--color-border); scroll-margin-top: calc(var(--topbar-h) + 90px); }
 .ex-q:first-child { padding-top: 4px; border-top: 0; }
@@ -381,9 +396,8 @@ a.card.card-link:hover { border-color: #7db7b8; }
 @media (hover: none) { .d-keys { display: none; } }
 .ex-give { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
 .ex-give input { width: 90px; }
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-height: 559px) {
   .ex-cols { grid-template-columns: minmax(0, 1fr); }
-  .ex-cols > .ex-text { position: static; max-height: none; }
 }
 @media (max-width: 640px) {
   .ex-row { grid-template-columns: 24px minmax(0, 1fr); }
