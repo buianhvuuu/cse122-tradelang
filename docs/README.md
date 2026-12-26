@@ -39,6 +39,7 @@ pages/index.html, pages/guest-terms.html, pages/guest-dialog.html   Khách
 pages/login.html, pages/register.html                                Đăng nhập, đăng ký
 pages/student/   overview, lessons, lesson, terms, dialog, quiz, practice, dictation, assignments, assignment, flashcards
                 (lesson: học theo 5 bước; bài có dưới 2 thuật ngữ thì chỉ đọc văn bản mẫu)
+pages/<vai>/guide.html   Hướng dẫn sử dụng của từng vai trò
 pages/teacher/   overview, classes, class, glossary (3 tab), theory, practice, assignments, analytics
 pages/admin/     overview, users, settings
 css/style.css       màu, font và giao diện chung (không viết CSS inline trong HTML/JS)
@@ -64,6 +65,7 @@ js/report.js   tính số liệu cả lớp cho trang Tổng quan và Phân tíc
 js/ui.js       hàm dùng chung (hộp xác nhận, thông báo, phân trang, phiên âm)
 js/page.js     kiểm tra đăng nhập, menu, 4 trạng thái (mọi trang đều dùng)
 js/give.js     danh sách chọn lớp và hạn nộp khi giao bài
+js/guide-data.js  chữ của trang hướng dẫn. Đổi tên nút thì chạy: node tools/test-guide.js
 js/account.js  menu tài khoản: hồ sơ, lớp của tôi (sinh viên), hướng dẫn, đăng xuất (mọi trang có tên người dùng)
 js/search.js   ô tìm nhanh Ctrl + K (các trang cần đăng nhập)
 js/pages/*.js  mỗi trang một file, tên khớp tên trang

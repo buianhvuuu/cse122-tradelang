@@ -57,10 +57,6 @@ h2 { font-size: 20px; font-weight: 700; }
 .profile-facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .modal summary { width: max-content; padding: 6px 0; color: var(--sea); font-weight: 600; cursor: pointer; }
 .modal details[open] summary { margin-bottom: 10px; }
-.guide { display: grid; gap: 16px; margin: 0; padding-left: 24px; }
-.guide li::marker { font-weight: 700; }
-.guide a { color: var(--sea); font-size: 17px; font-weight: 700; }
-.guide p { margin-top: 2px; }
 .modal, dialog.modal { border-radius: 24px; }
 .t th { background: none; }
 
@@ -347,6 +343,40 @@ label.give-row { cursor: pointer; }
 .given li { padding: 4px 12px; border-radius: 999px; background: var(--color-background); font-size: 14px; }
 .given li.on { background: var(--primary-soft); }
 
+/* ---------- Hướng dẫn sử dụng ---------- */
+.side-help { margin-top: auto; }
+.side-help + .logout { margin-top: 0; }
+.help { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; }
+.help-side { position: sticky; top: calc(var(--topbar-h) + 12px); max-height: calc(100vh - var(--topbar-h) - 24px); overflow-y: auto; overscroll-behavior: contain; padding: 14px; }
+.help-side nav { margin-top: 10px; }
+.help-side .hint:not(:empty) { margin: 8px 8px 0; }
+.help-side a { display: flex; gap: 10px; padding: 7px 8px; border-radius: 10px; color: var(--color-text); font-size: 14px; line-height: 1.4; text-decoration: none; }
+.help-side a .ico { width: 17px; height: 17px; margin-top: 1px; color: var(--color-text-muted); }
+.help-side a:hover { background: var(--color-background); }
+.help-side a[aria-current] { background: var(--primary-soft); font-weight: 650; }
+.help-side a[aria-current] .ico { color: var(--sea); }
+.help-list { display: grid; gap: 16px; }
+.help-sec { padding: 22px 24px; scroll-margin-top: calc(var(--topbar-h) + 12px); }
+.help-sec > h2 { display: flex; align-items: center; gap: 12px; }
+.help-sec > h2 .ico { width: 22px; height: 22px; color: var(--sea); }
+.help-sec > p { margin-top: 6px; color: var(--color-text-muted); }
+.help-sec ol { display: grid; gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; counter-reset: s; }
+.help-sec ol li { position: relative; padding-left: 40px; counter-increment: s; }
+.help-sec ol li::before { content: counter(s); position: absolute; left: 0; top: -1px; width: 26px; height: 26px; border-radius: 50%; background: var(--primary-soft); color: var(--sea); font-size: 14px; font-weight: 750; line-height: 26px; text-align: center; }
+.help-tips ul { display: grid; gap: 8px; margin: 8px 0 0; padding-left: 20px; }
+.help-tips { margin: 18px 0 0; padding: 14px 18px; border-radius: 14px; background: var(--color-background); font-size: 15px; }
+.help-tips li::marker { color: var(--color-warning); }
+.help-sec .btn { margin-top: 18px; }
+.help-sec details { border-top: 1px solid var(--color-border); }
+.help-sec details:first-of-type { margin-top: 12px; }
+.help-sec summary { padding: 12px 0; font-weight: 650; cursor: pointer; }
+.help-sec details p { padding: 0 0 14px 18px; }
+.help mark { padding: 0 2px; border-radius: 3px; background: #ffe08a; color: inherit; }
+
+@media (max-width: 1100px) {
+  .help { grid-template-columns: minmax(0, 1fr); }
+  .help-side { position: static; max-height: none; }
+}
 @media (max-width: 900px) {
   .class-pick { flex: 0 1 auto; margin-left: 0; }
   .class-pick > .ico { display: none; }
@@ -354,6 +384,7 @@ label.give-row { cursor: pointer; }
   .class-pick:not([hidden]) + .find-btn { margin-left: auto; }
 }
 @media (max-width: 640px) {
+  .help-sec { padding: 18px 16px; }
   .give-row { flex-wrap: wrap; }
   .task-row { grid-template-columns: minmax(0, 1fr) auto; }
   .task-row > div:first-child { grid-column: 1 / -1; }

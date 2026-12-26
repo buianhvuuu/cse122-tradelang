@@ -48,6 +48,8 @@ Các dòng 8-12 chưa vẽ trong Canva, làm thêm để học chạy đủ lu�
 | 9 | Lớp của tôi (làm thêm) | - | - | `teacher/classes.html` |
 | 10 | Một lớp: mã vào lớp, bài đã giao, sinh viên (làm thêm) | - | - | `teacher/class.html` |
 
+Mỗi vai trò có thêm trang Hướng dẫn sử dụng: `student/guide.html`, `teacher/guide.html`, `admin/guide.html`. Chữ nằm ở `js/guide-data.js`.
+
 Glossary là một trang có 3 tab nên dòng 3, 6, 7 cùng một file HTML.
 
 Các màn Giảng viên viết theo kiểu **HTML tĩnh**: toàn bộ khung (thanh trên, menu, bảng, biểu mẫu, hộp thoại `<dialog>`, 4 trạng thái) nằm sẵn trong file `.html`; JavaScript chỉ đổ dữ liệu vào các phần tử có `id` và nhân bản các `<template>`. Logic chung (kiểm tra đăng nhập, menu, 4 trạng thái, hộp thoại) ở `js/page.js`.
@@ -88,4 +90,4 @@ Cả 3 màn viết theo kiểu HTML tĩnh: khung trang và 4 khối `data-state`
 
 ## Tổng kết
 - Mockup Canva: 22 màn PC và 23 màn mobile.
-- Trang HTML chạy được: 27 file (Khách 3, đăng nhập và đăng ký 2, Sinh viên 11, Giảng viên 8, Quản trị viên 3).
+- Trang HTML chạy được: 30 file (Khách 3, đăng nhập và đăng ký 2, Sinh viên 12, Giảng viên 9, Quản trị viên 4).

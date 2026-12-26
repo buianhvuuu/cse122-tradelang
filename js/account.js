@@ -10,45 +10,19 @@
   if (!btn) return;
   var root = document.body.dataset.root || '', area = document.body.dataset.area;
 
-  // Hướng dẫn theo vai trò: [việc cần làm, giải thích, trang mở ra]
-  function guide(role) {
-    var pass = TL.passScore();
-    return {
-      student: [
-        ['Học bài', 'Bấm "Học tiếp" là vào đúng bài đang dở. Đi hết các bước trong bài thì bài được tính là đã học.', 'lessons'],
-        ['Ôn từ bằng flashcard', 'Con số cạnh mục Flashcard là số thẻ cần ôn hôm nay. Từ nào hay quên sẽ quay lại sớm hơn.', 'flashcards'],
-        ['Luyện hội thoại', 'Đóng vai người mua hoặc người bán. Chọn sai sẽ được giải thích vì sao.', 'dialog'],
-        ['Kiểm tra để lên level', 'Học hết bài của level rồi làm kiểm tra. Đạt từ ' + pass + '% thì level tiếp theo mở ra.', 'quiz'],
-        ['Tự luyện', 'Nằm trong mục Bài tập: đề tổng hợp có tính giờ, nghe, chép chính tả, đọc, viết. Nộp xong có lời giải và biết nên ôn gì trước.', 'practice'],
-        ['Nộp bài tập', 'Bài giảng viên giao nằm ở đây. Mỗi bài chỉ nộp được một lần, nên xem lại trước khi nộp.', 'assignments']
-      ],
-      teacher: [
-        ['Xem việc cần làm', 'Trang Tổng quan cho biết hôm nay có bài nào chờ chấm, sinh viên nào cần giúp.', 'overview'],
-        ['Soạn bài học', 'Viết văn bản mẫu, rồi bấm "Soạn phần luyện tập" để đặt tình huống và câu hỏi. Xuất bản rồi sinh viên mới thấy.', 'theory'],
-        ['Thêm thuật ngữ và hội thoại', 'Từ bạn thêm sẽ có trong flashcard và bài kiểm tra của sinh viên. Có sẵn danh sách trong Excel thì bấm "Nhập từ file CSV".', 'glossary'],
-        ['Giao và chấm bài tập', 'Tạo bài tập, giao cho lớp, rồi chấm điểm và gửi nhận xét. Con số cạnh menu là số bài chờ chấm.', 'assignments'],
-        ['Giao và chấm bài luyện', 'Ở tab Bài luyện: giao đề nghe, đọc, viết hoặc chép chính tả cho một lớp, đặt hạn, xem ai chưa làm. Máy chấm phần trắc nghiệm. Bạn chấm câu tự viết, có gợi ý câu đó đủ ý chưa.', 'practice'],
-        ['Xem lớp đang yếu chỗ nào', 'Chọn lớp ở thanh trên cùng. Có bảng điểm từng sinh viên để tải về, bấm tên một bạn để xem chi tiết hoặc gửi lời khen.', 'analytics']
-      ],
-      admin: [
-        ['Duyệt tài khoản mới', 'Con số cạnh mục Người dùng là số tài khoản đang chờ duyệt.', 'users'],
-        ['Xếp lớp', 'Đánh dấu các sinh viên rồi bấm "Xếp lớp" và chọn lớp giảng viên đã tạo. Lớp cần đổi giảng viên thì xem ở mục "Lớp học" cuối trang.', 'users'],
-        ['Khóa hoặc sửa tài khoản', 'Tìm theo tên, email hoặc lớp. Khi khóa hãy ghi lý do, người bị khóa sẽ đọc được lúc đăng nhập.', 'users'],
-        ['Đặt điểm đạt và đăng ký', 'Đổi điểm tối thiểu để lên level (đang là ' + pass + '%), mở hoặc đóng đăng ký tài khoản mới.', 'settings']
-      ]
-    }[role];
-  }
-
   // ---------- Menu ----------
   btn.insertAdjacentHTML('afterend',
     '<div class="account-menu" id="account-menu" hidden>' +
       '<button type="button" data-open="profile"><span class="ico i-users" aria-hidden="true"></span>Hồ sơ cá nhân</button>' +
       (area === 'student' ? '<button type="button" data-open="join"><span class="ico i-card" aria-hidden="true"></span>Lớp của tôi</button>' : '') +
-      '<button type="button" data-open="guide"><span class="ico i-lesson" aria-hidden="true"></span>Hướng dẫn sử dụng</button>' +
+      '<a href="' + root + area + '/guide.html"><span class="ico i-lesson" aria-hidden="true"></span>Hướng dẫn sử dụng</a>' +
       '<a href="' + root + 'login.html"><span class="ico i-swap" aria-hidden="true"></span>Đổi tài khoản</a>' +
       '<button type="button" data-act="logout"><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>' +
     '</div>');
   var menu = btn.nextElementSibling;
+  // Hướng dẫn cũng nằm ở cuối menu trái, để người mới thấy ngay mà không phải mở menu tài khoản
+  var out = document.querySelector('#sidebar .logout'), here = /\/guide\.html$/.test(location.pathname);
+  if (out) out.insertAdjacentHTML('beforebegin', '<a class="side-help' + (here ? ' on" aria-current="page' : '') + '" href="' + root + area + '/guide.html"><span class="ico i-lesson" aria-hidden="true"></span>Hướng dẫn</a>');
   btn.setAttribute('aria-controls', 'account-menu');
 
   function toggle(open) {
@@ -61,7 +35,7 @@
     if (!item) return;
     toggle(false);
     btn.focus(); // đóng hộp thoại thì trình duyệt trả con trỏ về đây
-    if (item.dataset.open === 'profile') openProfile(); else if (item.dataset.open === 'join') openJoin(); else openGuide();
+    if (item.dataset.open === 'profile') openProfile(); else openJoin();
   });
   document.addEventListener('click', function (e) {
     if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) toggle(false);
@@ -88,18 +62,6 @@
     dlg.innerHTML = html;
     if (!dlg.open) dlg.showModal();
     return dlg;
-  }
-
-  function openGuide() {
-    var role = TL.me.role;
-    var steps = guide(role).map(function (s) {
-      return '<li><a href="' + root + role + '/' + s[2] + '.html">' + TL.esc(s[0]) + '</a><p>' + TL.esc(s[1]) + '</p></li>';
-    }).join('');
-    dialog('dlg-guide',
-      '<h2 id="h-dlg-guide" tabindex="-1" autofocus>Hướng dẫn cho ' + TL.roleLabel(role).toLowerCase() + '</h2>' +
-      '<ol class="guide">' + steps + '</ol>' +
-      '<p class="muted">Cần giúp thêm thì viết cho ' + TL.esc(TL.db.settings.email) + '.</p>' +
-      '<div class="modal-actions"><button type="button" class="btn" data-close>Đóng</button></div>');
   }
 
   // ---------- Lớp của tôi (sinh viên): xem đang ở lớp nào, nhập mã để vào hoặc chuyển lớp ----------
