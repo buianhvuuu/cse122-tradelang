@@ -40,7 +40,7 @@ TL.page({
       var FEW = 5;
       var rows = classes.map(function (c) {
         var works = TL.pendingCount('', c.id), tries = TL.waitingTries(c.id).length, href = 'class.html?class=' + encodeURIComponent(c.id);
-        if (!TL.students(c.id).length) return { n: 0.5, text: c.name + ' chưa có sinh viên nào', cta: 'Mở lớp', href: href, kind: 'warn' };
+        if (!TL.students(c.id).length) return { n: 0.5, text: c.name + ' chưa có sinh viên nào', cta: 'Thêm sinh viên', href: href, kind: 'warn' };
         return { n: works + tries, text: c.name + ': ' + [works ? works + ' bài tập' : '', tries ? tries + ' bài luyện' : ''].filter(Boolean).join(' và ') + ' chờ chấm', cta: 'Mở lớp', href: href, kind: 'warn' };
       }).filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; });
       todos = rows.slice(0, FEW);
@@ -48,7 +48,7 @@ TL.page({
     }
     if (!one) classTodos();
     var pending = one ? TL.pendingCount() : 0;
-    if (one && !students) todos.push({ text: classes[0].name + ' chưa có sinh viên nào', cta: 'Mở lớp', href: 'class.html', kind: 'warn' });
+    if (one && !students) todos.push({ text: classes[0].name + ' chưa có sinh viên nào', cta: 'Thêm sinh viên', href: 'class.html', kind: 'warn' });
     if (pending > 0) todos.push({ text: pending + ' bài nộp đang chờ chấm', cta: 'Chấm ngay', href: 'assignments.html?pending=1', kind: 'warn' });
     var tries = one ? TL.waitingTries().length : 0;
     if (tries > 0) todos.push({ text: tries + ' bài tự luyện có phần viết chờ chấm', cta: 'Chấm ngay', href: 'practice.html?wait=1', kind: 'warn' });

@@ -84,7 +84,7 @@ js/pages/*.js  mỗi trang một file, tên khớp tên trang
 - Sinh viên: Tổng quan -> Bài học -> đi hết các bước của bài -> Kiểm tra từ vựng (đạt từ 70% thì mở level sau) -> Hội thoại (vai mua rồi đổi sang vai bán) -> Bài tập (tự lưu nháp, nộp).
 - Giảng viên: Glossary & hội thoại (thêm / sửa / xóa) -> Quản lý lý thuyết (chú thích thuật ngữ, Soạn phần luyện tập) -> Soạn & chấm bài tập (sinh viên vừa nộp sẽ hiện trong danh sách chấm; lưu điểm xong tự mở bài chờ kế tiếp).
 - Lớp học:
-  - Giảng viên tạo lớp ở "Lớp của tôi".
+  - Giảng viên tạo lớp ở "Lớp của tôi" rồi thêm sinh viên đã có tài khoản vào.
   - Một giảng viên dạy nhiều lớp và chỉ thấy lớp của mình. Chọn lớp ở thanh trên cùng thì mọi trang đổi theo, mỗi tab nhớ lớp riêng. `?class=<id>` mở trang ở đúng lớp đó.
   - Một sinh viên ở một lớp tại một thời điểm. Chuyển lớp thì điểm và bài đã nộp đi theo. Bài hết hạn trước ngày vào lớp không tính là nợ.
   - Một đề giao cho nhiều lớp, mỗi lớp một hạn. Đề dùng chung nên sửa câu hỏi là sửa cho mọi lớp.

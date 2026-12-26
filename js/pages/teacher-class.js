@@ -1,7 +1,7 @@
 /* Giảng viên: một lớp. Khung trang ở pages/teacher/class.html
    Lớp nào thì theo lớp đang chọn trên thanh trên (class.html?class=... chọn sẵn, xem js/page.js). */
 (function () {
-  var c, rep, S = { page: 1, size: 10, allWorks: false };
+  var c, rep, S = { page: 1, size: 10, allWorks: false, move: null };
   var FEW = 5; // số bài hiện sẵn, còn lại bấm "Xem tất cả"
   function $(id) { return document.getElementById(id); }
   function pct(v) { return v === null ? '—' : v + '%'; }
@@ -54,21 +54,25 @@
     $('s-tools').hidden = !rep.people.length;
     $('s-table').hidden = !list.length;
     $('s-none').hidden = list.length > 0;
-    $('s-none').textContent = rep.people.length ? 'Không có sinh viên nào khớp.' : 'Lớp chưa có ai. Quản trị viên xếp sinh viên vào lớp ở trang Người dùng.';
+    $('s-none').textContent = rep.people.length ? 'Không có sinh viên nào khớp.' : 'Lớp chưa có ai. Bấm "Thêm sinh viên" để đưa các bạn vào lớp.';
     S.page = Math.min(S.page, Math.max(1, Math.ceil(list.length / S.size)));
     TL.fillList($('s-body'), list.slice((S.page - 1) * S.size, S.page * S.size).map(function (x) {
       var locked = x.user.status !== 'active', why = locked ? 'Tài khoản đang bị khóa' : x.why.join(', ');
       var tr = TL.fromTemplate('tpl-student', { name: x.user.name, why: why, done: x.done + ' / ' + (x.done + x.missing), work: pct(x.workAvg), quiz: pct(x.quizAvg), last: TL.agoText(x.last) });
       tr.querySelector('a').href = 'analytics.html?student=' + encodeURIComponent(x.user.id);
       tr.querySelector('.why').hidden = !why;
+      var b = tr.querySelector('[data-move]');
+      b.dataset.move = x.user.id;
+      b.setAttribute('aria-label', 'Đổi lớp cho ' + x.user.name);
       return tr;
     }));
     $('s-pager').innerHTML = list.length > S.size ? TL.pager(list.length, S.page, S.size, 'sinh viên') : '';
   }
   ['s-q', 's-help'].forEach(function (id) { $(id).addEventListener('input', function () { S.page = 1; drawStudents(); }); });
   $('s-table').addEventListener('click', function (e) {
-    var p = e.target.closest('[data-page]');
+    var p = e.target.closest('[data-page]'), m = e.target.closest('[data-move]');
     if (p && !p.disabled) { S.page = Number(p.dataset.page); drawStudents(); }
+    if (m) openMove(m.dataset.move);
   });
 
   function draw() {
@@ -115,6 +119,73 @@
       } else c.ended = true;
       TL.commit().then(function (ok) { if (ok) { TL.pickClass(''); location.href = 'classes.html'; } });
     });
+  });
+
+  // ---------- Thêm sinh viên chưa có lớp ----------
+  var adding = {};
+  function drawAdd() {
+    var all = TL.noClass(), q = $('add-q').value, list = all.filter(function (u) { return !q.trim() || TL.matches(u.name + ' ' + u.email, q); });
+    var n = Object.keys(adding).length;
+    $('add-q').hidden = all.length < 8;
+    $('add-ok').disabled = !n;
+    $('add-ok').textContent = n ? 'Thêm ' + n + ' bạn vào lớp' : 'Thêm vào lớp';
+    if (!list.length) {
+      var p = document.createElement('p');
+      p.className = 'muted';
+      p.textContent = all.length ? 'Không có ai khớp.' : 'Không còn bạn nào chưa có lớp.';
+      TL.fillList($('add-list'), [p]);
+      return;
+    }
+    TL.fillList($('add-list'), list.map(function (u) {
+      var label = document.createElement('label'), box = document.createElement('input'), who = document.createElement('span'), name = document.createElement('strong'), mail = document.createElement('small');
+      label.className = 'give-row';
+      box.type = 'checkbox';
+      box.value = u.id;
+      box.checked = !!adding[u.id];
+      name.textContent = u.name;
+      mail.textContent = u.email;
+      who.className = 'cell-user';
+      who.append(name, mail);
+      label.append(box, who);
+      return label;
+    }));
+  }
+  $('btn-add').addEventListener('click', function () {
+    adding = {};
+    $('add-q').value = '';
+    drawAdd();
+    TL.openDialog('dlg-add');
+  });
+  $('add-q').addEventListener('input', drawAdd);
+  $('add-list').addEventListener('change', function (e) {
+    if (e.target.checked) adding[e.target.value] = 1; else delete adding[e.target.value];
+    var id = e.target.value;
+    drawAdd();
+    var again = $('add-list').querySelector('[value="' + id + '"]'); // vẽ lại danh sách thì trả con trỏ về đúng ô
+    if (again) again.focus();
+  });
+  $('form-add').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var ids = Object.keys(adding);
+    ids.forEach(function (id) { TL.setClass(TL.user(id), c.id); });
+    saved($('dlg-add'), 'Đã thêm ' + ids.length + ' sinh viên vào ' + c.name);
+  });
+
+  // ---------- Chuyển lớp, đưa ra khỏi lớp ----------
+  function openMove(id) {
+    var u = TL.user(id);
+    S.move = u;
+    $('h-move').textContent = u.name;
+    TL.fillList($('m-to'), TL.myClasses().filter(function (x) { return x !== c; }).map(function (x) { return new Option(x.name, x.id); }).concat(new Option('Không thuộc lớp nào', '')));
+    var wait = TL.mySubs(c.id).filter(function (s) { return s.userId === id && TL.isPending(s); }).length;
+    $('m-hint').textContent = 'Điểm và bài đã nộp đi theo sinh viên, không mất.' + (wait ? ' Bạn này còn ' + wait + ' bài chờ chấm, nên chấm trước khi đưa ra khỏi lớp.' : '');
+    TL.openDialog('dlg-move');
+  }
+  $('form-move').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var to = $('m-to').value;
+    TL.setClass(S.move, to);
+    saved($('dlg-move'), to ? 'Đã chuyển ' + S.move.name + ' sang ' + TL.classById(to).name : 'Đã đưa ' + S.move.name + ' ra khỏi lớp');
   });
 
   TL.page({

@@ -14,7 +14,7 @@
     var n = TL.students(c.id).length, next = nextDue(c);
     return {
       c: c, n: n, pending: TL.pendingCount('', c.id) + TL.waitingTries(c.id).length, help: TL.classReport(c.id).help.length,
-      next: !n ? 'Chưa có sinh viên.' : next ? 'Hạn gần nhất ' + TL.fmtDate(next.due) + ': ' + next.title : 'Không có bài nào đang mở.'
+      next: !n ? 'Chưa có sinh viên. Mở lớp để thêm.' : next ? 'Hạn gần nhất ' + TL.fmtDate(next.due) + ': ' + next.title : 'Không có bài nào đang mở.'
     };
   }
   function draw() {

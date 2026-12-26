@@ -53,6 +53,7 @@
         </div>
         <div class="page-actions">
           <button type="button" class="btn" id="btn-edit">Sửa lớp</button>
+          <button type="button" class="btn" id="btn-add">Thêm sinh viên</button>
         </div>
       </header>
 
@@ -98,7 +99,7 @@
           <div id="s-table">
             <div class="table-wrap">
               <table class="t t-cards">
-                <thead><tr><th scope="col">Sinh viên</th><th scope="col">Đã nộp</th><th scope="col">Bài tập</th><th scope="col">Kiểm tra</th><th scope="col">Học lần cuối</th></tr></thead>
+                <thead><tr><th scope="col">Sinh viên</th><th scope="col">Đã nộp</th><th scope="col">Bài tập</th><th scope="col">Kiểm tra</th><th scope="col">Học lần cuối</th><th scope="col"><span class="sr">Thao tác</span></th></tr></thead>
                 <tbody id="s-body"></tbody>
               </table>
             </div>
@@ -124,6 +125,7 @@
       <td data-label="Bài tập" data-f="work"></td>
       <td data-label="Kiểm tra" data-f="quiz"></td>
       <td data-label="Học lần cuối" data-f="last"></td>
+      <td data-label="Thao tác"><button type="button" class="link" data-move>Đổi lớp</button></td>
     </tr>
   </template>
 
@@ -147,6 +149,37 @@
       </div>
       <div class="edit-more">
         <button type="button" class="link bad" id="btn-end">Kết thúc lớp</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Thêm sinh viên đã có tài khoản mà chưa vào lớp nào -->
+  <dialog class="modal" id="dlg-add" aria-labelledby="h-add">
+    <form id="form-add" novalidate>
+      <div>
+        <h2 id="h-add">Thêm sinh viên</h2>
+        <p class="muted">Dưới đây là các bạn đã có tài khoản mà chưa vào lớp nào.</p>
+      </div>
+      <input id="add-q" type="search" placeholder="Tìm theo tên hoặc email" aria-label="Tìm sinh viên chưa có lớp">
+      <div class="give-list" id="add-list"></div>
+      <p class="err" role="alert" data-err></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close>Hủy</button>
+        <button type="submit" class="btn primary" id="add-ok">Thêm vào lớp</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Chuyển một sinh viên sang lớp khác hoặc đưa ra khỏi lớp -->
+  <dialog class="modal small" id="dlg-move" aria-labelledby="h-move">
+    <form id="form-move" novalidate>
+      <h2 id="h-move"></h2>
+      <div class="field"><label for="m-to">Chuyển sang</label><select id="m-to"></select></div>
+      <p class="hint" id="m-hint">Điểm và bài đã nộp đi theo sinh viên, không mất.</p>
+      <p class="err" role="alert" data-err></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close>Hủy</button>
+        <button type="submit" class="btn primary">Lưu</button>
       </div>
     </form>
   </dialog>

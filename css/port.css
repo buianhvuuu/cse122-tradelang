@@ -332,6 +332,8 @@ fieldset.card { border: 0; }
 .give-row { display: flex; align-items: center; gap: 14px; padding: 8px 12px; }
 .give-row + .give-row { border-top: 1px solid var(--color-border); }
 .give-row > label { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 40px; cursor: pointer; }
+label.give-row { cursor: pointer; }
+.give-list > p { padding: 14px; }
 .give-row input[type=checkbox], .give-top input[type=checkbox] { width: 20px; height: 20px; flex: none; accent-color: var(--sea); }
 .give-row input[type=date], .give-top input[type=date] { width: 160px; flex: none; font-weight: 400; }
 .given { display: flex; flex-wrap: wrap; gap: 6px; max-height: 108px; overflow-y: auto; margin: 0 0 14px; padding: 0; list-style: none; }

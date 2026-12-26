@@ -636,6 +636,9 @@
     var ids = cid ? [cid] : TL.scope().map(function (c) { return c.id; });
     return TL.db.users.filter(function (u) { return u.role === 'student' && ids.indexOf(u.classId) >= 0; });
   };
+  TL.noClass = function () { // sinh viên đang hoạt động mà chưa ở lớp nào
+    return TL.db.users.filter(function (u) { return u.role === 'student' && u.status === 'active' && !TL.classOf(u.id); });
+  };
   // Vào lớp, chuyển lớp, rời lớp (id rỗng). Điểm và bài đã nộp gắn với sinh viên nên không mất.
   TL.setClass = function (u, id) {
     if (id) { u.classId = id; u.joined = TL.today(); } else { delete u.classId; delete u.joined; }
