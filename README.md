@@ -92,6 +92,3 @@ node tools/test-practice.js   # đề tự luyện và cách chấm
 | Nguyễn Đình Trọng | trongngdinh-cpu | Giảng viên, trưởng nhóm |
 
 Cách làm việc: mỗi việc một nhánh riêng, mở pull request vào `dev`; bản ổn định mới đưa từ `dev` sang `main`.
-
-## Sử dụng AI
-Nhóm có dùng trợ lý AI Claude (Anthropic). Phần lớn mã của bản hiện tại được viết với Claude; thành viên nhóm quyết định tính năng, cách trình bày, cách dạy kiến thức và tự dùng thử để góp ý sửa.
