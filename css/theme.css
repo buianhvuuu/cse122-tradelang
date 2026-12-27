@@ -153,6 +153,8 @@ dialog.finder::backdrop { background: rgba(16, 30, 33, .45); }
 .plan span { width: 100%; padding-top: 4px; border-top: 1px solid var(--color-border); text-align: center; }
 .hard-list { margin-top: 8px; }
 .hard-list li { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.hard-list li > span { min-width: 0; overflow-wrap: anywhere; } /* từ quá dài thì xuống dòng, không tràn */
+.hard-list li > .say, .hard-list li > :last-child { flex: none; }
 .hard-list li > :last-child { margin-left: auto; white-space: nowrap; }
 .fc-added { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin: 0 0 12px; }
 
