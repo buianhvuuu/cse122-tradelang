@@ -60,6 +60,31 @@
     $('end').hidden = name !== 'study';
   }
 
+  // ---------- Thẻ của tôi ----------
+  function myCards() {
+    return TL.progress(user.id).myCards || [];
+  }
+  // Trả về câu báo lỗi, hợp lệ thì trả về chuỗi rỗng
+  function checkCard(en, vi) {
+    if (!en || !vi) return 'Hãy nhập cả từ tiếng Anh và nghĩa.';
+    var key = en.toLowerCase();
+    var same = function (t) { return t.en.toLowerCase() === key; };
+    if (myCards().some(same)) return 'Bạn đã tạo thẻ cho từ này rồi.';
+    if (TL.db.terms.some(same)) return 'Từ này đã có trong hệ thống.';
+    return '';
+  }
+  function addCard(en, vi, ex) {
+    var p = TL.progress(user.id), f = $('my-form');
+    if (!p.myCards) p.myCards = [];
+    p.myCards.unshift({ id: TL.nextId('my-'), en: en, vi: vi, ex: ex, pos: '' });
+    TL.commit(f).then(function (ok) {
+      if (!ok) return;
+      f.reset();
+      TL.toast('Đã thêm thẻ', 'ok');
+      home();
+    });
+  }
+
   // ---------- a) Màn chọn bộ thẻ ----------
   function home() {
     run = null;
@@ -284,6 +309,14 @@
     home();
   });
   form.addEventListener('submit', function (e) { e.preventDefault(); });
+  $('my-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target;
+    var en = f.elements.en.value.trim(), vi = f.elements.vi.value.trim(), ex = f.elements.ex.value.trim();
+    var error = checkCard(en, vi);
+    f.querySelector('[data-err]').textContent = error;
+    if (!error) addCard(en, vi, ex);
+  });
   $('go').addEventListener('click', function () { start(); });
   $('hard-go').addEventListener('click', function () { start(hardTerms().map(function (t) { return t.id; })); });
   $('end').addEventListener('click', finish);

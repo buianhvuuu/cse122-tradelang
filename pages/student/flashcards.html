@@ -137,6 +137,17 @@
               <ul class="plain-list hard-list" id="hard-list"></ul>
             </section>
           </div>
+
+          <section class="card" aria-labelledby="my-title">
+            <h2 class="h3" id="my-title">Thẻ của tôi</h2>
+            <form class="stack tight mt-s" id="my-form" novalidate>
+                <div class="field"><label for="my-en">Từ tiếng Anh</label><input id="my-en" name="en" type="text" autocomplete="off"></div>
+                <div class="field"><label for="my-vi">Nghĩa tiếng Việt</label><input id="my-vi" name="vi" type="text" autocomplete="off"></div>
+                <div class="field"><label for="my-ex">Câu ví dụ (không bắt buộc)</label><input id="my-ex" name="ex" type="text" autocomplete="off"></div>
+              <p class="err" role="alert" data-err></p>
+              <div><button type="submit" class="btn primary">Thêm thẻ</button></div>
+            </form>
+          </section>
         </div>
 
         <!-- b) Đang học -->
