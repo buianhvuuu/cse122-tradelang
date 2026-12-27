@@ -503,9 +503,12 @@
       // ?grade=<id bài nộp>: từ Tổng quan mở thẳng bài đó. ?pending=1: mở đề có nhiều bài chờ chấm nhất
       var params = new URLSearchParams(location.search);
       var sub = db.submissions.filter(function (s) { return s.id === params.get('grade'); })[0];
-      // Mở sẵn bài đầu tiên của lớp đang xem, lớp chưa có bài thì đề đầu tiên. ?id=: từ ô tìm nhanh, trang một lớp
+      // Mở sẵn bài đang có người chờ chấm, không có thì bài đầu tiên của lớp đang xem, lớp chưa có bài thì đề đầu tiên.
+      // ?id=: từ ô tìm nhanh, trang một lớp
       var works = TL.myWorks(), cid = TL.classPicked(), asked = TL.assignment(params.get('id'));
-      var start = (asked && works.indexOf(asked) >= 0 && asked) || works.filter(function (a) { return !cid || a.classes[cid]; })[0] || works[0];
+      var here = works.filter(function (a) { return !cid || a.classes[cid]; });
+      var waiting = here.filter(function (a) { return TL.pendingCount(a.id); })[0];
+      var start = (asked && works.indexOf(asked) >= 0 && asked) || waiting || here[0] || works[0];
       if (sub && works.indexOf(TL.assignment(sub.assignmentId)) >= 0) start = TL.assignment(sub.assignmentId);
       else if (params.get('pending') === '1') {
         S.onlyPending = true;
