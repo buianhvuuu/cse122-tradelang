@@ -246,10 +246,13 @@
   function maxGiven(a) {
     return subsOf(a).reduce(function (m, s) { return isPending(s) ? m : Math.max(m, s.score); }, 0);
   }
-  // Đề đổi thì phần chấm tự động của các bài đã nộp phải tính lại
+  // Đề đổi thì tính lại các bài đã nộp, kể cả bài đã chấm. Trả về số bài đã chấm bị đổi điểm
   function rescore(a) {
-    subsOf(a).forEach(function (s) { if (s.answers) s.auto = TL.autoScore(a, s.answers); });
+    var total = TL.totalPoints(a), hand = {};
+    a.questions.forEach(function (q) { if (q.kind === 'manual') hand[q.id] = q.points; });
+    return subsOf(a).filter(function (s) { return s.answers && TL.remark(s, TL.autoScore(a, s.answers), total, hand); }).length;
   }
+  function remarked(n) { return n ? '. Đã tính lại điểm ' + n + ' bài đã chấm' : ''; }
 
   // Những chỗ đang lưu câu trả lời của sinh viên cho đề này: bài đã nộp và bản nháp đang làm dở
   function answerSheets(a, qid) {
@@ -324,12 +327,12 @@
     var lost = old ? keepAnswers(a, old, q) : '';
     if (lost) return TL.dialogError(dlg, lost);
     if (old) a.questions[qIndex] = q; else a.questions.push(q);
-    rescore(a);
+    var changed = rescore(a);
     a.updated = TL.today();
     TL.commit(dlg).then(function (ok) {
       if (!ok) return;
       dlg.close();
-      TL.toast('Đã lưu câu hỏi', 'ok');
+      TL.toast('Đã lưu câu hỏi' + remarked(changed), 'ok');
       drawQuestions(); drawGrading(); // tổng điểm đổi thì cột Điểm cũng đổi
     });
   });
@@ -435,8 +438,12 @@
       }
       TL.confirm({ title: 'Xóa câu hỏi ' + (i + 1) + '?', message: 'Câu hỏi sẽ bị xóa khỏi đề.' + (n ? ' Đề đã có ' + n + ' bài nộp, tổng điểm sẽ thay đổi.' : ''), ok: 'Xóa', danger: true }).then(function (yes) {
         if (!yes) return;
-        a.questions.splice(i, 1); rescore(a);
-        TL.commit().then(function () { drawQuestions(); drawGrading(); });
+        a.questions.splice(i, 1);
+        var changed = rescore(a);
+        TL.commit().then(function (ok) {
+          drawQuestions(); drawGrading();
+          if (ok) TL.toast('Đã xóa câu hỏi' + remarked(changed), 'ok');
+        });
       });
     }
   });

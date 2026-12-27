@@ -3,7 +3,7 @@ const { describe, it } = require('node:test');
 const assert = require('node:assert');
 global.window = global; global.TL = {};
 require('../js/questions.js');
-const { remapOptions, pickLine } = global.TL;
+const { remapOptions, pickLine, remark } = global.TL;
 
 describe('remapOptions', () => {
   const old = ['A', 'B', 'C'];
@@ -25,4 +25,24 @@ describe('pickLine', () => {
     it('từ chối ' + name, () => assert.strictEqual(pickLine('Một\n\nHai', line).answer, -1));
   }
   it('ô đáp án rỗng', () => assert.deepStrictEqual(pickLine('', 1), { options: [], answer: -1 }));
+});
+
+describe('remark', () => {
+  const sub = (o) => Object.assign({ auto: 4, score: 5.5, given: { m: 1.5 } }, o);
+  const run = (s, auto, total, hand) => [remark(s, auto, total, hand), s.score, s.auto, s.given];
+  it('đổi đáp án đúng: điểm đi theo, giữ điểm tự luận', () => assert.deepStrictEqual(run(sub(), 2, 6, { m: 2 }), [true, 3.5, 2, { m: 1.5 }]));
+  it('đề không đổi: không báo thay đổi', () => assert.deepStrictEqual(run(sub(), 4, 6, { m: 2 }), [false, 5.5, 4, { m: 1.5 }]));
+  it('giữ phần giảng viên chỉnh tay', () => assert.strictEqual(run(sub({ score: 6 }), 2, 6, { m: 2 })[1], 4));
+  it('xóa câu tự luận: bớt đúng điểm đã cho', () => assert.deepStrictEqual(run(sub(), 4, 4, {}), [true, 4, 4, {}]));
+  it('giảm điểm câu tự luận: điểm đã cho không vượt mức mới', () => assert.deepStrictEqual(run(sub(), 4, 5, { m: 1 }), [true, 5, 4, { m: 1 }]));
+  it('không vượt tổng điểm, không âm', () => {
+    assert.strictEqual(run(sub(), 6, 6, { m: 2 })[1], 6);
+    assert.strictEqual(run(sub({ score: 1, given: {} }), 0, 6, {})[1], 0);
+  });
+  it('bài chờ chấm: chỉ cập nhật phần máy', () => assert.deepStrictEqual(run(sub({ score: null, given: undefined }), 2, 6, { m: 2 }), [false, null, 2, undefined]));
+  it('dữ liệu cũ thiếu auto: không đoán, giữ nguyên điểm', () => {
+    const s = { score: 3 };
+    assert.strictEqual(remark(s, 2, 6, {}), false);
+    assert.deepStrictEqual(s, { score: 3, auto: 2 });
+  });
 });
