@@ -24,17 +24,23 @@
     if (window.innerWidth <= 1100) $(TL.pendingCount(S.aid) ? 'h-grade' : 'h-editor').scrollIntoView({ block: 'start' });
   }
 
+  var NEW_TITLE = 'Bài tập mới';
   function newAssignment() {
-    var a = { id: TL.nextId('a-'), title: 'Bài tập mới', topic: db.topics[0].id, type: 'vocab', level: 1,
+    // Bấm "Tạo bài tập mới" nhiều lần thì dùng lại bản nháp còn trống, khỏi đẻ ra một loạt bản giống nhau
+    var blank = TL.myWorks().filter(function (x) {
+      return x.title === NEW_TITLE && !x.questions.length && !Object.keys(x.classes).length;
+    })[0];
+    if (blank) return openNew(blank, 'Bạn còn một bản nháp trống, dùng luôn bản này');
+    var a = { id: TL.nextId('a-'), title: NEW_TITLE, topic: db.topics[0].id, type: 'vocab', level: 1,
       owner: TL.me.id, classes: {}, questions: [], updated: TL.today() };
     db.assignments.push(a);
     TL.commit().then(function (ok) { if (ok) openNew(a); });
   }
-  function openNew(a) {
+  function openNew(a, msg) {
     S.aid = a.id; S.gid = null; S.page = 1; S.q = '';
     TL.showState('success');
     draw();
-    TL.toast('Đã tạo bài tập mới. Thêm câu hỏi rồi bấm Giao bài', 'ok');
+    TL.toast(msg || 'Đã tạo bài tập mới. Thêm câu hỏi rồi bấm Giao bài', 'ok');
     $('a-title').focus();
     $('a-title').select(); // gõ là thay luôn chữ "Bài tập mới"
   }
