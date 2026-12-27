@@ -2,7 +2,7 @@
    Lật thẻ (hoặc gõ từ) -> chọn 1 trong 4 mức nhớ; mỗi nút hiện thời gian sẽ ôn lại thẻ này.
    Khung 3 màn con (chọn bộ thẻ / đang học / tổng kết) viết sẵn trong pages/student/flashcards.html */
 (function () {
-  var S = { topic: '', level: '', mode: 'due', type: 'type' };  // type: 'type' = gõ từ, 'flip' = lật thẻ
+  var S = { deck: '', topic: '', level: '', mode: 'due', type: 'type' };  // type: 'type' = gõ từ, 'flip' = lật thẻ
   var user, run = null; // run: trạng thái 1 lượt học
   var $ = function (id) { return document.getElementById(id); };
   var form = $('setup-form');
@@ -21,7 +21,8 @@
     });
   }
   function pool() { // thẻ tự tạo đứng trước để được học ngay
-    if (S.topic || S.level) return systemCards(); // thẻ tự tạo không có chủ đề, level
+    if (S.deck === 'mine') return myCards();
+    if (S.deck === 'system' || S.topic || S.level) return systemCards(); // thẻ tự tạo không có chủ đề, level
     return myCards().concat(systemCards());
   }
   function counts(list) {
@@ -328,6 +329,7 @@
 
   // ---------- Sự kiện (gắn 1 lần) ----------
   form.addEventListener('change', function () {
+    S.deck = form.elements.deck.value;
     S.topic = form.elements.topic.value;
     S.level = form.elements.level.value;
     S.mode = form.elements.mode.value;
