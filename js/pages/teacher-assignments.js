@@ -276,9 +276,16 @@
     $('q-items').value = (q.items || []).join('\n');
     $('q-hint').value = q.hint || '';
     showKindFields(q.kind);
+    showRight();
     TL.openDialog('dlg-question');
   }
   $('q-kind').addEventListener('change', function () { showKindFields(this.value); });
+  // Chọn đáp án bằng số dòng thì dễ nhầm, nên đọc lại luôn chữ của đáp án đang chọn
+  function showRight() {
+    var p = TL.pickLine($('q-options').value, $('q-answer').value);
+    $('q-right').textContent = p.answer >= 0 ? 'Sinh viên chọn đúng khi chọn: ' + p.options[p.answer] : p.options.length ? 'Dòng này chưa có đáp án.' : '';
+  }
+  ['q-options', 'q-answer'].forEach(function (id) { $(id).addEventListener('input', showRight); });
 
   $('form-question').addEventListener('submit', function (e) {
     e.preventDefault();

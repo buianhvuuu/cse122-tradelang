@@ -230,8 +230,9 @@
         </div>
         <div class="field field-160">
           <label for="q-answer">Đáp án đúng là dòng số</label>
-          <input id="q-answer" type="number" min="1">
+          <input id="q-answer" type="number" min="1" aria-describedby="q-right">
         </div>
+        <p class="hint m0" id="q-right" aria-live="polite"></p>
       </fieldset>
       <fieldset class="plain-fieldset" data-kind="fill" hidden>
         <legend class="sr">Đáp án điền từ</legend>
