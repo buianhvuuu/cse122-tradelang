@@ -147,6 +147,8 @@
               <p class="err" role="alert" data-err></p>
               <div><button type="submit" class="btn primary">Thêm thẻ</button></div>
             </form>
+            <p class="muted small" id="my-empty">Bạn chưa tạo thẻ nào.</p>
+            <ul class="plain-list hard-list" id="my-list"></ul>
           </section>
         </div>
 
@@ -222,6 +224,10 @@
       <!-- Mẫu 1 ngày trong lịch ôn -->
       <template id="tpl-day">
         <li><b data-f="n"></b><i aria-hidden="true"></i><span data-f="day"></span></li>
+      </template>
+      <!-- Mẫu 1 thẻ tự tạo -->
+      <template id="tpl-my">
+        <li><button type="button" class="say" data-say aria-label="Nghe phát âm"><span class="ico i-sound" aria-hidden="true"></span></button><span><strong data-f="en"></strong> <span class="muted" data-f="vi"></span></span><button type="button" class="btn sm" data-del>Xóa</button></li>
       </template>
       <!-- Mẫu 1 từ khó -->
       <template id="tpl-hard">

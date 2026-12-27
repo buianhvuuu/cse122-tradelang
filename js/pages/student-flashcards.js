@@ -85,6 +85,17 @@
     });
   }
 
+  function drawMyCards() {
+    var list = myCards();
+    $('my-empty').hidden = list.length > 0;
+    TL.fillList($('my-list'), list.map(function (c) {
+      var li = TL.fromTemplate('tpl-my', { en: c.en, vi: c.vi });
+      li.querySelector('[data-say]').dataset.say = c.en;
+      li.querySelector('[data-del]').dataset.del = c.id;
+      return li;
+    }));
+  }
+
   // ---------- a) Màn chọn bộ thẻ ----------
   function home() {
     run = null;
@@ -110,6 +121,7 @@
     $('opts-now').textContent = [pick('topic'), S.level ? pick('level') : '', pick('type'), set.perDay + ' thẻ mới mỗi ngày'].filter(Boolean).join(' · ');
     drawPlan(list);
     drawHard();
+    drawMyCards();
   }
 
   // Lịch ôn: mỗi ngày 1 cột, có ghi số nên không cần trục
