@@ -49,7 +49,7 @@
   // Đang xem một lớp thì tách hai nhóm: bài của lớp này, và các đề chưa giao cho lớp
   function item(a) {
     var all = TL.students().filter(function (u) { return TL.dueOf(a, u.id); }).length, given = Object.keys(a.classes).length;
-    var li = TL.fromTemplate('tpl-assign', { title: a.title, count: TL.givenClasses(a).length ? TL.whoSubmitted(a.id).yes.length + '/' + all : '' });
+    var li = TL.fromTemplate('tpl-assign', { title: a.title, count: TL.givenClasses(a).length ? TL.whoSubmitted(a.id).yes.length + '/' + all + ' nộp' : '' });
     var btn = li.querySelector('button');
     btn.dataset.id = a.id;
     if (a.id === S.aid) btn.setAttribute('aria-current', 'true');

@@ -428,6 +428,7 @@ dialog.modal::backdrop { background: rgba(16, 30, 33, .5); }
 .assign-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; }
 .assign-item:hover { background: var(--color-background); }
 .assign-item[aria-current="true"] { background: var(--primary-soft); color: var(--color-primary); font-weight: 700; }
+.assign-item > .small { white-space: nowrap; } /* "113/123 nộp" nằm một dòng */
 /* ---------- Quản trị viên (Canva trang 17-22) ---------- */
 .desk-only { display: block; }
 .mob-only, ul.mob-only { display: none; }
