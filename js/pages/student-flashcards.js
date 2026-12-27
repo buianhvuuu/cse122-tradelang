@@ -96,6 +96,16 @@
     }));
   }
 
+  // Xóa thẻ và lịch ôn của thẻ đó
+  function removeCard(id) {
+    TL.confirm({ title: 'Xóa thẻ này?', message: 'Thẻ và lịch ôn của thẻ sẽ bị xóa.', ok: 'Xóa', danger: true }).then(function (yes) {
+      if (!yes) return;
+      TL.progress(user.id).myCards = myCards().filter(function (c) { return c.id !== id; });
+      delete TL.fc.store(user.id)[id];
+      TL.commit().then(function () { home(); });
+    });
+  }
+
   // ---------- a) Màn chọn bộ thẻ ----------
   function home() {
     run = null;
@@ -328,6 +338,10 @@
     var error = checkCard(en, vi);
     f.querySelector('[data-err]').textContent = error;
     if (!error) addCard(en, vi, ex);
+  });
+  $('my-list').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-del]');
+    if (btn) removeCard(btn.dataset.del);
   });
   $('go').addEventListener('click', function () { start(); });
   $('hard-go').addEventListener('click', function () { start(hardTerms().map(function (t) { return t.id; })); });
