@@ -9,20 +9,22 @@
   var btn = document.querySelector('[data-act="account"]');
   if (!btn) return;
   var root = document.body.dataset.root || '', area = document.body.dataset.area;
+  // Trang Khách không có hướng dẫn riêng: người đã đăng nhập thì mở hướng dẫn theo vai trò của họ
+  var role = area === 'guest' ? ((TL.session && TL.session()) || {}).role : area;
 
   // ---------- Menu ----------
   btn.insertAdjacentHTML('afterend',
     '<div class="account-menu" id="account-menu" hidden>' +
       '<button type="button" data-open="profile"><span class="ico i-users" aria-hidden="true"></span>Hồ sơ cá nhân</button>' +
       (area === 'student' ? '<button type="button" data-open="join"><span class="ico i-card" aria-hidden="true"></span>Lớp của tôi</button>' : '') +
-      '<a href="' + root + area + '/guide.html"><span class="ico i-lesson" aria-hidden="true"></span>Hướng dẫn sử dụng</a>' +
+      (role ? '<a href="' + root + role + '/guide.html"><span class="ico i-lesson" aria-hidden="true"></span>Hướng dẫn sử dụng</a>' : '') +
       '<a href="' + root + 'login.html"><span class="ico i-swap" aria-hidden="true"></span>Đổi tài khoản</a>' +
       '<button type="button" data-act="logout"><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>' +
     '</div>');
   var menu = btn.nextElementSibling;
   // Hướng dẫn cũng nằm ở cuối menu trái, để người mới thấy ngay mà không phải mở menu tài khoản
   var out = document.querySelector('#sidebar .logout'), here = /\/guide\.html$/.test(location.pathname);
-  if (out) out.insertAdjacentHTML('beforebegin', '<a class="side-help' + (here ? ' on" aria-current="page' : '') + '" href="' + root + area + '/guide.html"><span class="ico i-lesson" aria-hidden="true"></span>Hướng dẫn</a>');
+  if (out && role) out.insertAdjacentHTML('beforebegin', '<a class="side-help' + (here ? ' on" aria-current="page' : '') + '" href="' + root + role + '/guide.html"><span class="ico i-lesson" aria-hidden="true"></span>Hướng dẫn</a>');
   btn.setAttribute('aria-controls', 'account-menu');
 
   function toggle(open) {
