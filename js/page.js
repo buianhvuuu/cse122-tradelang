@@ -325,6 +325,11 @@
     if (e.target.tagName === 'DIALOG' && e.target.hasAttribute('data-keep')) e.preventDefault();
   }, true);
 
+  // Chrome vẫn đóng hộp data-keep nếu bấm Esc liên tiếp, nên chặn ngay từ phím bấm
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && e.target.closest && e.target.closest('dialog[data-keep]')) e.preventDefault();
+  });
+
   // Hộp chấm bài: đã gõ điểm hay nhận xét mà bấm nút đóng thì nhắc một lần, bấm lần nữa mới bỏ.
   // Trả về hàm xóa trạng thái, gọi khi đổi sang bài khác mà hộp thoại vẫn mở.
   TL.guardClose = function (dlg) {
