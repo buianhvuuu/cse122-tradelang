@@ -238,7 +238,8 @@ a.card.card-link:hover { border-color: #7db7b8; }
 /* ---------- Màn hẹp ---------- */
 @media (max-width: 900px) {
   .find-btn { width: 38px; height: 38px; margin-left: auto; padding: 0; justify-content: center; background: #fff; }
-  .find-btn .find-text, .find-btn kbd { display: none; }
+  .find-btn kbd { display: none; }
+  .find-btn .find-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* ẩn chữ nhưng trình đọc màn hình vẫn đọc được tên nút */
   .find-btn .ico { width: 18px; height: 18px; }
   .find-btn + .topbar-right { margin-left: 0; }
   .finder-foot, .keys-hint { display: none; }
@@ -267,7 +268,7 @@ a.card.card-link:hover { border-color: #7db7b8; }
 }
 @media (max-width: 360px) {
   .topbar { gap: 8px; }
-  .topbar .brand-name { display: none; }
+  .topbar .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .page-actions { max-width: 100%; }
   .page-actions select { width: 100%; }
 }
