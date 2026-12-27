@@ -99,6 +99,7 @@
     f.querySelector('[data-editing]').textContent = isNew ? '' : 'Đang sửa: ' + (d.en ? TL.cap(d.en) : d.title || d.name);
     f.querySelector('[data-editing]').hidden = isNew;
     f.querySelector('[data-delete-box]').hidden = isNew;
+    f.querySelector('button[type="submit"]').textContent = isNew ? 'Thêm ' + noun : 'Lưu thay đổi';
     f.querySelector('[data-delete]').textContent = 'Xóa ' + noun + ' này';
     f.querySelector('[data-err]').textContent = '';
     $('t-more').hidden = !(isNew && S.tab === 'terms');
