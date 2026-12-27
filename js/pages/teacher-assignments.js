@@ -315,7 +315,8 @@
       if (!q.answer) return TL.dialogError(dlg, 'Nhập đáp án đúng.');
     }
     if (q.kind === 'manual') {
-      q.items = $('q-items').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      var items = $('q-items').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      if (items.length) q.items = items; // để danh sách rỗng thì sinh viên chỉ được ô một dòng thay vì ô viết bài
       q.hint = $('q-hint').value.trim();
     }
     var newTotal = TL.totalPoints(a) - (old ? Number(old.points) : 0) + q.points, max = maxGiven(a);
