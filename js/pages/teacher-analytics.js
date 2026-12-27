@@ -167,7 +167,17 @@
 
   TL.page({
     // Chưa có bài kiểm tra hay bài tập nào có điểm thì chưa phân tích được. Mở hồ sơ một người thì vẫn xem được
-    isEmpty: function () { rep = TL.classReport(); return rep.avg === null && !TL.query('student'); },
+    isEmpty: function () {
+      rep = TL.classReport();
+      // Chưa có sinh viên thì việc cần làm là thêm người, không phải đi chấm bài
+      if (!rep.people.length) {
+        var one = TL.classPicked(), has = TL.myClasses().length;
+        $('empty-text').textContent = !has ? 'Bạn chưa có lớp nào. Tạo lớp rồi mời sinh viên vào.' : 'Chưa có sinh viên nào. Gửi mã lớp hoặc thêm sinh viên trước, rồi giao bài.';
+        $('empty-cta').textContent = !has ? 'Tạo lớp' : one ? 'Lấy mã vào lớp' : 'Xem các lớp của tôi';
+        $('empty-cta').href = !has ? 'classes.html?new=1' : one ? 'class.html' : 'classes.html';
+      }
+      return rep.avg === null && !TL.query('student');
+    },
 
     render: function () {
       $('st-avg').textContent = pctText(rep.avg);
