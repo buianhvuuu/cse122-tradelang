@@ -130,14 +130,14 @@
     $('c-mature').textContent = c.mature;
     var cards = TL.fc.store(user.id), set = TL.fc.settings(user.id);
     var fresh = q.filter(function (id) { return !cards[id]; }).length, old = q.length - fresh;
-    $('go-title').textContent = q.length ? 'Hôm nay ôn ' + q.length + ' thẻ' : list.length ? 'Hôm nay xong rồi' : 'Bộ này chưa có thuật ngữ';
+    $('go-title').textContent = q.length ? 'Hôm nay ôn ' + q.length + ' thẻ' : list.length ? 'Hôm nay xong rồi' : mine ? 'Bạn chưa có thẻ nào' : 'Bộ này chưa có thuật ngữ';
     $('go').disabled = !q.length;
     $('go').hidden = !q.length;
     $('setup-tip').textContent = q.length
       ? [old ? old + (S.mode === 'due' ? ' thẻ đến hạn' : ' thẻ đã học') : '', fresh ? fresh + ' thẻ mới' : ''].filter(Boolean).join(' và ')
       : list.length
         ? (c.new ? 'Bạn đã học đủ ' + set.perDay + ' thẻ mới của ngày. ' : '') + (nd ? 'Thẻ kế tiếp đến hạn sau ' + TL.fc.fmt(nd) + '.' : '')
-        : 'Chọn chủ đề hoặc level khác trong phần Tùy chọn.';
+        : mine ? 'Thêm thẻ ở mục "Thẻ của tôi" bên dưới.' : 'Chọn chủ đề hoặc level khác trong phần Tùy chọn.';
     var pick = function (name) { return form.elements[name].selectedOptions[0].textContent; };
     $('opts-now').textContent = [mine ? pick('deck') : pick('topic'), S.level && !mine ? pick('level') : '', pick('type'), set.perDay + ' thẻ mới mỗi ngày'].filter(Boolean).join(' · ');
     drawPlan(list);
