@@ -122,6 +122,8 @@
     $('fc-sub').textContent = 'Lật thẻ, tự chấm mức nhớ. Thẻ khó sẽ quay lại sớm, thẻ dễ ôn thưa dần.';
     var list = pool(), c = counts(list), q = buildQueue(), nd = nextDue(list);
     $('pool-n').textContent = list.length;
+    var mine = S.deck === 'mine', hasOwn = list.some(function (t) { return !t.topic; });
+    $('pool-note').textContent = mine ? 'Chỉ gồm thẻ bạn tự tạo' : hasOwn ? 'Gồm thẻ bạn tự tạo và thuật ngữ ở level đã mở khóa' : 'Chỉ gồm thuật ngữ ở level đã mở khóa';
     $('c-new').textContent = c.new;
     $('c-due').textContent = c.due;
     $('c-learning').textContent = c.learning;
@@ -137,7 +139,7 @@
         ? (c.new ? 'Bạn đã học đủ ' + set.perDay + ' thẻ mới của ngày. ' : '') + (nd ? 'Thẻ kế tiếp đến hạn sau ' + TL.fc.fmt(nd) + '.' : '')
         : 'Chọn chủ đề hoặc level khác trong phần Tùy chọn.';
     var pick = function (name) { return form.elements[name].selectedOptions[0].textContent; };
-    $('opts-now').textContent = [pick('topic'), S.level ? pick('level') : '', pick('type'), set.perDay + ' thẻ mới mỗi ngày'].filter(Boolean).join(' · ');
+    $('opts-now').textContent = [mine ? pick('deck') : pick('topic'), S.level && !mine ? pick('level') : '', pick('type'), set.perDay + ' thẻ mới mỗi ngày'].filter(Boolean).join(' · ');
     drawPlan(list);
     drawHard();
     drawMyCards();
