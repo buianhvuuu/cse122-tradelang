@@ -129,6 +129,11 @@
     document.querySelectorAll('[data-user-short]').forEach(function (el) { el.textContent = user.name.split(' ').slice(-2).join(' '); });
     document.querySelectorAll('[data-user-initials]').forEach(function (el) { el.textContent = TL.initials(user); });
     document.querySelectorAll('[data-user-role]').forEach(function (el) { el.textContent = TL.roleLabel(user.role); });
+    // Tên đọc lên của nút lấy từ chữ bên trong (tên, vai trò, "tài khoản"), để khớp với chữ đang thấy trên nút
+    document.querySelectorAll('[data-act="account"]').forEach(function (el) {
+      el.removeAttribute('aria-label');
+      if (!el.querySelector('.sr')) el.insertAdjacentHTML('beforeend', '<span class="sr">, tài khoản</span>');
+    });
   };
 
   function bindLayout(user, root) {
