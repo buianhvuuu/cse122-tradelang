@@ -11,6 +11,7 @@
 
   function $(id) { return document.getElementById(id); }
   function current() { return TL.assignment(S.aid); }
+  var freshGrade = TL.guardClose($('dlg-grade'));
   var isPending = TL.isPending;
   function subsOf(a) {
     return db.submissions.filter(function (s) { return s.assignmentId === a.id; })
@@ -443,6 +444,7 @@
 
   function openGrade(id) {
     S.gid = id;
+    freshGrade();
     drawGrading();
     drawGradeForm();
     if (!$('dlg-grade').open) TL.openDialog('dlg-grade');

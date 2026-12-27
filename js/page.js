@@ -325,6 +325,28 @@
     if (e.target.tagName === 'DIALOG' && e.target.hasAttribute('data-keep')) e.preventDefault();
   }, true);
 
+  // Hộp chấm bài: đã gõ điểm hay nhận xét mà bấm nút đóng thì nhắc một lần, bấm lần nữa mới bỏ.
+  // Trả về hàm xóa trạng thái, gọi khi đổi sang bài khác mà hộp thoại vẫn mở.
+  TL.guardClose = function (dlg) {
+    var btn = dlg.querySelector('[data-close]'), label = btn.textContent, typed = false, asked = false;
+    function calm() {
+      if (asked) dlg.querySelector('[data-err]').textContent = '';
+      asked = false;
+      btn.textContent = label;
+    }
+    function reset() { typed = false; calm(); }
+    dlg.addEventListener('input', function () { typed = true; calm(); });
+    dlg.addEventListener('close', reset);
+    btn.addEventListener('click', function (e) {
+      if (!typed || asked) return;
+      e.stopPropagation(); // chưa đóng vội
+      asked = true;
+      btn.textContent = 'Bỏ, không lưu';
+      dlg.querySelector('[data-err]').textContent = 'Điểm và nhận xét vừa nhập chưa được lưu.';
+    });
+    return reset;
+  };
+
   // Đổi chữ và màu của một nhãn <span class="badge">
   TL.setBadge = function (el, text, kind) {
     el.textContent = text;
