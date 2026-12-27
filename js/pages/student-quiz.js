@@ -125,10 +125,11 @@
       return li;
     }));
   }
-  // Ô tick "Chỉ xem câu sai": ẩn các câu đúng
+  // Ô tick "Chỉ xem câu sai": ẩn các câu đúng, không có câu sai thì hiện lời nhắn
   function filterReview() {
     var only = document.getElementById('only-wrong').checked;
     document.querySelectorAll('#review-list [data-ok="1"]').forEach(function (li) { li.hidden = only; });
+    document.getElementById('no-wrong').hidden = !only || !!document.querySelector('#review-list [data-ok="0"]');
   }
   function timeText(ms) {
     var sec = Math.max(0, Math.floor(ms / 1000));
