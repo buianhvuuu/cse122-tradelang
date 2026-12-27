@@ -125,6 +125,11 @@
       return li;
     }));
   }
+  // Ô tick "Chỉ xem câu sai": ẩn các câu đúng
+  function filterReview() {
+    var only = document.getElementById('only-wrong').checked;
+    document.querySelectorAll('#review-list [data-ok="1"]').forEach(function (li) { li.hidden = only; });
+  }
   function timeText(ms) {
     var sec = Math.max(0, Math.floor(ms / 1000));
     var min = Math.floor(sec / 60);
@@ -225,6 +230,8 @@
   });
   // Đang làm dở mà rời trang thì hỏi lại, vì bài kiểm tra chưa nộp sẽ mất
   TL.warnUnsaved(function () { return running && ans.some(function (v) { return v >= 0; }); });
+
+  document.getElementById('only-wrong').addEventListener('change', filterReview);
 
   document.getElementById('runner').addEventListener('click', function (e) {
     var o = e.target.closest('[data-o]'), n = e.target.closest('[data-q]'), id = e.target.closest('button') && e.target.closest('button').id;
