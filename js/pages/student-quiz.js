@@ -92,6 +92,10 @@
     return t.vi === text ? '"' + t.vi + '" là nghĩa của "' + t.en + '", không phải "' + right.en + '".'
       : '"' + t.en + '" nghĩa là "' + t.vi + '", không phải "' + right.vi + '".';
   }
+  // Giải thích đáp án đúng, câu nào cũng có
+  function whyRight(term) {
+    return term.en + ' (' + term.pos + ') nghĩa là "' + term.vi + '".';
+  }
   // Xem lại mọi câu: câu trả lời của bạn, đáp án đúng, vì sao sai, câu ví dụ và bài học có dạy từ đó
   function drawReview() {
     var all = [];
@@ -103,7 +107,7 @@
     TL.fillList(document.getElementById('review-list'), all.map(function (w) {
       var term = TL.term(w.q.term), mine = w.mine < 0 ? '' : w.q.options[w.mine];
       var li = TL.fromTemplate('tpl-wrong', {
-        text: w.q.text, mine: mine || '(bỏ trống)', right: w.q.options[w.q.answer], why: !w.ok && mine ? whyWrong(mine, term) : '', ex: 'Ví dụ: ' + term.ex
+        text: w.q.text, mine: mine || '(bỏ trống)', right: w.q.options[w.q.answer], why: whyRight(term) + (!w.ok && mine ? ' ' + whyWrong(mine, term) : ''), ex: 'Ví dụ: ' + term.ex
       });
       if (w.ok) {
         var mineEl = li.querySelector('[data-f="mine"]');
