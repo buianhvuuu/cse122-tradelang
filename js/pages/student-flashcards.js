@@ -197,6 +197,7 @@
     $('fc-left').textContent = 'Còn ' + run.queue.length + ' lượt';
     TL.setBar($('fc-bar'), done / run.total * 100);
 
+    $('pos-sep').hidden = !t.pos; // thẻ tự tạo không có từ loại
     fill('en', t.en); fill('ipa', ipa); fill('pos', t.pos); fill('vi', t.vi); fill('ex', t.ex);
     $('back').querySelector('[data-say]').dataset.say = t.en;
     var card = $('fc');
