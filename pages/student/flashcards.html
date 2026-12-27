@@ -92,6 +92,14 @@
             <details class="fc-opts" id="opts">
               <summary><span class="ico i-cog" aria-hidden="true"></span><span>Tùy chọn</span><span class="muted" id="opts-now"></span></summary>
               <form class="filters" id="setup-form">
+                <div class="field">
+                  <label for="dk">Bộ thẻ</label>
+                  <select id="dk" name="deck">
+                    <option value="">Trộn cả hai</option>
+                    <option value="mine">Thẻ của tôi</option>
+                    <option value="system">Thẻ của hệ thống</option>
+                  </select>
+                </div>
                 <div class="field"><label for="tp">Chủ đề</label><select id="tp" name="topic"></select></div>
                 <div class="field"><label for="lv">Level</label><select id="lv" name="level"></select></div>
                 <div class="field">
@@ -111,7 +119,7 @@
                 </div>
                 <div class="field"><label for="pd">Thẻ mới mỗi ngày</label><select id="pd" name="perDay"></select></div>
               </form>
-              <p class="hint">Chỉ gồm thuật ngữ ở level đã mở khóa (<span id="pool-n">0</span> thẻ).</p>
+              <p class="hint"><span id="pool-note">Chỉ gồm thuật ngữ ở level đã mở khóa</span> (<span id="pool-n">0</span> thẻ).</p>
             </details>
           </section>
 
@@ -137,6 +145,19 @@
               <ul class="plain-list hard-list" id="hard-list"></ul>
             </section>
           </div>
+
+          <section class="card" aria-labelledby="my-title">
+            <h2 class="h3" id="my-title">Thẻ của tôi</h2>
+            <form class="stack tight mt-s" id="my-form" novalidate>
+                <div class="field"><label for="my-en">Từ tiếng Anh</label><input id="my-en" name="en" type="text" autocomplete="off"></div>
+                <div class="field"><label for="my-vi">Nghĩa tiếng Việt</label><input id="my-vi" name="vi" type="text" autocomplete="off"></div>
+                <div class="field"><label for="my-ex">Câu ví dụ (không bắt buộc)</label><input id="my-ex" name="ex" type="text" autocomplete="off"></div>
+              <p class="err" role="alert" data-err></p>
+              <div><button type="submit" class="btn primary">Thêm thẻ</button></div>
+            </form>
+            <p class="muted small" id="my-empty">Bạn chưa tạo thẻ nào.</p>
+            <ul class="plain-list hard-list" id="my-list"></ul>
+          </section>
         </div>
 
         <!-- b) Đang học -->
@@ -157,7 +178,7 @@
               <div class="fc-face fc-front" id="front-type">
                 <p class="fc-small m0">Gõ từ tiếng Anh có nghĩa:</p>
                 <p class="fc-vi m0" data-x="vi"></p>
-                <p class="muted m0"><span data-x="pos"></span> · <span id="fc-count"></span><span id="hint-line" hidden> · <span class="fc-hintline" id="hint-text"></span></span></p>
+                <p class="muted m0"><span data-x="pos"></span><span id="pos-sep"> · </span><span id="fc-count"></span><span id="hint-line" hidden> · <span class="fc-hintline" id="hint-text"></span></span></p>
                 <p class="fc-ex m0"><em id="fc-mask"></em></p>
                 <form class="fc-type" id="tf" autocomplete="off">
                   <input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gõ từ tiếng Anh" placeholder="Gõ từ rồi nhấn Enter">
@@ -211,6 +232,10 @@
       <!-- Mẫu 1 ngày trong lịch ôn -->
       <template id="tpl-day">
         <li><b data-f="n"></b><i aria-hidden="true"></i><span data-f="day"></span></li>
+      </template>
+      <!-- Mẫu 1 thẻ tự tạo -->
+      <template id="tpl-my">
+        <li><button type="button" class="say" data-say aria-label="Nghe phát âm"><span class="ico i-sound" aria-hidden="true"></span></button><span><strong data-f="en"></strong> <span class="muted" data-f="vi"></span></span><button type="button" class="btn sm" data-del>Xóa</button></li>
       </template>
       <!-- Mẫu 1 từ khó -->
       <template id="tpl-hard">

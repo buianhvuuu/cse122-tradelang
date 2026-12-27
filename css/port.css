@@ -287,6 +287,7 @@ fieldset.card { border: 0; }
   .deal .opts, .deal-react, .deal-step { margin-left: 0; }
   .pitch-lead { font-size: 17px; }
   .card.strip { gap: 20px 0; }
+  [data-area="student"] .strip:not(.strip-3) .stat:nth-child(odd) { padding-left: 4px; } /* hai cột trái thẳng nhau */
   .berth { border-radius: 22px; --ship: 84cqw; --water: 9cqw; padding-bottom: 31cqw; }
   .next-card { flex-direction: column; align-items: stretch; padding: 22px 20px; }
   .next-card h2 { font-size: 24px; }
