@@ -19,7 +19,10 @@
   }
 
   // Trên màn hình hẹp phần soạn đề nằm dưới danh sách, nên cuộn xuống cho người dùng thấy
-  function scrollToEditor() { if (window.innerWidth <= 1100) $('h-editor').scrollIntoView({ block: 'start' }); }
+  // Đề đang có bài chờ chấm thì cuộn thẳng tới bảng chấm
+  function scrollToWork() {
+    if (window.innerWidth <= 1100) $(TL.pendingCount(S.aid) ? 'h-grade' : 'h-editor').scrollIntoView({ block: 'start' });
+  }
 
   function newAssignment() {
     var a = { id: TL.nextId('a-'), title: 'Bài tập mới', topic: db.topics[0].id, type: 'vocab', level: 1,
@@ -341,7 +344,7 @@
       if (!yes) return;
       S.aid = b.dataset.id; S.page = 1; S.gid = null; S.q = '';
       draw();
-      scrollToEditor();
+      scrollToWork();
     });
   }
 
