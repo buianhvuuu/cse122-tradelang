@@ -8,13 +8,21 @@
   var form = $('setup-form');
 
   // ---------- Tính toán bộ thẻ ----------
-  function pool() { // thuật ngữ trong bộ đang chọn (chỉ level đã mở khóa)
+  // Tìm thẻ theo mã: thẻ tự tạo trước, không có thì là thuật ngữ hệ thống
+  function cardOf(id) {
+    return myCards().filter(function (c) { return c.id === id; })[0] || TL.term(id);
+  }
+  function systemCards() { // thuật ngữ trong bộ đang chọn (chỉ level đã mở khóa)
     return TL.db.terms.filter(function (t) {
       if (t.level > TL.unlockedLevel(user.id, t.topic)) return false;
       if (S.topic && t.topic !== S.topic) return false;
       if (S.level && t.level !== Number(S.level)) return false;
       return true;
     });
+  }
+  function pool() { // thẻ tự tạo đứng trước để được học ngay
+    if (S.topic || S.level) return systemCards(); // thẻ tự tạo không có chủ đề, level
+    return myCards().concat(systemCards());
   }
   function counts(list) {
     var cards = TL.fc.store(user.id), c = { new: 0, due: 0, learning: 0, mature: 0 }, now = Date.now();
@@ -181,9 +189,9 @@
   }
 
   function study() {
-    var id = run.queue[0], t = TL.term(id), done = run.total - remainingDistinct();
+    var id = run.queue[0], t = cardOf(id), done = run.total - remainingDistinct();
     var ipa = TL.ipa(t.en), pv = TL.fc.preview(TL.fc.store(user.id)[id]);
-    $('fc-sub').textContent = TL.topic(t.topic).name + ' · Level ' + t.level;
+    $('fc-sub').textContent = t.topic ? TL.topic(t.topic).name + ' · Level ' + t.level : 'Thẻ của tôi';
     $('fc-done').textContent = 'Đã xong ' + done + ' / ' + run.total + ' thẻ';
     $('fc-left').textContent = 'Còn ' + run.queue.length + ' lượt';
     TL.setBar($('fc-bar'), done / run.total * 100);
@@ -265,7 +273,7 @@
   // ---------- c) Tổng kết ----------
   function drawForgot(ids) {
     TL.fillList($('sum-forgot'), ids.map(function (id) {
-      var t = TL.term(id);
+      var t = cardOf(id);
       if (!t) return null;
       var li = TL.fromTemplate('tpl-hard', { en: t.en, vi: t.vi, miss: 'đã quên' });
       li.querySelector('[data-say]').dataset.say = t.en;
@@ -353,7 +361,7 @@
   $('hintbtn').addEventListener('click', function () { run.hint = true; study(); });
   $('tf').addEventListener('submit', function (e) {
     e.preventDefault();
-    var t = TL.term(run.queue[0]);
+    var t = cardOf(run.queue[0]);
     run.typed = $('ans').value.trim();
     run.ok = !!run.typed && norm(run.typed) === norm(t.en);
     run.flipped = true;
