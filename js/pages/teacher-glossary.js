@@ -60,6 +60,7 @@
       document.querySelector('[data-count="' + t + '"]').textContent = listOf(t).length;
     });
     $('btn-add').textContent = ADD[S.tab];
+    $('btn-import').hidden = S.tab !== 'terms'; // file CSV chỉ nhập được thuật ngữ
     $('f-q').placeholder = SEARCH[S.tab];
   }
 
