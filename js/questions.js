@@ -15,4 +15,13 @@
     }
     return map;
   };
+
+  // Đáp án đúng được chọn bằng SỐ DÒNG đang nhìn thấy trong ô nhập (kể cả dòng trống ở giữa).
+  // Trả về { options: các dòng có chữ, answer: vị trí đáp án đúng trong options, -1 nếu dòng đó trống hoặc không có }
+  TL.pickLine = function (text, line) {
+    var lines = String(text).split('\n').map(function (x) { return x.trim(); });
+    var options = lines.filter(Boolean), at = Number(line) - 1;
+    var ok = at >= 0 && Math.floor(at) === at && !!lines[at];
+    return { options: options, answer: ok ? lines.slice(0, at).filter(Boolean).length : -1 };
+  };
 })();

@@ -264,7 +264,7 @@
     document.querySelectorAll('#form-question [data-kind]').forEach(function (fs) { fs.hidden = fs.dataset.kind !== kind; });
   }
   function openQuestion(i) {
-    var q = i >= 0 ? current().questions[i] : { kind: 'mcq', text: '', options: ['', '', ''], answer: 0, points: 2 };
+    var q = i >= 0 ? current().questions[i] : { kind: 'mcq', text: '', options: [], answer: 0, points: 2 };
     qIndex = i;
     $('h-dlg-q').textContent = i >= 0 ? 'Sửa câu hỏi' : 'Thêm câu hỏi';
     $('q-kind').value = q.kind;
@@ -287,10 +287,11 @@
     if (!q.text) return TL.dialogError(dlg, 'Nhập nội dung câu hỏi.');
     if (!(q.points > 0)) return TL.dialogError(dlg, 'Điểm phải lớn hơn 0.');
     if (q.kind === 'mcq') {
-      q.options = $('q-options').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
-      q.answer = Number($('q-answer').value) - 1;
+      var picked = TL.pickLine($('q-options').value, $('q-answer').value);
+      q.options = picked.options;
+      q.answer = picked.answer;
       if (q.options.length < 2) return TL.dialogError(dlg, 'Cần ít nhất 2 đáp án.');
-      if (!(q.answer >= 0 && q.answer < q.options.length)) return TL.dialogError(dlg, 'Đáp án đúng phải là một dòng trong danh sách (1 đến ' + q.options.length + ').');
+      if (q.answer < 0) return TL.dialogError(dlg, 'Đáp án đúng phải là số của một dòng có chữ trong ô đáp án.');
     }
     if (q.kind === 'fill') {
       q.answer = $('q-fill').value.trim();
