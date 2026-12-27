@@ -241,6 +241,24 @@
     subsOf(a).forEach(function (s) { if (s.answers) s.auto = TL.autoScore(a, s.answers); });
   }
 
+  // Những chỗ đang lưu câu trả lời của sinh viên cho đề này: bài đã nộp và bản nháp đang làm dở
+  function answerSheets(a, qid) {
+    var sheets = subsOf(a).map(function (s) { return s.answers; });
+    Object.keys(db.progress).forEach(function (uid) { var w = db.progress[uid].work; if (w) sheets.push(w[a.id]); });
+    return sheets.filter(function (x) { return x && x[qid] !== undefined && x[qid] !== ''; });
+  }
+  // Sửa câu đã có người trả lời. Trả về chuỗi lỗi nếu không thể giữ đúng bài làm cũ, '' là đã chuyển xong.
+  function keepAnswers(a, old, q) {
+    var sheets = answerSheets(a, old.id);
+    if (!sheets.length) return '';
+    if (old.kind !== q.kind) return 'Đã có ' + sheets.length + ' sinh viên trả lời câu này nên không đổi được dạng câu. Hãy thêm câu mới.';
+    if (q.kind !== 'mcq') return '';
+    var map = TL.remapOptions(old.options, q.options, sheets.map(function (x) { return x[old.id]; }));
+    if (!map) return 'Không bỏ hay thay được đáp án sinh viên đã chọn. Bạn chỉ đảo thứ tự, sửa chính tả hoặc thêm đáp án.';
+    sheets.forEach(function (x) { x[old.id] = map[x[old.id]]; });
+    return '';
+  }
+
   // ---------- Hộp thoại câu hỏi ----------
   function showKindFields(kind) {
     document.querySelectorAll('#form-question [data-kind]').forEach(function (fs) { fs.hidden = fs.dataset.kind !== kind; });
@@ -284,6 +302,8 @@
     }
     var newTotal = TL.totalPoints(a) - (old ? Number(old.points) : 0) + q.points, max = maxGiven(a);
     if (newTotal < max) return TL.dialogError(dlg, 'Đã có bài được chấm ' + max + ' điểm, tổng điểm đề không thể xuống ' + newTotal + '.');
+    var lost = old ? keepAnswers(a, old, q) : '';
+    if (lost) return TL.dialogError(dlg, lost);
     if (old) a.questions[qIndex] = q; else a.questions.push(q);
     rescore(a);
     a.updated = TL.today();
