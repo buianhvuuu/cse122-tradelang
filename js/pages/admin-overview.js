@@ -51,6 +51,13 @@
         return li;
       }));
       document.getElementById('dist-total').textContent = users.length;
+
+      // 4. Năm thao tác mới nhất. TL.log luôn thêm vào đầu mảng nên không cần sắp xếp
+      var logs = (TL.db.logs || []).slice(0, 5);
+      document.getElementById('log-empty').hidden = logs.length > 0;
+      TL.fillList(document.getElementById('log-list'), logs.map(function (x) {
+        return TL.fromTemplate('tpl-log', { at: TL.fmtDM(x.at), text: x.by + ' ' + x.action + (x.target ? ' ' + x.target : ''), note: x.note });
+      }));
     }
   });
 })();

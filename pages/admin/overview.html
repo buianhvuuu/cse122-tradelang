@@ -131,6 +131,13 @@
             <p class="muted small mt">Tổng: <span id="dist-total">0</span> người dùng</p>
           </section>
         </div>
+
+        <!-- Thao tác gần đây: 5 dòng mới nhất của nhật ký -->
+        <section class="card mt" aria-labelledby="h-logs">
+          <h2 id="h-logs">Thao tác gần đây</h2>
+          <p class="muted mt-s" id="log-empty">Chưa có thao tác nào.</p>
+          <ul class="plain-list" id="log-list"></ul>
+        </section>
       </div>
     </main>
   </div>
@@ -151,6 +158,11 @@
       <div class="dist-top"><span data-f="role"></span><strong data-f="count"></strong></div>
       <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
     </li>
+  </template>
+
+  <!-- Mẫu một dòng nhật ký -->
+  <template id="tpl-log">
+    <li class="log-row"><time class="muted small" data-f="at"></time><span><span data-f="text"></span><br><small class="muted" data-f="note"></small></span></li>
   </template>
 
   <script src="../../js/data.js"></script>
