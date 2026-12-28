@@ -4,6 +4,8 @@
 (function () {
   var S = { q: '', topic: '', level: '' };                  // bộ lọc đang chọn
   var filters = document.getElementById('filters');
+  var form = document.getElementById('form-term');
+  var me = {};                                              // quản trị viên đang dùng trang, để ghi nhật ký
 
   // ---------- Tìm và lọc ----------
   // Ô nào để trống thì bỏ qua điều kiện đó. Giá trị ô chọn là chuỗi, còn t.level là số nên phải đổi bằng Number
@@ -55,6 +57,44 @@
     filters.elements.q.focus();
   });
 
+  // ---------- Thêm thuật ngữ ----------
+  function openTerm() {
+    var f = form.elements;
+    form.reset();
+    f.topic.innerHTML = TL.topicOptions('');
+    f.level.innerHTML = TL.levelOptions('');
+    TL.openDialog('dlg-term');
+  }
+
+  // Trả về câu báo lỗi, chuỗi rỗng là hợp lệ
+  function checkTerm(d) {
+    if (!d.en || !d.vi) return 'Nhập cả thuật ngữ tiếng Anh và nghĩa tiếng Việt.';
+    var dup = TL.db.terms.some(function (t) { return t.en.toLowerCase() === d.en.toLowerCase(); });
+    return dup ? 'Thuật ngữ "' + d.en + '" đã có trong kho.' : '';
+  }
+
+  function addTerm(d) {
+    d.id = TL.nextId('t-');
+    TL.db.terms.unshift(d); // lên đầu bảng để thấy ngay từ vừa thêm
+    TL.log(me, 'thêm thuật ngữ', d.en);
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var dlg = document.getElementById('dlg-term'), f = form.elements;
+    var d = { en: f.en.value.trim(), vi: f.vi.value.trim(), topic: f.topic.value, level: Number(f.level.value), pos: f.pos.value, ex: f.ex.value.trim() };
+    var err = checkTerm(d);
+    if (err) return TL.dialogError(dlg, err);
+    addTerm(d);
+    TL.commit(dlg).then(function (ok) { // lưu hỏng: TL.commit tự báo lỗi trong hộp và trả dữ liệu về như cũ
+      if (!ok) return;
+      dlg.close();
+      TL.toast('Đã thêm thuật ngữ', 'ok');
+      drawTerms();
+    });
+  });
+  document.getElementById('btn-add').addEventListener('click', function () { openTerm(); });
+
   // Đổ lựa chọn cho hai ô lọc
   function fillFilters() {
     filters.elements.topic.innerHTML = TL.topicOptions('', true);
@@ -62,7 +102,7 @@
   }
 
   TL.page({
-    isEmpty: function () { return !TL.db.terms.length; },
-    render: function () { fillFilters(); drawTerms(); }
+    isEmpty: function (user) { me = user; fillFilters(); return !TL.db.terms.length; }, // kho rỗng vẫn thêm từ được nên gán me ở đây
+    render: function (user) { me = user; drawTerms(); }
   });
 })();

@@ -152,49 +152,45 @@
     <tr><th scope="row" data-f="name"></th><td data-f="l1"></td><td data-f="l2"></td><td data-f="l3"></td><td><strong data-f="total"></strong></td></tr>
   </template>
 
-  <!-- Hộp thoại Thêm / Sửa người dùng -->
-  <dialog class="modal" id="dlg-user" aria-labelledby="h-dlg-user">
-    <form id="form-user" novalidate>
-      <h2 id="h-dlg-user">Thêm người dùng</h2>
+  <!-- Hộp thoại Thêm / Sửa thuật ngữ -->
+  <dialog class="modal" id="dlg-term" aria-labelledby="h-dlg-term">
+    <form id="form-term" novalidate>
+      <h2 id="h-dlg-term">Thêm thuật ngữ</h2>
       <div class="field">
-        <label for="u-name">Họ và tên</label>
-        <input id="u-name" name="name" type="text" required maxlength="60" autocomplete="off">
+        <label for="t-en">Thuật ngữ tiếng Anh</label>
+        <input id="t-en" name="en" type="text" lang="en" required maxlength="60" autocomplete="off">
       </div>
       <div class="field">
-        <label for="u-email">Email</label>
-        <input id="u-email" name="email" type="email" required autocomplete="off">
+        <label for="t-vi">Nghĩa tiếng Việt</label>
+        <input id="t-vi" name="vi" type="text" required maxlength="120" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="t-topic">Chủ đề</label>
+        <select id="t-topic" name="topic"></select>
       </div>
       <div class="form-grid">
         <div class="field">
-          <label for="u-role">Vai trò</label>
-          <select id="u-role" name="role">
-            <option value="student">Sinh viên</option>
-            <option value="teacher">Giảng viên</option>
-            <option value="admin">Quản trị viên</option>
-          </select>
+          <label for="t-level">Level</label>
+          <select id="t-level" name="level"></select>
         </div>
         <div class="field">
-          <label for="u-status">Trạng thái</label>
-          <select id="u-status" name="status">
-            <option value="active">Hoạt động</option>
-            <option value="pending">Chờ duyệt</option>
-            <option value="locked">Bị khóa</option>
+          <label for="t-pos">Từ loại</label>
+          <select id="t-pos" name="pos">
+            <option value="n.">n. (danh từ)</option>
+            <option value="v.">v. (động từ)</option>
+            <option value="adj.">adj. (tính từ)</option>
+            <option value="adv.">adv. (trạng từ)</option>
           </select>
         </div>
       </div>
-      <div class="field" id="u-group-field">
-        <label for="u-group">Lớp</label>
-        <select id="u-group" name="group"></select>
-      </div>
-      <div class="field" id="u-pass-field">
-        <label for="u-pass" id="u-pass-label">Mật khẩu ban đầu</label>
-        <input id="u-pass" name="pass" type="text" value="123456" aria-describedby="u-pass-hint">
-        <span class="hint" id="u-pass-hint">Ít nhất 6 ký tự.</span>
+      <div class="field">
+        <label for="t-ex">Câu ví dụ</label>
+        <input id="t-ex" name="ex" type="text" lang="en" maxlength="200" autocomplete="off">
       </div>
       <p class="err" role="alert" data-err></p>
       <div class="modal-actions">
         <button type="button" class="btn" data-close>Hủy</button>
-        <button type="submit" class="btn primary" id="u-submit">Thêm người dùng</button>
+        <button type="submit" class="btn primary" id="t-submit">Thêm thuật ngữ</button>
       </div>
     </form>
   </dialog>
