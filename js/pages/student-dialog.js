@@ -143,7 +143,9 @@
     var msg = document.getElementById('msg');
     if (chosen < 0) return;
     var text = TL.dialogChoices(d, step, seed)[chosen], right = text === d.turns[step].en;
-    TL.recordTalk(user.id, d.id, right);
+    // Báo cáo giảng viên tính như điểm bên này: trả lời đúng sau khi xem gợi ý không được tính là đúng, mỗi câu chỉ trừ một lần
+    if (!right || hinted.indexOf(step) < 0) TL.recordTalk(user.id, d.id, right);
+    else if (missed.indexOf(step) < 0) TL.recordTalk(user.id, d.id, false);
     if (right) {
       shown.push(step); step++; chosen = -1; tried = [];
       msg.hidden = true;
