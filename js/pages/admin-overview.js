@@ -7,6 +7,16 @@
   // Đếm số người dùng thỏa một điều kiện
   function count(test) { return TL.db.users.filter(test).length; }
 
+  // Xuất danh sách người dùng: mỗi người một dòng. Không xuất trường pass vì đó là mật khẩu
+  document.getElementById('btn-export').addEventListener('click', function () {
+    var rows = [['Họ tên', 'Email', 'Vai trò', 'Trạng thái', 'Ngày đăng ký']]; // dòng đầu là tên cột
+    TL.db.users.forEach(function (u) {
+      rows.push([u.name, u.email, TL.roleLabel(u.role), TL.statusLabel(u.status), TL.fmtDate(u.created)]);
+    });
+    TL.csv.download('nguoi-dung-' + TL.today() + '.csv', rows);
+    TL.toast('Đã xuất ' + TL.db.users.length + ' người dùng', 'ok');
+  });
+
   TL.page({
     // Rỗng khi chưa có ai ngoài quản trị viên
     isEmpty: function () {
@@ -51,6 +61,13 @@
         return li;
       }));
       document.getElementById('dist-total').textContent = users.length;
+
+      // 4. Năm thao tác mới nhất. TL.log luôn thêm vào đầu mảng nên không cần sắp xếp
+      var logs = (TL.db.logs || []).slice(0, 5);
+      document.getElementById('log-empty').hidden = logs.length > 0;
+      TL.fillList(document.getElementById('log-list'), logs.map(function (x) {
+        return TL.fromTemplate('tpl-log', { at: TL.fmtDM(x.at), text: x.by + ' ' + x.action + (x.target ? ' ' + x.target : ''), note: x.note });
+      }));
     }
   });
 })();
