@@ -141,7 +141,7 @@
   });
   $('form-edit').addEventListener('submit', function (e) {
     e.preventDefault();
-    var dlg = $('dlg-edit'), name = $('c-name').value.trim().replace(/\s+/g, ' '), bad = TL.classNameError(name, c.id);
+    var dlg = $('dlg-edit'), name = $('c-name').value.trim().replace(/\s+/g, ' '), bad = TL.classById(c.id) ? TL.classNameError(name, c.id) : TL.GONE_SAVE;
     if (bad) { TL.dialogError(dlg, bad); $('c-name').focus(); return; }
     c.name = name;
     c.note = $('c-note').value.trim();

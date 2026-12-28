@@ -87,6 +87,7 @@
   $('form-give').addEventListener('submit', function (e) {
     e.preventDefault();
     var dlg = $('dlg-give'), k = S.task && task(S.task), r = TL.readGive(dlg.querySelector('[data-give]'), given());
+    if (S.task && !k) return TL.dialogError(dlg, TL.GONE_SAVE);
     if (r.error) return TL.dialogError(dlg, r.error);
     var x = TL.taskChoices().filter(function (o) { return o.value === $('t-exam').value; })[0], ids = Object.keys(r.classes);
     if (!ids.length) return TL.dialogError(dlg, 'Chọn ít nhất một lớp.');

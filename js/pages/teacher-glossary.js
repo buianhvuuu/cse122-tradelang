@@ -207,6 +207,7 @@
   function save(more) { // more: lưu xong mở luôn biểu mẫu trống để thêm từ kế tiếp
     readForm();
     var ed = S.ed, d = ed.data;
+    if (!ed.isNew && !find(ed.id)) return fail(TL.GONE_SAVE);
     if (ed.tab === 'terms') {
       if (!d.en || !d.vi) return fail('Nhập cả thuật ngữ tiếng Anh và nghĩa tiếng Việt.');
       var dup = db.terms.some(function (t) { return t.id !== ed.id && t.en.toLowerCase() === d.en.toLowerCase(); });

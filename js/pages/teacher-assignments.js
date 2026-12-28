@@ -4,7 +4,7 @@
 (function () {
   var db = TL.db;
   var S = { aid: null, page: 1, onlyPending: false, q: '', gid: null }; // aid: bài đang soạn, gid: bài nộp đang chấm
-  var qIndex = -1;  // câu hỏi đang sửa trong hộp thoại (-1 = thêm mới)
+  var editingQ;     // câu hỏi đang sửa trong hộp thoại (trống = thêm mới). Giữ chính nó, không giữ số thứ tự: tab khác xóa bớt là số lệch
   var dirty = false; // thông tin đề đã sửa mà chưa lưu
   var SUB_SIZE = 8; // số bài nộp mỗi trang
   var KIND = { mcq: 'Trắc nghiệm', fill: 'Điền từ', manual: 'Tự luận · chấm tay' };
@@ -278,7 +278,7 @@
   }
   function openQuestion(i) {
     var q = i >= 0 ? current().questions[i] : { kind: 'mcq', text: '', options: [], answer: 0, points: 2 };
-    qIndex = i;
+    editingQ = i >= 0 ? q : null;
     $('h-dlg-q').textContent = i >= 0 ? 'Sửa câu hỏi' : 'Thêm câu hỏi';
     $('q-kind').value = q.kind;
     $('q-points').value = q.points;
@@ -302,7 +302,8 @@
 
   $('form-question').addEventListener('submit', function (e) {
     e.preventDefault();
-    var dlg = $('dlg-question'), a = current(), old = qIndex >= 0 ? a.questions[qIndex] : null;
+    var dlg = $('dlg-question'), a = current(), old = editingQ;
+    if (!a || (old && a.questions.indexOf(old) < 0)) return TL.dialogError(dlg, TL.GONE_SAVE);
     var q = { id: old ? old.id : 'q' + Date.now().toString(36), kind: $('q-kind').value, text: $('q-text').value.trim(), points: Number($('q-points').value) };
     if (!q.text) return TL.dialogError(dlg, 'Nhập nội dung câu hỏi.');
     if (!(q.points > 0)) return TL.dialogError(dlg, 'Điểm phải lớn hơn 0.');
@@ -326,7 +327,7 @@
     if (newTotal < max) return TL.dialogError(dlg, 'Đã có bài được chấm ' + max + ' điểm, tổng điểm đề không thể xuống ' + newTotal + '.');
     var lost = old ? keepAnswers(a, old, q) : '';
     if (lost) return TL.dialogError(dlg, lost);
-    if (old) a.questions[qIndex] = q; else a.questions.push(q);
+    if (old) a.questions[a.questions.indexOf(old)] = q; else a.questions.push(q);
     var changed = rescore(a);
     a.updated = TL.today();
     TL.commit(dlg).then(function (ok) {
@@ -369,7 +370,7 @@
   }
   $('form-meta').addEventListener('submit', function (e) {
     e.preventDefault();
-    var err = readMeta(current());
+    var err = current() ? readMeta(current()) : TL.GONE_SAVE;
     if (err) { $('meta-err').textContent = err; return; }
     saveMeta($('form-meta'), 'Đã lưu đề');
   });

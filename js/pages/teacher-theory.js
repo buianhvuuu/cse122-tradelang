@@ -3,7 +3,7 @@
    File này: vẽ cây chủ đề, hiện bài đang chọn, xử lý Thêm / Sửa / Xóa. */
 (function () {
   var db = TL.db, sel;  // sel = id bài học đang chọn
-  var noteIndex = -1;   // chú thích đang sửa (-1 = thêm mới)
+  var editingNote;      // chú thích đang sửa (trống = thêm mới). Giữ chính nó, không giữ số thứ tự: tab khác xóa bớt là số lệch
 
   function $(id) { return document.getElementById(id); }
   function current() { return TL.lesson(sel); }
@@ -196,7 +196,7 @@
   }
   function openNote(i, from) { // from: thuật ngữ glossary cần viết chú thích riêng cho bài này
     var n = from || (i >= 0 ? current().notes[i] : { term: '', note: '' });
-    noteIndex = i;
+    editingNote = i >= 0 ? current().notes[i] : null;
     $('h-dlg-note').textContent = i >= 0 || from ? 'Sửa chú thích' : 'Thêm chú thích';
     $('nt-term').value = n.term;
     $('nt-note').value = n.note;
@@ -219,6 +219,7 @@
     var title = $('el-title').value.trim();
     if (!title) return TL.dialogError(this.parentNode, 'Nhập tên bài học.');
     var l = current();
+    if (!l) return TL.dialogError(this.parentNode, TL.GONE_SAVE);
     l.title = title;
     var added = setText(l, $('el-text').value);
     if (TL.lessonBlank(l)) l.published = false; // xóa hết văn bản thì bài tự về nháp
@@ -262,8 +263,9 @@
     e.preventDefault();
     var term = $('nt-term').value.trim(), note = $('nt-note').value.trim();
     if (!term || !note) return TL.dialogError(this.parentNode, 'Nhập cả thuật ngữ và chú thích.');
-    var l = current();
-    if (noteIndex >= 0) l.notes[noteIndex] = { term: term, note: note };
+    var l = current(), at = l && editingNote ? l.notes.indexOf(editingNote) : -1;
+    if (!l || (editingNote && at < 0)) return TL.dialogError(this.parentNode, TL.GONE_SAVE);
+    if (at >= 0) l.notes[at] = { term: term, note: note };
     else l.notes.push({ term: term, note: note });
     l.updated = TL.today();
     saveAndDraw('Đã lưu chú thích', this.parentNode);

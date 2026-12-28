@@ -313,6 +313,7 @@
     TL.toast('Mục này đã được xóa ở tab khác. Đang tải lại trang…', 'bad');
     setTimeout(function () { if (page) location.href = page; else location.reload(); }, 1500);
   };
+  TL.GONE_SAVE = 'Mục này vừa bị xóa hoặc thay ở tab khác nên chưa lưu được. Chép lại phần cần giữ rồi tải lại trang.';
   TL.dialogError = function (dlg, msg) {
     dlg.querySelector('[data-err]').textContent = msg;
   };
