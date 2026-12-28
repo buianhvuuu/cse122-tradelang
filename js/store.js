@@ -555,12 +555,11 @@
   // Hạn đã qua trước khi bạn đó đăng ký hoặc vào lớp: không tính là nợ bài
   TL.beforeJoin = function (uid, due) { var u = TL.user(uid); return due < (u.joined && u.joined > u.created ? u.joined : u.created); };
   // Bài tập còn phải nộp: đang giao, level đã mở, chưa nộp. Hạn gần nhất lên đầu.
-  // Chủ đề chưa học bài nào thì chỉ nhắc khi hạn còn từ 7 ngày trở xuống, để người mới không thấy cả đống việc.
+  // Đếm đúng các bài "Chưa nộp", "Bản nháp" ở trang Bài tập, trừ bài hết hạn trước khi vào lớp.
   TL.todoWork = function (uid) {
-    var soon = new Date(Date.parse(TL.today()) + 7 * 86400000).toISOString().slice(0, 10);
     return TL.db.assignments.filter(function (a) {
       var ws = TL.workStatus(uid, a), due = TL.dueOf(a, uid);
-      return TL.isGivenTo(a, uid) && !TL.beforeJoin(uid, due) && a.level <= TL.unlockedLevel(uid, a.topic) && (due <= soon || TL.learnedIn(uid, a.topic).length > 0) && (ws === 'todo' || ws === 'draft');
+      return TL.isGivenTo(a, uid) && !TL.beforeJoin(uid, due) && a.level <= TL.unlockedLevel(uid, a.topic) && (ws === 'todo' || ws === 'draft');
     }).sort(function (a, b) { return TL.dueOf(a, uid) < TL.dueOf(b, uid) ? -1 : 1; });
   };
   TL.submitWork = function (uid, a, answers) {
