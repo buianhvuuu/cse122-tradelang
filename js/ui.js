@@ -131,7 +131,8 @@
   function popData(el) {
     if (el.classList.contains('term')) return { word: el.dataset.word, ipa: el.dataset.ipa, pos: el.dataset.pos, note: el.dataset.note || 'Chưa có chú thích.' };
     var r = TL.lookupWord(el.textContent);
-    return { word: r.word, ipa: TL.ipa(r.word), pos: r.pos, note: r.vi || 'Chưa có nghĩa cho từ này.' };
+    var out = r.vi ? '' : 'https://dictionary.cambridge.org/dictionary/english-vietnamese/' + encodeURIComponent(r.word.toLowerCase());
+    return { word: r.word, ipa: TL.ipa(r.word), pos: r.pos, note: r.vi || 'Kho từ của web chưa có từ này.', link: out };
   }
   function openPop(mark) {
     closePop();
@@ -143,7 +144,9 @@
     pop.innerHTML = '<div class="term-pop-head"><strong>' + TL.esc(d.word) + '</strong>' +
       (pos ? ' <span class="muted">' + TL.esc(pos) + '</span>' : '') + '</div>' +
       (ipa ? '<div class="ipa">' + TL.esc(ipa) + '</div>' : mark.classList.contains('term') ? '<div class="ipa none">Chưa có phiên âm</div>' : '') +
-      '<div class="term-pop-note">' + TL.esc(d.note) + '</div>';
+      '<div class="term-pop-note">' + TL.esc(d.note) + '</div>' +
+      (d.link ? '<a class="term-pop-link" href="' + TL.esc(d.link) + '" target="_blank" rel="noopener">Tra trên từ điển Cambridge</a>' : '');
+    if (d.link) pop.classList.add('can-click'); // hộp bình thường cho bấm xuyên qua, có đường dẫn thì phải bấm được
     document.body.appendChild(pop);
     popFor = mark; mark.setAttribute('aria-expanded', 'true');
     // Đặt ngay dưới chữ được bấm; hết chỗ phía dưới thì đặt phía trên; luôn nằm trong khung nhìn
