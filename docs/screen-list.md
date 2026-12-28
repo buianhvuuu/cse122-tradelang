@@ -84,6 +84,7 @@ Thay `overview.html` bằng `theory.html`, `glossary.html`, `assignments.html` h
 | 4 | Người dùng - đang tải danh sách | 20 | 43 | `admin/users.html` (trạng thái) |
 | 5 | Người dùng - không có kết quả | 21 | 44 | `admin/users.html` (trạng thái) |
 | 6 | Người dùng - lỗi tải danh sách | 22 | 45 | `admin/users.html` (trạng thái) |
+| 7 | Kho từ vựng | - | - | `admin/terms.html` |
 
 Mỗi màn Quản trị viên có đủ 4 trạng thái. Xem riêng từng trạng thái bằng tham số `?state=` trên địa chỉ trang:
 
@@ -94,10 +95,10 @@ Mỗi màn Quản trị viên có đủ 4 trạng thái. Xem riêng từng trạ
 | Rỗng | `admin/overview.html?state=empty` | Có nút hành động tiếp theo |
 | Lỗi | `admin/overview.html?state=error` | Có nút "Thử lại" |
 
-Thay `overview.html` bằng `users.html` hoặc `settings.html` để xem 3 màn còn lại.
+Thay `overview.html` bằng `users.html`, `terms.html` hoặc `settings.html` để xem các màn còn lại.
 
-Cả 3 màn viết theo kiểu HTML tĩnh: khung trang và 4 khối `data-state` nằm sẵn trong `pages/admin/*.html`, dòng bảng lặp lại viết bằng `<template>`, hộp thoại dùng `<dialog>`. File `js/pages/admin-*.js` chỉ đổ dữ liệu và gọi `TL.page()` trong `js/page.js` để chạy 4 trạng thái.
+Cả 4 màn viết theo kiểu HTML tĩnh: khung trang và 4 khối `data-state` nằm sẵn trong `pages/admin/*.html`, dòng bảng lặp lại viết bằng `<template>`, hộp thoại dùng `<dialog>`. File `js/pages/admin-*.js` chỉ đổ dữ liệu và gọi `TL.page()` trong `js/page.js` để chạy 4 trạng thái.
 
 ## Tổng kết
 - Mockup Canva: 22 màn PC và 23 màn mobile.
-- Trang HTML chạy được: 30 file (Khách 3, đăng nhập và đăng ký 2, Sinh viên 12, Giảng viên 9, Quản trị viên 4).
+- Trang HTML chạy được: 31 file (Khách 3, đăng nhập và đăng ký 2, Sinh viên 12, Giảng viên 9, Quản trị viên 5).
