@@ -41,7 +41,7 @@ TL.page({
       var rows = classes.map(function (c) {
         var works = TL.pendingCount('', c.id), tries = TL.waitingTries(c.id).length, href = 'class.html?class=' + encodeURIComponent(c.id);
         if (!TL.students(c.id).length) return { n: 0.5, text: c.name + ' chưa có sinh viên nào', cta: 'Lấy mã vào lớp', href: href, kind: 'warn' };
-        return { n: works + tries, text: c.name + ': ' + [works ? works + ' bài tập' : '', tries ? tries + ' bài luyện' : ''].filter(Boolean).join(' và ') + ' chờ chấm', cta: 'Mở lớp', href: href, kind: 'warn' };
+        return { n: works + tries, text: c.name + ': ' + [works ? works + ' bài nộp' : '', tries ? tries + ' bài luyện' : ''].filter(Boolean).join(' và ') + ' chờ chấm', cta: 'Mở lớp', href: href, kind: 'warn' };
       }).filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; });
       todos = rows.slice(0, FEW);
       if (rows.length > FEW) todos.push({ text: 'Còn ' + (rows.length - FEW) + ' lớp nữa có việc', cta: 'Xem mọi lớp', href: 'classes.html', kind: 'warn' });

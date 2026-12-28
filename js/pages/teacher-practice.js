@@ -138,8 +138,10 @@
   // Câu giảng viên cho điểm: câu tự viết, và câu viết lại không khớp đáp án nào (có thể đúng mà ngoài danh sách)
   function byHand(x) { return !x.blank && (x.part.kind === 'para' || (x.part.kind === 'rewrite' && !TL.keyOk(x.q, x.v))); }
   function current() { return TL.db.examTries.filter(function (t) { return t.id === S.id; })[0]; }
+  var freshGrade = TL.guardClose($('dlg-grade'));
   function openGrade(id) {
     S.id = id;
+    freshGrade();
     var t = current(), exam = TL.exam(t.examId), m = TL.markExam(exam, t), hand = m.items.filter(byHand);
     $('h-grade').textContent = t.studentName + ', ' + TL.className(t.userId);
     $('g-sub').textContent = exam.name + '. ' + (!hand.length ? 'Máy đã chấm hết: ' + TL.markText(m) + ' điểm.' : m.open ? 'Còn ' + hand.length + ' câu cần bạn cho điểm. Sinh viên thấy điểm trên ' + TL.point(m.total) + ' sau khi bạn lưu.' : 'Đã chấm xong: ' + TL.markText(m) + ' điểm. Bạn đã cho điểm ' + hand.length + ' câu.');

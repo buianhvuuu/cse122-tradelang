@@ -129,6 +129,11 @@
     document.querySelectorAll('[data-user-short]').forEach(function (el) { el.textContent = user.name.split(' ').slice(-2).join(' '); });
     document.querySelectorAll('[data-user-initials]').forEach(function (el) { el.textContent = TL.initials(user); });
     document.querySelectorAll('[data-user-role]').forEach(function (el) { el.textContent = TL.roleLabel(user.role); });
+    // Tên đọc lên của nút lấy từ chữ bên trong (tên, vai trò, "tài khoản"), để khớp với chữ đang thấy trên nút
+    document.querySelectorAll('[data-act="account"]').forEach(function (el) {
+      el.removeAttribute('aria-label');
+      if (!el.querySelector('.sr')) el.insertAdjacentHTML('beforeend', '<span class="sr">, tài khoản</span>');
+    });
   };
 
   function bindLayout(user, root) {
@@ -324,6 +329,33 @@
   document.addEventListener('cancel', function (e) {
     if (e.target.tagName === 'DIALOG' && e.target.hasAttribute('data-keep')) e.preventDefault();
   }, true);
+
+  // Chrome vẫn đóng hộp data-keep nếu bấm Esc liên tiếp, nên chặn ngay từ phím bấm
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && e.target.closest && e.target.closest('dialog[data-keep]')) e.preventDefault();
+  });
+
+  // Hộp chấm bài: đã gõ điểm hay nhận xét mà bấm nút đóng thì nhắc một lần, bấm lần nữa mới bỏ.
+  // Trả về hàm xóa trạng thái, gọi khi đổi sang bài khác mà hộp thoại vẫn mở.
+  TL.guardClose = function (dlg) {
+    var btn = dlg.querySelector('[data-close]'), label = btn.textContent, typed = false, asked = false;
+    function calm() {
+      if (asked) dlg.querySelector('[data-err]').textContent = '';
+      asked = false;
+      btn.textContent = label;
+    }
+    function reset() { typed = false; calm(); }
+    dlg.addEventListener('input', function () { typed = true; calm(); });
+    dlg.addEventListener('close', reset);
+    btn.addEventListener('click', function (e) {
+      if (!typed || asked) return;
+      e.stopPropagation(); // chưa đóng vội
+      asked = true;
+      btn.textContent = 'Bỏ, không lưu';
+      dlg.querySelector('[data-err]').textContent = 'Điểm và nhận xét vừa nhập chưa được lưu.';
+    });
+    return reset;
+  };
 
   // Đổi chữ và màu của một nhãn <span class="badge">
   TL.setBadge = function (el, text, kind) {
