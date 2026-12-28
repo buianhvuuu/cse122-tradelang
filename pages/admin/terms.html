@@ -63,13 +63,13 @@
           <div class="table-wrap">
             <table class="t">
               <thead>
-                <tr><th scope="col">Người dùng</th><th scope="col">Vai trò</th><th scope="col">Trạng thái</th><th scope="col">Ngày đăng ký</th><th scope="col">Thao tác</th></tr>
+                <tr><th scope="col">Thuật ngữ</th><th scope="col">Từ loại</th><th scope="col">Chủ đề</th><th scope="col">Level</th><th scope="col">Thao tác</th></tr>
               </thead>
               <tbody>
-                <tr><td><div class="skel skel-name"></div><div class="skel skel-short"></div></td><td><div class="skel"></div></td><td><div class="skel skel-pill"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td></tr>
-                <tr><td><div class="skel skel-name"></div><div class="skel skel-short"></div></td><td><div class="skel"></div></td><td><div class="skel skel-pill"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td></tr>
-                <tr><td><div class="skel skel-name"></div><div class="skel skel-short"></div></td><td><div class="skel"></div></td><td><div class="skel skel-pill"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td></tr>
-                <tr><td><div class="skel skel-name"></div><div class="skel skel-short"></div></td><td><div class="skel"></div></td><td><div class="skel skel-pill"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td></tr>
+                <tr><td><div class="skel skel-name"></div><div class="skel skel-short"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td></tr>
+                <tr><td><div class="skel skel-name"></div><div class="skel skel-short"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td></tr>
+                <tr><td><div class="skel skel-name"></div><div class="skel skel-short"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td></tr>
+                <tr><td><div class="skel skel-name"></div><div class="skel skel-short"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td></tr>
               </tbody>
             </table>
           </div>
@@ -94,12 +94,15 @@
 
         <!-- Trạng thái 4: Thành công — bảng thuật ngữ; điện thoại hiện dạng thẻ nhờ t-cards -->
         <div data-state="success" hidden>
+          <div class="list-top">
+            <p class="muted" id="term-info" aria-live="polite" style="margin: 10px 20px"></p>
+          </div>
           <div class="table-wrap">
             <table class="t t-cards">
               <thead>
-                <tr><th scope="col"><span class="sr">Chọn</span></th><th scope="col" data-col="name"><button type="button" class="th-sort" data-sort="name">Người dùng</button></th><th scope="col">Vai trò</th><th scope="col">Trạng thái</th><th scope="col" data-col="created"><button type="button" class="th-sort" data-sort="created">Ngày đăng ký</button></th><th scope="col">Thao tác</th></tr>
+                <tr><th scope="col">Thuật ngữ</th><th scope="col">Từ loại</th><th scope="col">Chủ đề</th><th scope="col">Level</th><th scope="col">Thao tác</th></tr>
               </thead>
-              <tbody id="user-body"></tbody>
+              <tbody id="term-body"></tbody>
             </table>
           </div>
         </div>
@@ -107,21 +110,17 @@
     </main>
   </div>
 
-  <!-- Mẫu một dòng người dùng -->
-  <template id="tpl-user">
+  <!-- Mẫu một dòng thuật ngữ -->
+  <template id="tpl-term">
     <tr>
-      <td data-label="Chọn"><input type="checkbox" data-pick></td>
-      <td data-label="Người dùng"><div class="cell-user"><strong data-f="name"></strong><small data-f="email"></small></div></td>
-      <td data-label="Vai trò"><div class="cell-user"><span data-f="role"></span><small data-f="group"></small></div></td>
-      <td data-label="Trạng thái"><span class="cell-user"><span><span class="badge" data-f="status"></span></span><small data-f="reason" hidden></small></span></td>
-      <td data-label="Ngày đăng ký"><time data-f="created"></time></td>
+      <td data-label="Thuật ngữ"><div class="cell-user"><strong data-f="en" lang="en"></strong><small data-f="vi"></small></div></td>
+      <td data-label="Từ loại" data-f="pos"></td>
+      <td data-label="Chủ đề" data-f="topic"></td>
+      <td data-label="Level" data-f="level"></td>
       <td data-label="Thao tác">
         <div class="actions">
           <button type="button" class="link" data-do="edit">Sửa</button>
-          <button type="button" class="link" data-do="approve">Duyệt</button>
-          <button type="button" class="link bad" data-do="lock">Khóa</button>
-          <button type="button" class="link" data-do="unlock">Mở khóa</button>
-          <span class="muted small" data-self>Tài khoản của bạn</span>
+          <button type="button" class="link bad" data-do="del">Xóa</button>
         </div>
       </td>
     </tr>
