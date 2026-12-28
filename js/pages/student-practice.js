@@ -268,6 +268,7 @@
     if (!d) { go(); return; }
     if (playing) playing.stop();
     ending = true;
+    clearInterval(timer); // đồng hồ chạy tiếp sẽ tưởng tab khác đã nộp, đưa về danh sách trước khi kịp mở trang kết quả
     clearTimeout(saveSoon);
     var stop = d.end ? Math.min(Date.now(), d.end) : Date.now();
     var t = { id: TL.nextId('x-'), examId: exam.id, userId: user.id, studentName: user.name, at: TL.nowIso(), used: d.end ? Math.max(1, Math.round((stop - d.at) / 60000)) : 0,
@@ -279,6 +280,7 @@
     TL.commit($('run')).then(function (ok) {
       if (ok) { location.replace('practice.html?' + new URLSearchParams(late ? { try: t.id, late: 1 } : { try: t.id })); return; }
       ending = false; // bài làm còn nguyên, bấm Nộp bài lại được
+      if (d.end && Date.now() < d.end) timer = setInterval(tick, 1000); // còn giờ thì đồng hồ chạy tiếp
     });
   }
   $('x-submit').addEventListener('click', function () {
