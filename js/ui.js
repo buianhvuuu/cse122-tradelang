@@ -86,21 +86,24 @@
   };
 
   // ---------- Tra từ bất kỳ trong văn bản mẫu ----------
-  // Trả về { word, vi, pos }. vi rỗng nghĩa là chưa có trong kho.
+  // Trả về { word, vi, pos, ipa }. vi rỗng nghĩa là chưa có trong kho.
   TL.lookupWord = function (word) {
     var dict = TL.DICT || {}, low = word.toLowerCase();
     // phải dùng hasOwnProperty, không thì từ "constructor" lấy nhầm hàm có sẵn của object
-    function own(k) { return Object.prototype.hasOwnProperty.call(dict, k) ? dict[k] : ''; }
+    function own(k) { return Object.prototype.hasOwnProperty.call(dict, k) ? dict[k] : null; }
     function find(w) {
       var t = TL.termByEn(w); // thuật ngữ của giảng viên được ưu tiên hơn kho từ
-      return t ? { vi: t.vi, pos: t.pos } : { vi: own(w) || own(w.toLowerCase()), pos: '' };
+      if (t) return { vi: t.vi, pos: t.pos, ipa: TL.ipa(w) };
+      var d = own(w) || own(w.toLowerCase()) || ['', '', '']; // [từ loại, phiên âm, nghĩa]
+      return { pos: d[0], ipa: d[1], vi: d[2] };
     }
     var r = find(word), one = low.replace(/s$/, '');
     if (!r.vi && one !== low) { // chưa có "offers" thì thử "offer", nói rõ là đoán theo dạng gốc
       r = find(one);
       if (r.vi) r.vi = 'Dạng của "' + one + '": ' + r.vi;
+      r.ipa = ''; // phiên âm của "offer" không phải của "offers", thà để trống còn hơn ghi sai
     }
-    return { word: word, vi: r.vi, pos: r.pos };
+    return { word: word, vi: r.vi, pos: r.pos, ipa: r.ipa };
   };
 
   // Bọc từng từ tiếng Anh trong <span class="lookup">. Đầu vào là chữ đã escape, có sẵn các thẻ <mark>.
@@ -129,10 +132,14 @@
   }
   // Chữ vàng mang sẵn nội dung trong data-*, từ thường thì tra lúc bấm
   function popData(el) {
-    if (el.classList.contains('term')) return { word: el.dataset.word, ipa: el.dataset.ipa, pos: el.dataset.pos, note: el.dataset.note || 'Chưa có chú thích.' };
+    if (el.classList.contains('term')) {
+      // chú thích giảng viên tự gõ (không nằm trong glossary) thì mượn từ loại, phiên âm của kho từ
+      var d = TL.lookupWord(el.dataset.word);
+      return { word: el.dataset.word, ipa: el.dataset.ipa || d.ipa, pos: el.dataset.pos || d.pos, note: el.dataset.note || 'Chưa có chú thích.' };
+    }
     var r = TL.lookupWord(el.textContent);
     var out = r.vi ? '' : 'https://dictionary.cambridge.org/dictionary/english-vietnamese/' + encodeURIComponent(r.word.toLowerCase());
-    return { word: r.word, ipa: TL.ipa(r.word), pos: r.pos, note: r.vi || 'Kho từ của web chưa có từ này.', link: out };
+    return { word: r.word, ipa: r.ipa, pos: r.pos, note: r.vi || 'Kho từ của web chưa có từ này.', link: out };
   }
   function openPop(mark) {
     closePop();
