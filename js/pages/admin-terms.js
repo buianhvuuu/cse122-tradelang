@@ -44,6 +44,10 @@
   }
 
   // ---------- Sự kiện của bộ lọc ----------
+  function clearFilters() {
+    filters.reset();
+    S.q = S.topic = S.level = '';
+  }
   filters.addEventListener('input', function () {
     var f = filters.elements;
     S.q = f.q.value; S.topic = f.topic.value; S.level = f.level.value;
@@ -52,8 +56,7 @@
   filters.addEventListener('submit', function (e) { e.preventDefault(); }); // bấm Enter trong ô tìm không tải lại trang
   document.getElementById('btn-clear').addEventListener('click', function () {
     if (TL.forcedState()) history.replaceState(null, '', location.pathname); // đang xem thử ?state=empty
-    filters.reset();
-    S.q = S.topic = S.level = '';
+    clearFilters();
     drawTerms();
     filters.elements.q.focus();
   });
@@ -101,6 +104,7 @@
       if (!ok) return;
       dlg.close();
       TL.toast(editing ? 'Đã lưu thay đổi' : 'Đã thêm thuật ngữ', 'ok');
+      if (filterTerms().indexOf(editing || d) < 0) clearFilters(); // bộ lọc đang giấu từ vừa lưu thì bỏ lọc để thấy nó
       drawTerms();
     });
   });
