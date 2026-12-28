@@ -23,6 +23,12 @@ describe('remapOptions', () => {
   it('thay hết bằng chữ mới, giữ số dòng: từ chối', () => assert.strictEqual(remapOptions(vi, ['táo', 'cam', 'chuối'], [0]), null));
   it('đổi sang nghĩa ngược lại: từ chối', () => assert.strictEqual(remapOptions(['có', 'chưa'], ['không', 'chưa'], [0]), null));
   it('đáp án một chữ cái đổi sang chữ khác: từ chối', () => assert.strictEqual(remapOptions(old, ['A', 'X', 'C'], [1]), null));
+  it('đổi con số (10% thành 15%): từ chối', () => assert.strictEqual(remapOptions(['10%', '5%'], ['15%', '5%'], [0]), null));
+  it('thêm một chữ số, bỏ dấu thập phân: từ chối', () => {
+    assert.strictEqual(remapOptions(['500 units', 'x'], ['5000 units', 'x'], [0]), null);
+    assert.strictEqual(remapOptions(['1.5%', 'x'], ['15%', 'x'], [0]), null);
+  });
+  it('sửa chữ mà giữ nguyên số thì được', () => assert.deepStrictEqual(remapOptions(['giảm 10% đơn giá', 'x'], ['giảm 10% đơn giá.', 'x'], [0]), { 0: 0 }));
   it('thay đáp án chưa ai chọn thì được', () => assert.deepStrictEqual(remapOptions(vi, ['báo giá', 'táo', 'cam'], [0]), { 0: 0 }));
   it('số đáp án đã chọn không tồn tại: từ chối', () => {
     assert.strictEqual(remapOptions(old, ['A', 'B', 'C'], [9]), null);

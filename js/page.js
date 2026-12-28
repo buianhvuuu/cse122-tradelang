@@ -308,6 +308,12 @@
     return dlg;
   };
   // Hiện thông báo lỗi kiểm tra dữ liệu trong hộp thoại
+  // Món đang thao tác vừa bị tab khác xóa: màn hình đang cũ, báo rồi tải lại cho đúng.
+  TL.gone = function (page) {
+    TL.toast('Mục này đã được xóa ở tab khác. Đang tải lại trang…', 'bad');
+    setTimeout(function () { if (page) location.href = page; else location.reload(); }, 1500);
+  };
+  TL.GONE_SAVE = 'Mục này vừa bị xóa hoặc thay ở tab khác nên chưa lưu được. Chép lại phần cần giữ rồi tải lại trang.';
   TL.dialogError = function (dlg, msg) {
     dlg.querySelector('[data-err]').textContent = msg;
   };

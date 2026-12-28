@@ -80,13 +80,14 @@
     $('dlg-task').close();
     TL.confirm({ title: 'Gỡ bài luyện này?', message: 'Bài biến khỏi mục "Được giao" của sinh viên. Bài đã nộp và điểm vẫn còn ở bảng bên dưới.', ok: 'Gỡ bài', danger: true }).then(function (yes) {
       if (!yes) return;
-      TL.db.examTasks.splice(TL.db.examTasks.indexOf(task(id)), 1);
+      if (!TL.drop(TL.db.examTasks, task(id))) return TL.gone();
       TL.commit().then(function (ok) { if (ok) TL.toast('Đã gỡ bài luyện', 'ok'); drawTasks(); drawSubs(); });
     });
   });
   $('form-give').addEventListener('submit', function (e) {
     e.preventDefault();
     var dlg = $('dlg-give'), k = S.task && task(S.task), r = TL.readGive(dlg.querySelector('[data-give]'), given());
+    if (S.task && !k) return TL.dialogError(dlg, TL.GONE_SAVE);
     if (r.error) return TL.dialogError(dlg, r.error);
     var x = TL.taskChoices().filter(function (o) { return o.value === $('t-exam').value; })[0], ids = Object.keys(r.classes);
     if (!ids.length) return TL.dialogError(dlg, 'Chọn ít nhất một lớp.');

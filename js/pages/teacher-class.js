@@ -141,7 +141,7 @@
   });
   $('form-edit').addEventListener('submit', function (e) {
     e.preventDefault();
-    var dlg = $('dlg-edit'), name = $('c-name').value.trim().replace(/\s+/g, ' '), bad = TL.classNameError(name, c.id);
+    var dlg = $('dlg-edit'), name = $('c-name').value.trim().replace(/\s+/g, ' '), bad = TL.classById(c.id) ? TL.classNameError(name, c.id) : TL.GONE_SAVE;
     if (bad) { TL.dialogError(dlg, bad); $('c-name').focus(); return; }
     c.name = name;
     c.note = $('c-note').value.trim();
@@ -164,7 +164,7 @@
       message: empty ? 'Lớp chưa có sinh viên nào nên sẽ bị xóa hẳn.' : 'Lớp không còn hiện trong danh sách và số liệu, sinh viên không phải nộp bài của lớp nữa. Điểm vẫn giữ, bạn mở lại lúc nào cũng được ở cuối trang "Lớp của tôi".' }).then(function (yes) {
       if (!yes) return;
       if (empty) {
-        TL.db.classes.splice(TL.db.classes.indexOf(c), 1);
+        if (!TL.drop(TL.db.classes, c)) return TL.gone('classes.html');
         TL.db.assignments.forEach(function (a) { delete a.classes[c.id]; });
         TL.db.examTasks = TL.db.examTasks.filter(function (k) { return k.classId !== c.id; });
       } else c.ended = true;

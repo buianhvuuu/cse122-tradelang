@@ -4,7 +4,7 @@
 (function () {
   var db = TL.db;
   var S = { aid: null, page: 1, onlyPending: false, q: '', gid: null }; // aid: bài đang soạn, gid: bài nộp đang chấm
-  var qIndex = -1;  // câu hỏi đang sửa trong hộp thoại (-1 = thêm mới)
+  var editingQ;     // câu hỏi đang sửa trong hộp thoại (trống = thêm mới). Giữ chính nó, không giữ số thứ tự: tab khác xóa bớt là số lệch
   var dirty = false; // thông tin đề đã sửa mà chưa lưu
   var SUB_SIZE = 8; // số bài nộp mỗi trang
   var KIND = { mcq: 'Trắc nghiệm', fill: 'Điền từ', manual: 'Tự luận · chấm tay' };
@@ -278,7 +278,7 @@
   }
   function openQuestion(i) {
     var q = i >= 0 ? current().questions[i] : { kind: 'mcq', text: '', options: [], answer: 0, points: 2 };
-    qIndex = i;
+    editingQ = i >= 0 ? q : null;
     $('h-dlg-q').textContent = i >= 0 ? 'Sửa câu hỏi' : 'Thêm câu hỏi';
     $('q-kind').value = q.kind;
     $('q-points').value = q.points;
@@ -302,7 +302,8 @@
 
   $('form-question').addEventListener('submit', function (e) {
     e.preventDefault();
-    var dlg = $('dlg-question'), a = current(), old = qIndex >= 0 ? a.questions[qIndex] : null;
+    var dlg = $('dlg-question'), a = current(), old = editingQ;
+    if (!a || (old && a.questions.indexOf(old) < 0)) return TL.dialogError(dlg, TL.GONE_SAVE);
     var q = { id: old ? old.id : 'q' + Date.now().toString(36), kind: $('q-kind').value, text: $('q-text').value.trim(), points: Number($('q-points').value) };
     if (!q.text) return TL.dialogError(dlg, 'Nhập nội dung câu hỏi.');
     if (!(q.points > 0)) return TL.dialogError(dlg, 'Điểm phải lớn hơn 0.');
@@ -326,7 +327,7 @@
     if (newTotal < max) return TL.dialogError(dlg, 'Đã có bài được chấm ' + max + ' điểm, tổng điểm đề không thể xuống ' + newTotal + '.');
     var lost = old ? keepAnswers(a, old, q) : '';
     if (lost) return TL.dialogError(dlg, lost);
-    if (old) a.questions[qIndex] = q; else a.questions.push(q);
+    if (old) a.questions[a.questions.indexOf(old)] = q; else a.questions.push(q);
     var changed = rescore(a);
     a.updated = TL.today();
     TL.commit(dlg).then(function (ok) {
@@ -369,7 +370,7 @@
   }
   $('form-meta').addEventListener('submit', function (e) {
     e.preventDefault();
-    var err = readMeta(current());
+    var err = current() ? readMeta(current()) : TL.GONE_SAVE;
     if (err) { $('meta-err').textContent = err; return; }
     saveMeta($('form-meta'), 'Đã lưu đề');
   });
@@ -407,10 +408,12 @@
 
   // Xóa cả đề: xóa luôn bài nộp và bản nháp của đề đó
   $('btn-del').addEventListener('click', function () {
-    var a = current(), n = subsOf(a).length;
+    var a = current();
+    if (!a) return TL.gone('assignments.html');
+    var n = subsOf(a).length;
     TL.confirm({ title: 'Xóa bài tập "' + a.title + '"?', message: (n ? n + ' bài nộp và điểm của đề này cũng bị xóa. ' : '') + 'Thao tác này không hoàn tác được.', ok: 'Xóa bài tập', danger: true }).then(function (yes) {
       if (!yes) return;
-      db.assignments.splice(db.assignments.indexOf(a), 1);
+      if (!TL.drop(db.assignments, a)) return TL.gone('assignments.html');
       db.submissions = db.submissions.filter(function (s) { return s.assignmentId !== a.id; });
       Object.keys(db.progress).forEach(function (uid) { if (db.progress[uid].work) delete db.progress[uid].work[a.id]; });
       TL.commit().then(function (ok) {
@@ -429,16 +432,18 @@
     var li = e.target.closest('li');
     if (!li) return;
     var i = Number(li.dataset.index), a = current();
+    if (!a) return TL.gone('assignments.html');
     if (e.target.closest('[data-edit-q]')) openQuestion(i);
     if (e.target.closest('[data-del-q]')) {
-      var n = subsOf(a).length, max = maxGiven(a);
-      if (TL.totalPoints(a) - Number(a.questions[i].points) < max) {
+      var n = subsOf(a).length, max = maxGiven(a), q = a.questions[i];
+      if (!q) return TL.gone();
+      if (TL.totalPoints(a) - Number(q.points) < max) {
         TL.toast('Không xóa được: đã có bài được chấm ' + max + ' điểm, cao hơn tổng điểm còn lại của đề.', 'bad');
         return;
       }
       TL.confirm({ title: 'Xóa câu hỏi ' + (i + 1) + '?', message: 'Câu hỏi sẽ bị xóa khỏi đề.' + (n ? ' Đề đã có ' + n + ' bài nộp, tổng điểm sẽ thay đổi.' : ''), ok: 'Xóa', danger: true }).then(function (yes) {
         if (!yes) return;
-        a.questions.splice(i, 1);
+        if (!TL.drop(a.questions, q)) return TL.gone();
         var changed = rescore(a);
         TL.commit().then(function (ok) {
           drawQuestions(); drawGrading();

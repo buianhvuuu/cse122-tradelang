@@ -4,9 +4,12 @@
 
   // "Sửa chính tả" = đổi ít chữ. Khoảng cách Levenshtein: số lần thêm, xoá hoặc thay một ký tự để chữ cũ thành chữ mới.
   // Cho tối đa 2 lần (chữ dài thì 1/4 độ dài), và không được thay sạch cả chữ.
+  // Con số thì không có "gõ nhầm": 10% thành 15% là đáp án khác, dù chỉ đổi một ký tự.
   function isTypoFix(a, b) {
     function plain(x) { return x.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase(); }
+    function numbers(x) { return (x.match(/\d+([.,]\d+)*/g) || []).join(' '); }
     a = plain(a); b = plain(b);
+    if (numbers(a) !== numbers(b)) return false;
     var row = [], i, j;
     for (j = 0; j <= b.length; j++) row[j] = j;
     for (i = 1; i <= a.length; i++) {
