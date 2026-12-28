@@ -105,12 +105,31 @@
   });
   document.getElementById('btn-add').addEventListener('click', function () { openTerm(); });
 
+  // ---------- Xóa thuật ngữ ----------
+  function removeTerm(t) {
+    var used = TL.db.lessons.filter(function (l) { return l.termIds.indexOf(t.id) >= 0; }); // bài học đang dùng từ này
+    TL.confirm({
+      title: 'Xóa "' + t.en + '"?',
+      message: used.length ? 'Từ này đang nằm trong ' + used.length + ' bài học và sẽ được gỡ khỏi các bài đó.' : 'Từ này chưa nằm trong bài học nào.',
+      ok: 'Xóa', danger: true
+    }).then(function (yes) {
+      if (!yes) return;
+      TL.db.terms.splice(TL.db.terms.indexOf(t), 1);
+      used.forEach(function (l) { l.termIds = l.termIds.filter(function (id) { return id !== t.id; }); });
+      TL.log(me, 'xóa thuật ngữ', t.en);
+      TL.commit().then(function (ok) {
+        if (ok) TL.toast('Đã xóa "' + t.en + '"', 'ok');
+        drawTerms(); // lưu hỏng thì TL.commit đã trả từ về kho, vẽ lại để thấy
+      });
+    });
+  }
+
   // Nút trong bảng: gắn một sự kiện cho cả thân bảng, bấm vào đâu thì tìm nút ở đó
   document.getElementById('term-body').addEventListener('click', function (e) {
     var btn = e.target.closest('[data-do]');
     if (!btn) return;
     var t = TL.term(btn.closest('tr').dataset.id);
-    if (btn.dataset.do === 'edit') openTerm(t);
+    if (btn.dataset.do === 'edit') openTerm(t); else removeTerm(t);
   });
 
   // Đổ lựa chọn cho hai ô lọc
