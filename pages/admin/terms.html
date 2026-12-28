@@ -115,6 +115,19 @@
           </div>
         </div>
       </section>
+
+      <!-- Phân loại: mỗi chủ đề có bao nhiêu từ ở từng level -->
+      <section class="card mt" aria-labelledby="h-topics">
+        <h2 id="h-topics">Phân loại theo chủ đề</h2>
+        <div class="table-wrap mt-s">
+          <table class="t">
+            <thead>
+              <tr><th scope="col">Chủ đề</th><th scope="col">Level 1</th><th scope="col">Level 2</th><th scope="col">Level 3</th><th scope="col">Tổng</th></tr>
+            </thead>
+            <tbody id="topic-body"></tbody>
+          </table>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -132,6 +145,11 @@
         </div>
       </td>
     </tr>
+  </template>
+
+  <!-- Mẫu một dòng phân loại theo chủ đề -->
+  <template id="tpl-topic">
+    <tr><th scope="row" data-f="name"></th><td data-f="l1"></td><td data-f="l2"></td><td data-f="l3"></td><td><strong data-f="total"></strong></td></tr>
   </template>
 
   <!-- Hộp thoại Thêm / Sửa người dùng -->

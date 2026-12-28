@@ -27,7 +27,17 @@
     var list = filterTerms();
     document.getElementById('term-info').textContent = list.length + ' / ' + TL.db.terms.length + ' thuật ngữ';
     TL.fillList(document.getElementById('term-body'), list.map(makeRow));
+    drawTopicCounts();
     TL.showState(list.length ? 'success' : 'empty');
+  }
+
+  // ---------- Bảng phân loại: đếm trên cả kho, không theo bộ lọc ----------
+  function drawTopicCounts() {
+    TL.fillList(document.getElementById('topic-body'), TL.db.topics.map(function (topic) {
+      var mine = TL.db.terms.filter(function (t) { return t.topic === topic.id; });
+      function n(level) { return mine.filter(function (t) { return t.level === level; }).length; }
+      return TL.fromTemplate('tpl-topic', { name: topic.name, l1: n(1), l2: n(2), l3: n(3), total: mine.length });
+    }));
   }
 
   // ---------- Sự kiện của bộ lọc ----------
