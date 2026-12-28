@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kho từ vựng · TradeLang</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/theme.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="../../css/port.css">
+  <!-- Chờ đọc xong trang rồi mới vẽ, để chuyển trang không bị nháy khung trống -->
+  <link rel="expect" href="#page-end" blocking="render">
+</head>
+<body data-area="admin" data-root="../">
+  <header class="topbar">
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
+    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true"></span><span class="brand-name">TradeLang</span></a>
+    <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
+    <div class="topbar-right">
+      <button type="button" class="who" data-act="account" aria-label="Tài khoản" aria-expanded="false">
+        <span class="who-text"><strong data-user-name>Quản trị viên</strong><span>Quản trị viên</span></span>
+        <span class="avatar" aria-hidden="true" data-user-initials>AD</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+      <nav>
+        <a href="overview.html"><span class="ico i-home" aria-hidden="true"></span>Tổng quan</a>
+        <a href="users.html"><span class="ico i-users" aria-hidden="true"></span>Người dùng <span class="nav-n" data-badge="approve" hidden></span></a>
+        <a href="terms.html" class="on" aria-current="page"><span class="ico i-term" aria-hidden="true"></span>Kho từ vựng</a>
+        <a href="settings.html"><span class="ico i-cog" aria-hidden="true"></span>Cấu hình hệ thống</a>
+      </nav>
+      <button type="button" class="logout" data-act="logout"><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>
+    </aside>
+    <div class="scrim" data-act="menu"></div>
+
+    <main class="content" id="main">
+      <p class="notice warn" id="persist-warn" hidden>Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</p>
+
+      <header class="page-head">
+        <div>
+          <h1>Kho từ vựng</h1>
+          <p class="muted">Quản lý và phân loại thuật ngữ dùng chung cho cả hệ thống.</p>
+        </div>
+      </header>
+
+      <!-- Thanh lọc + nút thêm cùng một hàng. role="search" để trình đọc màn hình biết đây là vùng tìm kiếm -->
+      <form class="toolbar" id="filters" role="search" aria-label="Lọc thuật ngữ">
+        <div class="field tb-search">
+          <label class="sr" for="q">Tìm từ hoặc nghĩa</label>
+          <input id="q" name="q" type="search" placeholder="Tìm từ hoặc nghĩa">
+        </div>
+        <button type="button" class="btn primary tb-add" id="btn-add" aria-label="Thêm thuật ngữ"><span class="desk-only">+ Thêm thuật ngữ</span><span class="mob-only" aria-hidden="true">+ Thêm</span></button>
+      </form>
+
+      <section class="card table-card" aria-labelledby="h-list">
+        <h2 class="sr" id="h-list">Danh sách thuật ngữ</h2>
+
+        <!-- Trạng thái 1: Đang tải — hàng bảng dạng khung xương -->
+        <div data-state="loading">
+          <div class="table-wrap">
+            <table class="t">
+              <thead>
+                <tr><th scope="col">Người dùng</th><th scope="col">Vai trò</th><th scope="col">Trạng thái</th><th scope="col">Ngày đăng ký</th><th scope="col">Thao tác</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><div class="skel skel-name"></div><div class="skel skel-short"></div></td><td><div class="skel"></div></td><td><div class="skel skel-pill"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td></tr>
+                <tr><td><div class="skel skel-name"></div><div class="skel skel-short"></div></td><td><div class="skel"></div></td><td><div class="skel skel-pill"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td></tr>
+                <tr><td><div class="skel skel-name"></div><div class="skel skel-short"></div></td><td><div class="skel"></div></td><td><div class="skel skel-pill"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td></tr>
+                <tr><td><div class="skel skel-name"></div><div class="skel skel-short"></div></td><td><div class="skel"></div></td><td><div class="skel skel-pill"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted text-center" role="status">Đang tải danh sách thuật ngữ…</p>
+        </div>
+
+        <!-- Trạng thái 2: Rỗng — không có thuật ngữ khớp bộ lọc -->
+        <div class="state info" data-state="empty" hidden>
+          <div class="state-icon" aria-hidden="true"><span class="ico i-search"></span></div>
+          <h3 id="empty-title">Không tìm thấy thuật ngữ nào</h3>
+          <p class="muted" id="empty-text">Thử đổi từ khóa tìm kiếm hoặc bộ lọc.</p>
+          <button type="button" class="btn" id="btn-clear">Xóa bộ lọc</button>
+        </div>
+
+        <!-- Trạng thái 3: Lỗi — không tải được danh sách -->
+        <div class="state bad" data-state="error" role="alert" hidden>
+          <div class="state-icon" aria-hidden="true"><span class="ico i-alert"></span></div>
+          <h3>Không thể tải danh sách thuật ngữ</h3>
+          <p class="muted">Đã có lỗi khi kết nối tới máy chủ. Vui lòng thử lại.</p>
+          <button type="button" class="btn primary" data-retry>Thử lại</button>
+        </div>
+
+        <!-- Trạng thái 4: Thành công — bảng thuật ngữ; điện thoại hiện dạng thẻ nhờ t-cards -->
+        <div data-state="success" hidden>
+          <div class="table-wrap">
+            <table class="t t-cards">
+              <thead>
+                <tr><th scope="col"><span class="sr">Chọn</span></th><th scope="col" data-col="name"><button type="button" class="th-sort" data-sort="name">Người dùng</button></th><th scope="col">Vai trò</th><th scope="col">Trạng thái</th><th scope="col" data-col="created"><button type="button" class="th-sort" data-sort="created">Ngày đăng ký</button></th><th scope="col">Thao tác</th></tr>
+              </thead>
+              <tbody id="user-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mẫu một dòng người dùng -->
+  <template id="tpl-user">
+    <tr>
+      <td data-label="Chọn"><input type="checkbox" data-pick></td>
+      <td data-label="Người dùng"><div class="cell-user"><strong data-f="name"></strong><small data-f="email"></small></div></td>
+      <td data-label="Vai trò"><div class="cell-user"><span data-f="role"></span><small data-f="group"></small></div></td>
+      <td data-label="Trạng thái"><span class="cell-user"><span><span class="badge" data-f="status"></span></span><small data-f="reason" hidden></small></span></td>
+      <td data-label="Ngày đăng ký"><time data-f="created"></time></td>
+      <td data-label="Thao tác">
+        <div class="actions">
+          <button type="button" class="link" data-do="edit">Sửa</button>
+          <button type="button" class="link" data-do="approve">Duyệt</button>
+          <button type="button" class="link bad" data-do="lock">Khóa</button>
+          <button type="button" class="link" data-do="unlock">Mở khóa</button>
+          <span class="muted small" data-self>Tài khoản của bạn</span>
+        </div>
+      </td>
+    </tr>
+  </template>
+
+  <!-- Hộp thoại Thêm / Sửa người dùng -->
+  <dialog class="modal" id="dlg-user" aria-labelledby="h-dlg-user">
+    <form id="form-user" novalidate>
+      <h2 id="h-dlg-user">Thêm người dùng</h2>
+      <div class="field">
+        <label for="u-name">Họ và tên</label>
+        <input id="u-name" name="name" type="text" required maxlength="60" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="u-email">Email</label>
+        <input id="u-email" name="email" type="email" required autocomplete="off">
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="u-role">Vai trò</label>
+          <select id="u-role" name="role">
+            <option value="student">Sinh viên</option>
+            <option value="teacher">Giảng viên</option>
+            <option value="admin">Quản trị viên</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="u-status">Trạng thái</label>
+          <select id="u-status" name="status">
+            <option value="active">Hoạt động</option>
+            <option value="pending">Chờ duyệt</option>
+            <option value="locked">Bị khóa</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" id="u-group-field">
+        <label for="u-group">Lớp</label>
+        <select id="u-group" name="group"></select>
+      </div>
+      <div class="field" id="u-pass-field">
+        <label for="u-pass" id="u-pass-label">Mật khẩu ban đầu</label>
+        <input id="u-pass" name="pass" type="text" value="123456" aria-describedby="u-pass-hint">
+        <span class="hint" id="u-pass-hint">Ít nhất 6 ký tự.</span>
+      </div>
+      <p class="err" role="alert" data-err></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close>Hủy</button>
+        <button type="submit" class="btn primary" id="u-submit">Thêm người dùng</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../../js/data.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/store.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/page.js"></script>
+  <script src="../../js/account.js"></script>
+  <script src="../../js/search.js"></script>
+  <script src="../../js/pages/admin-terms.js"></script>
+  <template id="page-end"></template>
+</body>
+</html>
