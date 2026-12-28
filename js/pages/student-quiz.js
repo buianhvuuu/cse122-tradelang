@@ -69,6 +69,7 @@
     document.getElementById('skip-to').hidden = nb < 0 || nb === cur;
     document.getElementById('next').hidden = last;
     document.getElementById('next').textContent = ans[cur] < 0 ? 'Để sau' : 'Câu tiếp';
+    document.getElementById('next').className = 'btn' + (ans[cur] < 0 ? '' : ' primary'); // chưa trả lời thì không mời bỏ qua
     document.getElementById('finish').hidden = !last;
 
     TL.fillList(document.getElementById('q-nav'), qs.map(function (y, i) {
