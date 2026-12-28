@@ -15,6 +15,19 @@ describe('remapOptions', () => {
   it('chưa ai chọn: danh sách nào cũng được', () => assert.deepStrictEqual(remapOptions(old, ['X', 'Y'], []), {}));
   it('bỏ đáp án đã có người chọn: từ chối', () => assert.strictEqual(remapOptions(old, ['A', 'B'], [2]), null));
   it('vừa đảo vừa sửa chữ: từ chối, không đoán', () => assert.strictEqual(remapOptions(old, ['C', 'B', 'Aa'], [0]), null));
+
+  const vi = ['báo giá', 'hóa đơn', 'lô hàng'];
+  it('sửa lỗi gõ tiếng Việt', () => assert.deepStrictEqual(remapOptions(['báo gia', 'hóa dơn'], vi.slice(0, 2), [0, 1]), { 0: 0, 1: 1 }));
+  it('đảo 2 chữ cái cạnh nhau (recieve)', () => assert.deepStrictEqual(remapOptions(['recieve', 'send'], ['receive', 'send'], [0]), { 0: 0 }));
+  it('chỉ đổi hoa thường và khoảng trắng', () => assert.deepStrictEqual(remapOptions(['INVOICE  NOTE'], ['invoice note'], [0]), { 0: 0 }));
+  it('thay hết bằng chữ mới, giữ số dòng: từ chối', () => assert.strictEqual(remapOptions(vi, ['táo', 'cam', 'chuối'], [0]), null));
+  it('đổi sang nghĩa ngược lại: từ chối', () => assert.strictEqual(remapOptions(['có', 'chưa'], ['không', 'chưa'], [0]), null));
+  it('đáp án một chữ cái đổi sang chữ khác: từ chối', () => assert.strictEqual(remapOptions(old, ['A', 'X', 'C'], [1]), null));
+  it('thay đáp án chưa ai chọn thì được', () => assert.deepStrictEqual(remapOptions(vi, ['báo giá', 'táo', 'cam'], [0]), { 0: 0 }));
+  it('số đáp án đã chọn không tồn tại: từ chối', () => {
+    assert.strictEqual(remapOptions(old, ['A', 'B', 'C'], [9]), null);
+    assert.strictEqual(remapOptions(old, ['A', 'B', 'C'], ['abc']), null);
+  });
 });
 
 describe('pickLine', () => {

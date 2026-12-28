@@ -2,14 +2,34 @@
 (function () {
   var TL = (window.TL = window.TL || {});
 
+  // "Sửa chính tả" = đổi ít chữ. Khoảng cách Levenshtein: số lần thêm, xoá hoặc thay một ký tự để chữ cũ thành chữ mới.
+  // Cho tối đa 2 lần (chữ dài thì 1/4 độ dài), và không được thay sạch cả chữ.
+  function isTypoFix(a, b) {
+    function plain(x) { return x.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase(); }
+    a = plain(a); b = plain(b);
+    var row = [], i, j;
+    for (j = 0; j <= b.length; j++) row[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var diag = row[0]; row[0] = i;
+      for (j = 1; j <= b.length; j++) {
+        var up = row[j];
+        row[j] = Math.min(up + 1, row[j - 1] + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
+        diag = up;
+      }
+    }
+    var max = Math.max(a.length, b.length), d = row[b.length];
+    return d === 0 || (d < max && d <= Math.max(2, Math.floor(max / 4)));
+  }
+
   // Bài nộp và bản nháp chỉ lưu SỐ THỨ TỰ đáp án sinh viên chọn, nên sửa danh sách đáp án thì phải đổi số theo.
   // picked: các số thứ tự (cũ) đã có người chọn. Trả về { số cũ: số mới }, null = không đổi được mà vẫn giữ đúng bài làm.
   TL.remapOptions = function (oldList, newList, picked) {
     var map = {};
     for (var n = 0; n < picked.length; n++) {
       var i = Number(picked[n]), to = newList.indexOf(oldList[i]);
-      // Không còn chữ cũ: chỉ coi là sửa lỗi chính tả khi số đáp án giữ nguyên và chỗ đó là một chữ hoàn toàn mới
-      if (to < 0 && newList.length === oldList.length && i < newList.length && oldList.indexOf(newList[i]) < 0) to = i;
+      // Không còn chữ cũ: chỉ coi là sửa lỗi chính tả khi số đáp án giữ nguyên, chỗ đó là một chữ mới
+      // và chữ mới gần giống chữ cũ. Thay hẳn chữ khác thì bài đã nộp sẽ hiện đáp án sinh viên chưa từng chọn.
+      if (to < 0 && newList.length === oldList.length && i < newList.length && oldList.indexOf(newList[i]) < 0 && isTypoFix(oldList[i], newList[i])) to = i;
       if (to < 0) return null;
       map[i] = to;
     }
