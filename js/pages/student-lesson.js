@@ -67,7 +67,10 @@
         TL.toast(on ? 'Đã học xong bài' : 'Đã bỏ đánh dấu', 'ok');
       }
       mark.onclick = function () {
-        if (p.learned.indexOf(l.id) >= 0) setLearned(false);
+        if (p.learned.indexOf(l.id) >= 0) {
+          TL.confirm({ title: 'Bỏ đánh dấu đã học?', message: 'Bài này sẽ quay về chưa học, tiến độ của chủ đề cũng giảm theo.', ok: 'Bỏ đánh dấu', cancel: 'Giữ lại', danger: true })
+            .then(function (yes) { if (yes) setLearned(false); });
+        }
         else if (!terms.length) setLearned(true); // bài chưa gắn từ nào thì không có gì để hỏi
         else openCheck();
       };
