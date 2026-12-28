@@ -7,7 +7,7 @@
   var seed = 0; // đổi mỗi lần luyện để câu nhiễu và thứ tự không lặp lại
   var fresh = 0; // số câu đã hiện ở lần vẽ trước
   var step, shown, chosen; // step: lượt đang chờ trả lời; shown: các lượt đã hiện
-  var tried, missed; // tried: các câu đã chọn sai ở lượt này; missed: các lượt đã trả lời sai
+  var tried, missed, hinted; // tried: các câu đã chọn sai ở lượt này; missed: các lượt đã trả lời sai; hinted: các lượt đã xem gợi ý
 
   // Thứ tự: theo chủ đề rồi level, giống trang Bài học
   function pickDialog() {
@@ -36,7 +36,7 @@
     document.querySelectorAll('[data-role]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.role === me); });
     // Tình huống giảng viên viết cho người mua, nên vai người bán có câu riêng
     document.getElementById('situation').textContent = me === 'B' ? d.situation : 'Bạn là người bán trong tình huống "' + d.name + '". Đối tác là khách mua, hãy trả lời để giữ được khách.';
-    step = 0; fresh = 0; shown = []; tried = []; missed = []; chosen = -1; seed = TL.newSeed();
+    step = 0; fresh = 0; shown = []; tried = []; missed = []; hinted = []; chosen = -1; seed = TL.newSeed();
     advance();
     document.getElementById('msg').hidden = true;
     document.getElementById('hint-box').hidden = true;
@@ -53,7 +53,8 @@
   }
   function drawScore() {
     var total = d.turns.filter(function (t) { return t.r === me; }).length;
-    document.getElementById('talk-score').textContent = 'Đúng ngay lần đầu ' + (total - missed.length) + ' / ' + total + ' câu.';
+    var helped = hinted.filter(function (i) { return missed.indexOf(i) < 0; }).length; // câu vừa xem gợi ý vừa sai thì chỉ trừ một lần
+    document.getElementById('talk-score').textContent = 'Đúng ngay lần đầu ' + (total - missed.length - helped) + ' / ' + total + ' câu.' + (helped ? ' Không tính ' + helped + ' câu đã xem gợi ý.' : '');
   }
   function draw() {
     var done = step >= d.turns.length;
@@ -135,6 +136,7 @@
     var box = document.getElementById('hint-box');
     box.textContent = 'Gợi ý: nghĩa của câu đúng là "' + d.turns[step].vi + '"';
     box.hidden = false;
+    if (hinted.indexOf(step) < 0) hinted.push(step);
   });
   document.getElementById('answer').addEventListener('submit', function (e) {
     e.preventDefault();

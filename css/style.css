@@ -347,6 +347,7 @@ mark.term[aria-expanded="true"] { background: #ffc021; }
 .fc-btn .fc-i { font-size: 13px; color: var(--color-text-muted); }
 .fc-btn kbd { position: absolute; top: 4px; right: 6px; font: 12px var(--font); color: var(--color-text-muted); }
 .fc-btn:hover { background: #f1f3f1; }
+.fc-btn:disabled { opacity: .45; background: #fff; cursor: not-allowed; }
 .fc-btn.again .fc-t { color: var(--color-danger); }
 .fc-btn.hard .fc-t { color: var(--color-warning); }
 .fc-btn.good .fc-t { color: var(--color-primary); }

@@ -274,7 +274,7 @@
     } else {
       $('g-before').textContent = q.before;
       $('g-first-letters').textContent = q.answer.split(' ').map(function (w) { return w[0] + '…'; }).join(' ');
-      $('g-after').textContent = q.after;
+      $('g-after').textContent = tail(q);
       $('g-typed').readOnly = !!result;
     }
     if (result) feedback('g-recall-fb', result === 'ok', result === 'ok' ? 'Đúng rồi.' : typo ? 'Sai chính tả: ' + typo + '. Câu này sẽ quay lại.' : 'Chưa đúng. Câu này sẽ quay lại.', sentence(q));
@@ -284,7 +284,9 @@
     show('g-recall-next', !!result);
   }
   function tile(word) { return TL.fromTemplate('tpl-g-tile', { word: word }); }
-  function sentence(q) { return q.tiles ? q.answer + '.' : (q.before + ' ' + q.answer + ' ' + q.after).replace(' !', '!'); }
+  // Phần sau chỗ trống: bắt đầu bằng dấu câu thì viết liền, là chữ thì cách ra
+  function tail(q) { return (/^[.,!?;:]/.test(q.after) ? '' : ' ') + q.after; }
+  function sentence(q) { return q.tiles ? q.answer + '.' : (q.before + ' ' + q.answer + tail(q)).trim(); }
   function check(giveUp) {
     if (result) return;
     var q = guide.recall[queue[0]];

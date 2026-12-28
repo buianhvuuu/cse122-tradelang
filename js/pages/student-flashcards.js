@@ -250,6 +250,10 @@
     $('rate-box').hidden = !run.flipped;
     document.querySelectorAll('.fc-btn').forEach(function (b, i) { b.querySelector('[data-ivl]').textContent = TL.fc.fmt(pv[i]); });
 
+    // Gõ sai thì chưa thể coi là nhớ: khóa hai mức "Nhớ nhưng khó" và "Nhớ dễ dàng"
+    document.querySelectorAll('.fc-btn').forEach(function (b) { b.disabled = !canRate(Number(b.dataset.g)); });
+    if (!canRate(3)) $('fc-ask').textContent = 'Bạn chưa gõ đúng nên chọn "Quên" hoặc "Nhớ một phần".';
+
     // Đặt con trỏ đúng chỗ để dùng bàn phím
     if (run.flipped) {
       var first = document.querySelector('.fc-btn.' + (run.typing && !run.ok ? 'again' : 'good'));
@@ -263,8 +267,9 @@
 
   function flip() { if (!run || run.flipped) return; run.flipped = true; study(); }
 
+  function canRate(g) { return !run.typing || run.ok || g <= 1; }
   function rate(g) {
-    if (!run || !run.flipped) return;
+    if (!run || !run.flipped || !canRate(g)) return;
     var id = run.queue.shift();
     var c = TL.fc.answer(user.id, id, g);
     run.c[g]++;

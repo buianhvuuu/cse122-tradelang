@@ -254,7 +254,8 @@ a.card.card-link:hover { border-color: #7db7b8; }
   .strip .sub:not(:has(a)) { display: none; }
   .today-main { flex-direction: column; align-items: stretch; }
   .topbar-right .btn { padding: 6px 8px; font-size: 13px; }
-  .q-foot .btn { flex: 1; min-width: 0; }
+  .q-foot { flex-wrap: wrap; } /* nút chữ dài thì xuống hàng, không tràn chữ ra ngoài */
+  .q-foot .btn { flex: 1 1 auto; }
   /* Người dùng trên điện thoại: tên ở trên, vai trò + ngày một dòng, đỡ phải cuộn 6 dòng mỗi người */
   [data-area="admin"] .table-card .t-cards tr { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 0 14px; padding: 12px 14px; }
   [data-area="admin"] .table-card .t-cards tr td { display: block; width: auto; border: 0; padding: 0; }

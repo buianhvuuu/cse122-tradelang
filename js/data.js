@@ -724,7 +724,7 @@
     });
     // Sinh viên mẫu "Nguyễn Văn An": số liệu cố định theo mockup
     var an = all['u-an'];
-    an.quiz = { 'greet-1': 90, 'greet-2': 80, 'greet-3': 60, 'quote-1': 70 };
+    an.quiz = { 'greet-1': 90, 'greet-2': 80, 'greet-3': 80, 'quote-1': 70 };
     an.learned = lessons.filter(function (l) {
       return l.topic === 'greet' || (l.topic === 'quote' && (l.level === 1 || (l.level === 2 && l.order === 1))) ||
         (l.topic === 'nego' && l.level === 1 && l.order === 1);
