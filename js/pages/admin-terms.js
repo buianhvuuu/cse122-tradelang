@@ -6,6 +6,7 @@
   var filters = document.getElementById('filters');
   var form = document.getElementById('form-term');
   var me = {};                                              // quản trị viên đang dùng trang, để ghi nhật ký
+  var editing = null;                                       // từ đang sửa (null = thêm mới)
 
   // ---------- Tìm và lọc ----------
   // Ô nào để trống thì bỏ qua điều kiện đó. Giá trị ô chọn là chuỗi, còn t.level là số nên phải đổi bằng Number
@@ -57,19 +58,23 @@
     filters.elements.q.focus();
   });
 
-  // ---------- Thêm thuật ngữ ----------
-  function openTerm() {
-    var f = form.elements;
+  // ---------- Thêm / Sửa thuật ngữ ----------
+  function openTerm(t) { // có t là sửa từ đó, không có là thêm mới
+    var f = form.elements, title = t ? 'Sửa thuật ngữ' : 'Thêm thuật ngữ';
+    editing = t || null;
     form.reset();
-    f.topic.innerHTML = TL.topicOptions('');
-    f.level.innerHTML = TL.levelOptions('');
+    f.topic.innerHTML = TL.topicOptions(t ? t.topic : '');
+    f.level.innerHTML = TL.levelOptions(t ? t.level : '');
+    if (t) { f.en.value = t.en; f.vi.value = t.vi; f.pos.value = t.pos; f.ex.value = t.ex || ''; }
+    document.getElementById('h-dlg-term').textContent = title;
+    document.getElementById('t-submit').textContent = t ? 'Lưu thay đổi' : title;
     TL.openDialog('dlg-term');
   }
 
   // Trả về câu báo lỗi, chuỗi rỗng là hợp lệ
   function checkTerm(d) {
     if (!d.en || !d.vi) return 'Nhập cả thuật ngữ tiếng Anh và nghĩa tiếng Việt.';
-    var dup = TL.db.terms.some(function (t) { return t.en.toLowerCase() === d.en.toLowerCase(); });
+    var dup = TL.db.terms.some(function (t) { return t !== editing && t.en.toLowerCase() === d.en.toLowerCase(); });
     return dup ? 'Thuật ngữ "' + d.en + '" đã có trong kho.' : '';
   }
 
@@ -79,21 +84,34 @@
     TL.log(me, 'thêm thuật ngữ', d.en);
   }
 
+  function editTerm(d) {
+    Object.assign(editing, d); // chép đè giá trị mới lên từ cũ, id giữ nguyên
+    TL.log(me, 'sửa thuật ngữ', d.en);
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var dlg = document.getElementById('dlg-term'), f = form.elements;
     var d = { en: f.en.value.trim(), vi: f.vi.value.trim(), topic: f.topic.value, level: Number(f.level.value), pos: f.pos.value, ex: f.ex.value.trim() };
     var err = checkTerm(d);
     if (err) return TL.dialogError(dlg, err);
-    addTerm(d);
+    if (editing) editTerm(d); else addTerm(d);
     TL.commit(dlg).then(function (ok) { // lưu hỏng: TL.commit tự báo lỗi trong hộp và trả dữ liệu về như cũ
       if (!ok) return;
       dlg.close();
-      TL.toast('Đã thêm thuật ngữ', 'ok');
+      TL.toast(editing ? 'Đã lưu thay đổi' : 'Đã thêm thuật ngữ', 'ok');
       drawTerms();
     });
   });
   document.getElementById('btn-add').addEventListener('click', function () { openTerm(); });
+
+  // Nút trong bảng: gắn một sự kiện cho cả thân bảng, bấm vào đâu thì tìm nút ở đó
+  document.getElementById('term-body').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-do]');
+    if (!btn) return;
+    var t = TL.term(btn.closest('tr').dataset.id);
+    if (btn.dataset.do === 'edit') openTerm(t);
+  });
 
   // Đổ lựa chọn cho hai ô lọc
   function fillFilters() {
