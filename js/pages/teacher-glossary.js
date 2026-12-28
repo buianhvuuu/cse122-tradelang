@@ -220,13 +220,13 @@
       if (!d.title) return fail('Nhập tên bài học.');
       if (d.published && (ed.isNew || TL.lessonBlank(find(ed.id)))) return fail('Bài chưa có văn bản mẫu nên chưa xuất bản được. Lưu bản nháp, rồi soạn văn bản ở Quản lý lý thuyết.');
       if (ed.isNew) {
-        d.id = TL.nextId('l-'); d.order = TL.lessonsOf(d.topic, d.level, true).length + 1;
+        d.id = TL.nextId('l-'); d.order = TL.nextOrder(d.topic, d.level);
         d.text = TL.BLANK_TEXT + ' (ở màn Quản lý lý thuyết).'; d.notes = []; d.updated = TL.today();
         db.lessons.push(d);
       } else {
         var l = find(ed.id), moved = l.topic !== d.topic || l.level !== d.level;
         Object.assign(l, { title: d.title, topic: d.topic, level: d.level, published: d.published, termIds: d.termIds, updated: TL.today() });
-        if (moved) l.order = TL.lessonsOf(d.topic, d.level, true).length;
+        if (moved) l.order = TL.nextOrder(d.topic, d.level, l.id);
       }
     } else {
       if (!d.name) return fail('Nhập tên hội thoại.');

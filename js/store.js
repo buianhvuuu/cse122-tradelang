@@ -274,6 +274,10 @@
       return l.topic === topic && (level == null || l.level === level) && (includeDraft || l.published);
     }).sort(function (a, b) { return a.level - b.level || a.order - b.order; });
   };
+  // Số bài cho bài mới hoặc bài vừa chuyển tới: lớn hơn mọi số đang có. Đếm số bài thì xóa một bài xong sẽ bị trùng.
+  TL.nextOrder = function (topic, level, exceptId) {
+    return TL.lessonsOf(topic, level, true).reduce(function (m, l) { return l.id !== exceptId && l.order > m ? l.order : m; }, 0) + 1;
+  };
   // Bài học vừa tạo, chưa soạn văn bản mẫu: không cho xuất bản
   TL.BLANK_TEXT = 'Nhập văn bản mẫu cho bài học này';
   TL.lessonBlank = function (l) { return !l.text || !l.text.trim() || l.text.indexOf(TL.BLANK_TEXT) === 0; };

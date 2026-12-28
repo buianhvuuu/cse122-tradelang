@@ -233,7 +233,7 @@
     var topic = $('nl-topic').value, level = Number($('nl-level').value);
     var l = {
       id: TL.nextId('l-'), title: title, topic: topic, level: level,
-      order: TL.lessonsOf(topic, level, true).length + 1,
+      order: TL.nextOrder(topic, level),
       published: false, termIds: [], notes: [], updated: TL.today(),
       text: TL.BLANK_TEXT + '.'
     };
