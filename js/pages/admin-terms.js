@@ -89,6 +89,7 @@
   }
 
   function editTerm(d) {
+    if (editing.en.toLowerCase() !== d.en.toLowerCase()) delete editing.ipa; // đổi sang từ khác thì phiên âm cũ không còn đúng
     Object.assign(editing, d); // chép đè giá trị mới lên từ cũ, id giữ nguyên
     TL.log(me, 'sửa thuật ngữ', d.en);
   }
