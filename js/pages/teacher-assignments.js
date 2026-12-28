@@ -407,10 +407,12 @@
 
   // Xóa cả đề: xóa luôn bài nộp và bản nháp của đề đó
   $('btn-del').addEventListener('click', function () {
-    var a = current(), n = subsOf(a).length;
+    var a = current();
+    if (!a) return TL.gone('assignments.html');
+    var n = subsOf(a).length;
     TL.confirm({ title: 'Xóa bài tập "' + a.title + '"?', message: (n ? n + ' bài nộp và điểm của đề này cũng bị xóa. ' : '') + 'Thao tác này không hoàn tác được.', ok: 'Xóa bài tập', danger: true }).then(function (yes) {
       if (!yes) return;
-      db.assignments.splice(db.assignments.indexOf(a), 1);
+      if (!TL.drop(db.assignments, a)) return TL.gone('assignments.html');
       db.submissions = db.submissions.filter(function (s) { return s.assignmentId !== a.id; });
       Object.keys(db.progress).forEach(function (uid) { if (db.progress[uid].work) delete db.progress[uid].work[a.id]; });
       TL.commit().then(function (ok) {
@@ -429,16 +431,18 @@
     var li = e.target.closest('li');
     if (!li) return;
     var i = Number(li.dataset.index), a = current();
+    if (!a) return TL.gone('assignments.html');
     if (e.target.closest('[data-edit-q]')) openQuestion(i);
     if (e.target.closest('[data-del-q]')) {
-      var n = subsOf(a).length, max = maxGiven(a);
-      if (TL.totalPoints(a) - Number(a.questions[i].points) < max) {
+      var n = subsOf(a).length, max = maxGiven(a), q = a.questions[i];
+      if (!q) return TL.gone();
+      if (TL.totalPoints(a) - Number(q.points) < max) {
         TL.toast('Không xóa được: đã có bài được chấm ' + max + ' điểm, cao hơn tổng điểm còn lại của đề.', 'bad');
         return;
       }
       TL.confirm({ title: 'Xóa câu hỏi ' + (i + 1) + '?', message: 'Câu hỏi sẽ bị xóa khỏi đề.' + (n ? ' Đề đã có ' + n + ' bài nộp, tổng điểm sẽ thay đổi.' : ''), ok: 'Xóa', danger: true }).then(function (yes) {
         if (!yes) return;
-        a.questions.splice(i, 1);
+        if (!TL.drop(a.questions, q)) return TL.gone();
         var changed = rescore(a);
         TL.commit().then(function (ok) {
           drawQuestions(); drawGrading();

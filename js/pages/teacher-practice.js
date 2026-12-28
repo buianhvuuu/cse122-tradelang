@@ -80,7 +80,7 @@
     $('dlg-task').close();
     TL.confirm({ title: 'Gỡ bài luyện này?', message: 'Bài biến khỏi mục "Được giao" của sinh viên. Bài đã nộp và điểm vẫn còn ở bảng bên dưới.', ok: 'Gỡ bài', danger: true }).then(function (yes) {
       if (!yes) return;
-      TL.db.examTasks.splice(TL.db.examTasks.indexOf(task(id)), 1);
+      if (!TL.drop(TL.db.examTasks, task(id))) return TL.gone();
       TL.commit().then(function (ok) { if (ok) TL.toast('Đã gỡ bài luyện', 'ok'); drawTasks(); drawSubs(); });
     });
   });

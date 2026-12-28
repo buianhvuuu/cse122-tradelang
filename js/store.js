@@ -232,7 +232,9 @@
     if (!p.tries) p.tries = {};
     return p;
   };
-  function drop(list, x) { var i = list.indexOf(x); if (i >= 0) list.splice(i, 1); }
+  // Bỏ x khỏi danh sách, trả về false nếu nó không còn ở đó (vd tab khác xóa trước).
+  // Đừng viết list.splice(list.indexOf(x), 1): không tìm thấy thì indexOf trả -1 và splice xóa mất món CUỐI.
+  TL.drop = function (list, x) { var i = list.indexOf(x); if (i >= 0) list.splice(i, 1); return i >= 0; };
   TL.markSeen = function (uid) { TL.progress(uid).seen = TL.today(); };
 
   TL.passScore = function () { return Number(TL.db.settings.passScore) || 70; };
@@ -307,7 +309,7 @@
   };
   TL.setKnown = function (uid, termId, known) {
     var p = TL.progress(uid);
-    drop(p.known, termId); drop(p.unknown, termId);
+    TL.drop(p.known, termId); TL.drop(p.unknown, termId);
     (known ? p.known : p.unknown).push(termId);
     TL.save();
   };
@@ -317,7 +319,7 @@
     Object.keys(right).forEach(function (id) {
       var t = p.terms[id] || [0, 0, 0];
       p.terms[id] = [t[0] + (right[id] ? 1 : 0), t[1] + (right[id] ? 0 : 1), right[id] ? 1 : 0];
-      drop(p.unknown, id);
+      TL.drop(p.unknown, id);
       if (!right[id]) TL.fc.fail(uid, id);
     });
     TL.markSeen(uid);

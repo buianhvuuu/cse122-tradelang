@@ -251,10 +251,13 @@
 
   // ---------- Xóa (luôn hỏi xác nhận) ----------
   function remove(id) {
-    var o = find(id), name = o.en || o.title || o.name;
+    var o = find(id);
+    if (!o) return TL.gone();
+    var name = o.en || o.title || o.name;
     TL.confirm({ title: 'Xóa "' + name + '"?', message: S.tab === 'terms' ? 'Từ này cũng được gỡ khỏi các bài học đang dùng nó.' : 'Sinh viên sẽ không thấy mục này nữa.', ok: 'Xóa', danger: true }).then(function (yes) {
       if (!yes) return;
       var list = listOf(S.tab), at = list.indexOf(o), used = []; // used: từ nằm ở bài nào, vị trí mấy, để hoàn tác
+      if (at < 0) return TL.gone(); // tab khác xóa trong lúc đang hỏi
       if (S.tab === 'terms') db.lessons.forEach(function (l) { if (l.termIds.indexOf(id) >= 0) used.push([l.id, l.termIds.indexOf(id)]); });
       list.splice(at, 1);
       // Xóa thuật ngữ thì bỏ luôn thuật ngữ đó khỏi các bài học

@@ -292,10 +292,11 @@
   });
   $('btn-delete').addEventListener('click', function () {
     var l = current();
+    if (!l) return TL.gone('theory.html');
     TL.confirm({ title: 'Xóa bài học này?', message: '"' + l.title + '" sẽ bị xóa và sinh viên không còn thấy bài này.', ok: 'Xóa bài học', danger: true })
       .then(function (yes) {
         if (!yes) return;
-        db.lessons.splice(db.lessons.indexOf(l), 1);
+        if (!TL.drop(db.lessons, l)) return TL.gone('theory.html');
         sel = null;
         saveAndDraw('Đã xóa bài học');
       });
@@ -306,10 +307,11 @@
     var del = e.target.closest('[data-del-topic]');
     if (del) {
       var t = TL.topic(del.dataset.delTopic);
+      if (!t) return TL.gone();
       TL.confirm({ title: 'Xóa chủ đề "' + t.name + '"?', message: 'Chủ đề này chưa có bài học, thuật ngữ, hội thoại hay bài tập nào.', ok: 'Xóa chủ đề', danger: true })
         .then(function (yes) {
           if (!yes) return;
-          db.topics.splice(db.topics.indexOf(t), 1);
+          if (!TL.drop(db.topics, t)) return TL.gone();
           saveAndDraw('Đã xóa chủ đề');
         });
       return;
@@ -338,10 +340,12 @@
     }
     if (e.target.closest('[data-edit-note]')) openNote(i);
     if (e.target.closest('[data-del-note]')) {
-      TL.confirm({ title: 'Xóa chú thích?', message: 'Chú thích "' + l.notes[i].term + '" sẽ bị xóa.', ok: 'Xóa', danger: true })
+      var note = l.notes[i];
+      if (!note) return TL.gone();
+      TL.confirm({ title: 'Xóa chú thích?', message: 'Chú thích "' + note.term + '" sẽ bị xóa.', ok: 'Xóa', danger: true })
         .then(function (yes) {
           if (!yes) return;
-          l.notes.splice(i, 1);
+          if (!TL.drop(l.notes, note)) return TL.gone();
           l.updated = TL.today();
           saveAndDraw('Đã xóa chú thích');
         });
