@@ -283,17 +283,18 @@
         l.notes.forEach(function (n) { if (n.term.toLowerCase() === t.en.toLowerCase() && n.note === old) n.note = t.vi; });
       });
     });
-    // Câu điền từ cũ chép nguyên câu ví dụ trong mục Thuật ngữ. Đáp án giữ nguyên nên bài đã nộp không bị chấm lại.
+    // Câu điền từ cũ chép nguyên câu ví dụ trong mục Thuật ngữ, hoặc còn thiếu chữ gợi ý. Đáp án giữ nguyên nên bài đã nộp không bị chấm lại.
     db.assignments.forEach(function (a) {
       a.questions.forEach(function (q) {
         var t = q.kind === 'fill' && FILLS[a.id] && db.terms.filter(function (x) { return x.id === q.term; })[0];
-        if (t && q.text === fillText(t.ex.replace(new RegExp(t.en, 'i'), '___'))) q.text = fillText(FILLS[a.id]);
+        if (t && (q.text === fillText(t.ex.replace(new RegExp(t.en, 'i'), '___')) || (q.text === fillText(FILLS[a.id]) && q.answer === t.en))) q.text = sampleFill(a.id);
       });
     });
   };
 
   // Câu điền từ của từng đề: viết riêng, không lấy lại câu ví dụ, để không tra ra được bằng ô tìm kiếm
   var FILLS = {
+    'a-quote-vocab': 'How long must we wait? The ___ is twenty days after you place the order.',
     'a-greet-vocab': 'I do not know her very well. She is only an ___.',
     'a-greet-dialog': 'We met once at a trade fair, so he is not a close friend. He is just an ___.',
     'a-quote-dialog': 'You can see the prices of all our products in this ___.',
@@ -302,7 +303,11 @@
     'a-pay-vocab': 'You can make the ___ in cash or by card.',
     'a-pay-dialog': 'If you are late with your ___, the bank will take a fee.'
   };
+  // Web chỉ so với MỘT đáp án, mà vài câu trên điền từ khác vẫn đúng nghĩa (contract / agreement,
+  // price list / catalogue). Những câu đó cho sẵn mấy chữ đầu để chỉ còn một cách điền.
+  var STARTS = { 'a-quote-vocab': 'le', 'a-quote-dialog': 'pr', 'a-nego-vocab': 'con', 'a-nego-dialog': 'con', 'a-pay-vocab': 'pa' };
   function fillText(s) { return 'Điền từ: "' + s + '"'; }
+  function sampleFill(id) { return fillText(FILLS[id]) + (STARTS[id] ? ' (bắt đầu bằng “' + STARTS[id] + '”)' : ''); }
 
   // ---------- Hội thoại mẫu: 'S' = người bán, 'B' = người mua ----------
   // [tên, chủ đề, level, các lượt "vai|tiếng Anh|tiếng Việt"]
@@ -483,7 +488,7 @@
       if (a.id === 'a-quote-vocab') {
         a.questions = [
           { id: 'q1', kind: 'mcq', text: 'Chọn nghĩa đúng của "quotation"', options: ['hóa đơn', 'báo giá', 'lô hàng'], answer: 1, points: 2, term: 'quotation' },
-          { id: 'q2', kind: 'fill', text: fillText('How long must we wait? The ___ is twenty days after you place the order.'), answer: 'lead time', points: 3, term: 'lead-time' },
+          { id: 'q2', kind: 'fill', text: sampleFill(a.id), answer: 'lead time', points: 3, term: 'lead-time' },
           { id: 'q3', kind: 'manual', text: 'Sắp xếp câu thành hội thoại hỏi giá hoàn chỉnh.',
             items: ['Sure. The price is $5 per unit.', 'Good morning.', 'Could you send us a quotation for 500 units?'],
             hint: 'Nhập thứ tự câu, ví dụ: 2 – 1 – 3…', points: 5 }
@@ -492,14 +497,14 @@
         a.questions = [
           { id: 'q1', kind: 'mcq', text: 'Chọn nghĩa đúng của "' + t1.en + '"',
             options: [t1.vi, terms[(terms.indexOf(t1) + 7) % terms.length].vi, terms[(terms.indexOf(t1) + 13) % terms.length].vi], answer: 0, points: 2, term: t1.id },
-          { id: 'q2', kind: 'fill', text: fillText(FILLS[a.id]), answer: t2.en, points: 3, term: t2.id },
+          { id: 'q2', kind: 'fill', text: sampleFill(a.id), answer: t2.en, points: 3, term: t2.id },
           { id: 'q3', kind: 'manual', text: 'Viết một câu tiếng Anh có dùng từ "' + t3.en + '".', hint: 'Giảng viên chấm tay câu này.', points: 5 }
         ];
       } else {
         a.questions = [
           { id: 'q1', kind: 'mcq', text: 'Chọn câu trả lời lịch sự nhất khi nhận được lời chào "Good morning."',
             options: ['Good morning. How can I help you?', 'I do not know your name.', 'The invoice is on the table.'], answer: 0, points: 2 },
-          { id: 'q2', kind: 'fill', text: fillText(FILLS[a.id]), answer: t2.en, points: 3, term: t2.id },
+          { id: 'q2', kind: 'fill', text: sampleFill(a.id), answer: t2.en, points: 3, term: t2.id },
           { id: 'q3', kind: 'manual', text: 'Viết 2 câu trả lời của người mua trong chủ đề "' + a.title.split(' – ')[0] + '".', hint: 'Giảng viên chấm tay câu này.', points: 5 }
         ];
       }
@@ -724,7 +729,7 @@
     });
     // Sinh viên mẫu "Nguyễn Văn An": số liệu cố định theo mockup
     var an = all['u-an'];
-    an.quiz = { 'greet-1': 90, 'greet-2': 80, 'greet-3': 60, 'quote-1': 70 };
+    an.quiz = { 'greet-1': 90, 'greet-2': 80, 'greet-3': 80, 'quote-1': 70 };
     an.learned = lessons.filter(function (l) {
       return l.topic === 'greet' || (l.topic === 'quote' && (l.level === 1 || (l.level === 2 && l.order === 1))) ||
         (l.topic === 'nego' && l.level === 1 && l.order === 1);

@@ -80,13 +80,14 @@
     $('dlg-task').close();
     TL.confirm({ title: 'Gỡ bài luyện này?', message: 'Bài biến khỏi mục "Được giao" của sinh viên. Bài đã nộp và điểm vẫn còn ở bảng bên dưới.', ok: 'Gỡ bài', danger: true }).then(function (yes) {
       if (!yes) return;
-      TL.db.examTasks.splice(TL.db.examTasks.indexOf(task(id)), 1);
+      if (!TL.drop(TL.db.examTasks, task(id))) return TL.gone();
       TL.commit().then(function (ok) { if (ok) TL.toast('Đã gỡ bài luyện', 'ok'); drawTasks(); drawSubs(); });
     });
   });
   $('form-give').addEventListener('submit', function (e) {
     e.preventDefault();
     var dlg = $('dlg-give'), k = S.task && task(S.task), r = TL.readGive(dlg.querySelector('[data-give]'), given());
+    if (S.task && !k) return TL.dialogError(dlg, TL.GONE_SAVE);
     if (r.error) return TL.dialogError(dlg, r.error);
     var x = TL.taskChoices().filter(function (o) { return o.value === $('t-exam').value; })[0], ids = Object.keys(r.classes);
     if (!ids.length) return TL.dialogError(dlg, 'Chọn ít nhất một lớp.');
@@ -138,8 +139,10 @@
   // Câu giảng viên cho điểm: câu tự viết, và câu viết lại không khớp đáp án nào (có thể đúng mà ngoài danh sách)
   function byHand(x) { return !x.blank && (x.part.kind === 'para' || (x.part.kind === 'rewrite' && !TL.keyOk(x.q, x.v))); }
   function current() { return TL.db.examTries.filter(function (t) { return t.id === S.id; })[0]; }
+  var freshGrade = TL.guardClose($('dlg-grade'));
   function openGrade(id) {
     S.id = id;
+    freshGrade();
     var t = current(), exam = TL.exam(t.examId), m = TL.markExam(exam, t), hand = m.items.filter(byHand);
     $('h-grade').textContent = t.studentName + ', ' + TL.className(t.userId);
     $('g-sub').textContent = exam.name + '. ' + (!hand.length ? 'Máy đã chấm hết: ' + TL.markText(m) + ' điểm.' : m.open ? 'Còn ' + hand.length + ' câu cần bạn cho điểm. Sinh viên thấy điểm trên ' + TL.point(m.total) + ' sau khi bạn lưu.' : 'Đã chấm xong: ' + TL.markText(m) + ' điểm. Bạn đã cho điểm ' + hand.length + ' câu.');

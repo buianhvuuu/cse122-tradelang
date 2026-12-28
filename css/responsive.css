@@ -13,7 +13,7 @@
   .nav-open .sidebar { transform: none; box-shadow: 0 0 30px rgba(16, 30, 33, .3); }
   .nav-open .scrim { display: block; position: fixed; inset: var(--topbar-h) 0 0 0; background: rgba(16, 30, 33, .4); z-index: 35; }
   .content { padding: 18px 14px 56px; }
-  .who-text { display: none; }
+  .who-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .topbar-right .btn { padding: 6px 10px; min-height: 34px; }
 }
 @media (max-width: 640px) {

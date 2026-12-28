@@ -3,7 +3,7 @@
    File này: vẽ cây chủ đề, hiện bài đang chọn, xử lý Thêm / Sửa / Xóa. */
 (function () {
   var db = TL.db, sel;  // sel = id bài học đang chọn
-  var noteIndex = -1;   // chú thích đang sửa (-1 = thêm mới)
+  var editingNote;      // chú thích đang sửa (trống = thêm mới). Giữ chính nó, không giữ số thứ tự: tab khác xóa bớt là số lệch
 
   function $(id) { return document.getElementById(id); }
   function current() { return TL.lesson(sel); }
@@ -196,7 +196,7 @@
   }
   function openNote(i, from) { // from: thuật ngữ glossary cần viết chú thích riêng cho bài này
     var n = from || (i >= 0 ? current().notes[i] : { term: '', note: '' });
-    noteIndex = i;
+    editingNote = i >= 0 ? current().notes[i] : null;
     $('h-dlg-note').textContent = i >= 0 || from ? 'Sửa chú thích' : 'Thêm chú thích';
     $('nt-term').value = n.term;
     $('nt-note').value = n.note;
@@ -219,6 +219,7 @@
     var title = $('el-title').value.trim();
     if (!title) return TL.dialogError(this.parentNode, 'Nhập tên bài học.');
     var l = current();
+    if (!l) return TL.dialogError(this.parentNode, TL.GONE_SAVE);
     l.title = title;
     var added = setText(l, $('el-text').value);
     if (TL.lessonBlank(l)) l.published = false; // xóa hết văn bản thì bài tự về nháp
@@ -233,7 +234,7 @@
     var topic = $('nl-topic').value, level = Number($('nl-level').value);
     var l = {
       id: TL.nextId('l-'), title: title, topic: topic, level: level,
-      order: TL.lessonsOf(topic, level, true).length + 1,
+      order: TL.nextOrder(topic, level),
       published: false, termIds: [], notes: [], updated: TL.today(),
       text: TL.BLANK_TEXT + '.'
     };
@@ -262,8 +263,9 @@
     e.preventDefault();
     var term = $('nt-term').value.trim(), note = $('nt-note').value.trim();
     if (!term || !note) return TL.dialogError(this.parentNode, 'Nhập cả thuật ngữ và chú thích.');
-    var l = current();
-    if (noteIndex >= 0) l.notes[noteIndex] = { term: term, note: note };
+    var l = current(), at = l && editingNote ? l.notes.indexOf(editingNote) : -1;
+    if (!l || (editingNote && at < 0)) return TL.dialogError(this.parentNode, TL.GONE_SAVE);
+    if (at >= 0) l.notes[at] = { term: term, note: note };
     else l.notes.push({ term: term, note: note });
     l.updated = TL.today();
     saveAndDraw('Đã lưu chú thích', this.parentNode);
@@ -292,10 +294,11 @@
   });
   $('btn-delete').addEventListener('click', function () {
     var l = current();
+    if (!l) return TL.gone('theory.html');
     TL.confirm({ title: 'Xóa bài học này?', message: '"' + l.title + '" sẽ bị xóa và sinh viên không còn thấy bài này.', ok: 'Xóa bài học', danger: true })
       .then(function (yes) {
         if (!yes) return;
-        db.lessons.splice(db.lessons.indexOf(l), 1);
+        if (!TL.drop(db.lessons, l)) return TL.gone('theory.html');
         sel = null;
         saveAndDraw('Đã xóa bài học');
       });
@@ -306,10 +309,11 @@
     var del = e.target.closest('[data-del-topic]');
     if (del) {
       var t = TL.topic(del.dataset.delTopic);
+      if (!t) return TL.gone();
       TL.confirm({ title: 'Xóa chủ đề "' + t.name + '"?', message: 'Chủ đề này chưa có bài học, thuật ngữ, hội thoại hay bài tập nào.', ok: 'Xóa chủ đề', danger: true })
         .then(function (yes) {
           if (!yes) return;
-          db.topics.splice(db.topics.indexOf(t), 1);
+          if (!TL.drop(db.topics, t)) return TL.gone();
           saveAndDraw('Đã xóa chủ đề');
         });
       return;
@@ -338,10 +342,12 @@
     }
     if (e.target.closest('[data-edit-note]')) openNote(i);
     if (e.target.closest('[data-del-note]')) {
-      TL.confirm({ title: 'Xóa chú thích?', message: 'Chú thích "' + l.notes[i].term + '" sẽ bị xóa.', ok: 'Xóa', danger: true })
+      var note = l.notes[i];
+      if (!note) return TL.gone();
+      TL.confirm({ title: 'Xóa chú thích?', message: 'Chú thích "' + note.term + '" sẽ bị xóa.', ok: 'Xóa', danger: true })
         .then(function (yes) {
           if (!yes) return;
-          l.notes.splice(i, 1);
+          if (!TL.drop(l.notes, note)) return TL.gone();
           l.updated = TL.today();
           saveAndDraw('Đã xóa chú thích');
         });

@@ -60,6 +60,7 @@
       document.querySelector('[data-count="' + t + '"]').textContent = listOf(t).length;
     });
     $('btn-add').textContent = ADD[S.tab];
+    $('btn-import').hidden = S.tab !== 'terms'; // file CSV chỉ nhập được thuật ngữ
     $('f-q').placeholder = SEARCH[S.tab];
   }
 
@@ -98,6 +99,7 @@
     f.querySelector('[data-editing]').textContent = isNew ? '' : 'Đang sửa: ' + (d.en ? TL.cap(d.en) : d.title || d.name);
     f.querySelector('[data-editing]').hidden = isNew;
     f.querySelector('[data-delete-box]').hidden = isNew;
+    f.querySelector('button[type="submit"]').textContent = isNew ? 'Thêm ' + noun : 'Lưu thay đổi';
     f.querySelector('[data-delete]').textContent = 'Xóa ' + noun + ' này';
     f.querySelector('[data-err]').textContent = '';
     $('t-more').hidden = !(isNew && S.tab === 'terms');
@@ -205,6 +207,7 @@
   function save(more) { // more: lưu xong mở luôn biểu mẫu trống để thêm từ kế tiếp
     readForm();
     var ed = S.ed, d = ed.data;
+    if (!ed.isNew && !find(ed.id)) return fail(TL.GONE_SAVE);
     if (ed.tab === 'terms') {
       if (!d.en || !d.vi) return fail('Nhập cả thuật ngữ tiếng Anh và nghĩa tiếng Việt.');
       var dup = db.terms.some(function (t) { return t.id !== ed.id && t.en.toLowerCase() === d.en.toLowerCase(); });
@@ -218,13 +221,13 @@
       if (!d.title) return fail('Nhập tên bài học.');
       if (d.published && (ed.isNew || TL.lessonBlank(find(ed.id)))) return fail('Bài chưa có văn bản mẫu nên chưa xuất bản được. Lưu bản nháp, rồi soạn văn bản ở Quản lý lý thuyết.');
       if (ed.isNew) {
-        d.id = TL.nextId('l-'); d.order = TL.lessonsOf(d.topic, d.level, true).length + 1;
+        d.id = TL.nextId('l-'); d.order = TL.nextOrder(d.topic, d.level);
         d.text = TL.BLANK_TEXT + ' (ở màn Quản lý lý thuyết).'; d.notes = []; d.updated = TL.today();
         db.lessons.push(d);
       } else {
         var l = find(ed.id), moved = l.topic !== d.topic || l.level !== d.level;
         Object.assign(l, { title: d.title, topic: d.topic, level: d.level, published: d.published, termIds: d.termIds, updated: TL.today() });
-        if (moved) l.order = TL.lessonsOf(d.topic, d.level, true).length;
+        if (moved) l.order = TL.nextOrder(d.topic, d.level, l.id);
       }
     } else {
       if (!d.name) return fail('Nhập tên hội thoại.');
@@ -249,10 +252,13 @@
 
   // ---------- Xóa (luôn hỏi xác nhận) ----------
   function remove(id) {
-    var o = find(id), name = o.en || o.title || o.name;
+    var o = find(id);
+    if (!o) return TL.gone();
+    var name = o.en || o.title || o.name;
     TL.confirm({ title: 'Xóa "' + name + '"?', message: S.tab === 'terms' ? 'Từ này cũng được gỡ khỏi các bài học đang dùng nó.' : 'Sinh viên sẽ không thấy mục này nữa.', ok: 'Xóa', danger: true }).then(function (yes) {
       if (!yes) return;
       var list = listOf(S.tab), at = list.indexOf(o), used = []; // used: từ nằm ở bài nào, vị trí mấy, để hoàn tác
+      if (at < 0) return TL.gone(); // tab khác xóa trong lúc đang hỏi
       if (S.tab === 'terms') db.lessons.forEach(function (l) { if (l.termIds.indexOf(id) >= 0) used.push([l.id, l.termIds.indexOf(id)]); });
       list.splice(at, 1);
       // Xóa thuật ngữ thì bỏ luôn thuật ngữ đó khỏi các bài học

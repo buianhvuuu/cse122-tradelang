@@ -31,6 +31,7 @@
       <nav>
         <a href="overview.html" class="on" aria-current="page"><span class="ico i-home" aria-hidden="true"></span>Tổng quan</a>
         <a href="users.html"><span class="ico i-users" aria-hidden="true"></span>Người dùng <span class="nav-n" data-badge="approve" hidden></span></a>
+        <a href="terms.html"><span class="ico i-term" aria-hidden="true"></span>Kho từ vựng</a>
         <a href="settings.html"><span class="ico i-cog" aria-hidden="true"></span>Cấu hình hệ thống</a>
       </nav>
       <button type="button" class="logout" data-act="logout"><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>
@@ -44,6 +45,9 @@
         <div>
           <h1>Tổng quan hệ thống</h1>
           <p class="muted">Số liệu chung về người dùng, vai trò và trạng thái hệ thống.</p>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn" id="btn-export"><span class="desk-only">Xuất danh sách (CSV)</span><span class="mob-only">Xuất CSV</span></button>
         </div>
       </header>
 
@@ -131,6 +135,13 @@
             <p class="muted small mt">Tổng: <span id="dist-total">0</span> người dùng</p>
           </section>
         </div>
+
+        <!-- Thao tác gần đây: 5 dòng mới nhất của nhật ký -->
+        <section class="card mt" aria-labelledby="h-logs">
+          <h2 id="h-logs">Thao tác gần đây</h2>
+          <p class="muted mt-s" id="log-empty">Chưa có thao tác nào.</p>
+          <ul class="plain-list" id="log-list"></ul>
+        </section>
       </div>
     </main>
   </div>
@@ -153,6 +164,11 @@
     </li>
   </template>
 
+  <!-- Mẫu một dòng nhật ký -->
+  <template id="tpl-log">
+    <li class="log-row"><time class="muted small" data-f="at"></time><span><span data-f="text"></span><br><small class="muted" data-f="note"></small></span></li>
+  </template>
+
   <script src="../../js/data.js"></script>
   <script src="../../js/api.js"></script>
   <script src="../../js/store.js"></script>
@@ -160,6 +176,7 @@
   <script src="../../js/page.js"></script>
   <script src="../../js/account.js"></script>
   <script src="../../js/search.js"></script>
+  <script src="../../js/csv.js"></script>
   <script src="../../js/pages/admin-overview.js"></script>
   <template id="page-end"></template>
 </body>

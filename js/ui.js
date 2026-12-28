@@ -81,8 +81,48 @@
           '" data-pos="' + TL.esc(t ? t.pos : '') + '" data-note="' + TL.esc(n.note || (t ? t.vi : '')) + '">' + m + '</mark>';
       });
     }
+    if (TL.DICT) html = wrapWords(html); // trang nào nạp dictionary.js thì bấm được cả từ thường
     return html.replace(/\n/g, '<br>');
   };
+
+  // ---------- Tra từ bất kỳ trong văn bản mẫu ----------
+  // Trả về { word, vi, pos, ipa }. vi rỗng nghĩa là chưa có trong kho.
+  TL.lookupWord = function (word) {
+    var dict = TL.DICT || {}, low = word.toLowerCase();
+    // phải dùng hasOwnProperty, không thì từ "constructor" lấy nhầm hàm có sẵn của object
+    function own(k) { return Object.prototype.hasOwnProperty.call(dict, k) ? dict[k] : null; }
+    function find(w) {
+      var t = TL.termByEn(w); // thuật ngữ của giảng viên được ưu tiên hơn kho từ
+      if (t) return { vi: t.vi, pos: t.pos, ipa: TL.ipa(w) };
+      var d = own(w) || own(w.toLowerCase()) || ['', '', '']; // [từ loại, phiên âm, nghĩa]
+      return { pos: d[0], ipa: d[1], vi: d[2] };
+    }
+    var r = find(word), one = low.replace(/s$/, '');
+    if (!r.vi && one !== low) { // chưa có "offers" thì thử "offer", nói rõ là đoán theo dạng gốc
+      r = find(one);
+      if (r.vi) r.vi = 'Dạng của "' + one + '": ' + r.vi;
+      r.ipa = ''; // phiên âm của "offer" không phải của "offers", thà để trống còn hơn ghi sai
+    }
+    return { word: word, vi: r.vi, pos: r.pos, ipa: r.ipa };
+  };
+
+  // Bọc từng từ tiếng Anh trong <span class="lookup">. Đầu vào là chữ đã escape, có sẵn các thẻ <mark>.
+  var SKIP = /(<mark\b[^>]*>[\s\S]*?<\/mark>|&(?:amp|lt|gt|quot);)/;
+  // Lấy cả chữ có dấu để từ tiếng Việt không bị cắt thành mảnh, rồi chỉ bọc từ thuần A-Z
+  var WORD = /[A-Za-z\u00C0-\u024F\u0300-\u036F\u1E00-\u1EFF]+(?:(?:&#39;|[’\/-])[A-Za-z\u00C0-\u024F\u0300-\u036F\u1E00-\u1EFF]+)*/g;
+  var ENGLISH = /^(?:[A-Za-z’\/-]|&#39;)+$/;
+  function wrapWords(html) {
+    var parts = html.split(SKIP); // phần ở vị trí lẻ là thẻ <mark> hoặc &amp;..., giữ nguyên
+    return parts.map(function (part, i) {
+      if (i % 2) return part;
+      var afterMark = i > 0 && parts[i - 1].charAt(0) === '<';
+      return part.replace(WORD, function (w, at) {
+        // chữ dính ngay sau thẻ vàng là đuôi số nhiều ("unit" + "s"), không phải một từ riêng
+        if (!ENGLISH.test(w) || (afterMark && at === 0)) return w;
+        return '<span class="lookup">' + w + '</span>';
+      });
+    }).join('');
+  }
 
   // Popup nghĩa + IPA: chỉ mở khi BẤM (hoặc Enter/Space khi đang focus), bấm ra ngoài / Esc để đóng
   var pop = null, popFor = null;
@@ -90,17 +130,30 @@
     if (pop) { pop.remove(); pop = null; }
     if (popFor) { popFor.setAttribute('aria-expanded', 'false'); popFor = null; }
   }
+  // Chữ vàng mang sẵn nội dung trong data-*, từ thường thì tra lúc bấm
+  function popData(el) {
+    if (el.classList.contains('term')) {
+      // chú thích giảng viên tự gõ (không nằm trong glossary) thì mượn từ loại, phiên âm của kho từ
+      var d = TL.lookupWord(el.dataset.word);
+      return { word: el.dataset.word, ipa: el.dataset.ipa || d.ipa, pos: el.dataset.pos || d.pos, note: el.dataset.note || 'Chưa có chú thích.' };
+    }
+    var r = TL.lookupWord(el.textContent);
+    var out = r.vi ? '' : 'https://dictionary.cambridge.org/dictionary/english-vietnamese/' + encodeURIComponent(r.word.toLowerCase());
+    return { word: r.word, ipa: r.ipa, pos: r.pos, note: r.vi || 'Kho từ của web chưa có từ này.', link: out };
+  }
   function openPop(mark) {
     closePop();
-    var ipa = mark.dataset.ipa, pos = mark.dataset.pos, note = mark.dataset.note;
+    var d = popData(mark), ipa = d.ipa, pos = d.pos;
     pop = document.createElement('div');
     pop.className = 'term-pop';
     pop.setAttribute('role', 'dialog');
-    pop.setAttribute('aria-label', 'Chú thích: ' + mark.dataset.word);
-    pop.innerHTML = '<div class="term-pop-head"><strong>' + TL.esc(mark.dataset.word) + '</strong>' +
-      (pos ? ' <span class="muted">' + TL.esc(pos) + '</span>' : '') + '</div>' +
-      (ipa ? '<div class="ipa">' + TL.esc(ipa) + '</div>' : '<div class="ipa none">Chưa có phiên âm</div>') +
-      '<div class="term-pop-note">' + TL.esc(note || 'Chưa có chú thích.') + '</div>';
+    pop.setAttribute('aria-label', 'Chú thích: ' + d.word);
+    pop.innerHTML = '<div class="term-pop-head"><strong>' + TL.esc(d.word) + '</strong>' +
+      (pos ? ' <span class="muted">' + TL.esc(pos) + '</span>' : '') +
+      ' <button type="button" class="say" data-say="' + TL.esc(d.word) + '" aria-label="Nghe phát âm"><span class="ico i-sound" aria-hidden="true"></span></button></div>' +
+      (ipa ? '<div class="ipa">' + TL.esc(ipa) + '</div>' : mark.classList.contains('term') ? '<div class="ipa none">Chưa có phiên âm</div>' : '') +
+      '<div class="term-pop-note">' + TL.esc(d.note) + '</div>' +
+      (d.link ? '<a class="term-pop-link" href="' + TL.esc(d.link) + '" target="_blank" rel="noopener">Tra trên từ điển Cambridge</a>' : '');
     document.body.appendChild(pop);
     popFor = mark; mark.setAttribute('aria-expanded', 'true');
     // Đặt ngay dưới chữ được bấm; hết chỗ phía dưới thì đặt phía trên; luôn nằm trong khung nhìn
@@ -113,7 +166,9 @@
   if (!TL._popInit) {
     TL._popInit = true;
     document.addEventListener('click', function (e) {
-      var m = e.target.closest ? e.target.closest('mark.term') : null;
+      var m = e.target.closest ? e.target.closest('mark.term, .lookup') : null;
+      // đang bôi đen để chép chữ thì không bật hộp nghĩa
+      if (m && m.classList.contains('lookup') && String(window.getSelection()).length > m.textContent.length) return;
       if (m) { if (m === popFor) closePop(); else openPop(m); return; }
       if (pop && !(e.target.closest && e.target.closest('.term-pop'))) closePop();
     });

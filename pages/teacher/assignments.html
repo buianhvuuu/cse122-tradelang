@@ -112,7 +112,7 @@
               </div>
             </div>
             <!-- Bài này đang giao cho lớp nào, hạn mỗi lớp -->
-            <ul class="given" id="ed-given" aria-label="Lớp được giao"></ul>
+            <ul class="given" id="ed-given" aria-label="Lớp được giao" tabindex="0"></ul>
             <div class="form-grid">
               <div class="field">
                 <label for="a-title">Tên bài tập</label>
@@ -200,7 +200,7 @@
   </dialog>
 
   <!-- Hộp thoại thêm / sửa câu hỏi -->
-  <dialog class="modal wide" id="dlg-question" aria-labelledby="h-dlg-q">
+  <dialog class="modal wide" id="dlg-question" aria-labelledby="h-dlg-q" data-keep>
     <form id="form-question" novalidate>
       <h2 id="h-dlg-q">Thêm câu hỏi</h2>
       <div class="form-grid">
@@ -230,8 +230,9 @@
         </div>
         <div class="field field-160">
           <label for="q-answer">Đáp án đúng là dòng số</label>
-          <input id="q-answer" type="number" min="1">
+          <input id="q-answer" type="number" min="1" aria-describedby="q-right">
         </div>
+        <p class="hint m0" id="q-right" aria-live="polite"></p>
       </fieldset>
       <fieldset class="plain-fieldset" data-kind="fill" hidden>
         <legend class="sr">Đáp án điền từ</legend>
@@ -305,7 +306,7 @@
   <template id="tpl-sub">
     <tr data-row>
       <td data-label="Sinh viên"><span class="cell-user"><button type="button" class="link" data-grade data-main data-f="student"></button><small data-f="group"></small></span></td>
-      <td data-label="Nộp lúc"><time data-f="at"></time></td>
+      <td data-label="Nộp lúc"><time data-f="at" datetime="2026-01-01"></time></td>
       <td data-label="Điểm"><strong data-f="score"></strong></td>
       <td data-label="Thao tác"><button type="button" class="link" data-grade data-f="action"></button></td>
     </tr>
@@ -333,6 +334,7 @@
   <script src="../../js/page.js"></script>
   <script src="../../js/account.js"></script>
   <script src="../../js/give.js"></script>
+  <script src="../../js/questions.js"></script>
   <script src="../../js/search.js"></script>
   <script src="../../js/pages/teacher-assignments.js"></script>
   <template id="page-end"></template>

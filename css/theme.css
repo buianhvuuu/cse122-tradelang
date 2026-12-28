@@ -65,6 +65,11 @@ input, textarea { caret-color: var(--color-primary); }
 .find-btn .ico { width: 16px; height: 16px; }
 kbd { padding: 1px 6px; border: 1px solid var(--color-border); border-radius: 5px; background: #fff; font: 600 11px/16px var(--font); color: var(--color-text-muted); }
 .find-btn kbd { margin-left: auto; }
+/* Sinh viên, màn rộng: ô tìm nhanh thẳng mép trái nội dung (menu + lề 32px) */
+@media (min-width: 901px) {
+  [data-area="student"] .topbar .brand { flex: 0 0 var(--side-w); }
+  [data-area="student"] .find-btn { margin-left: 0; }
+}
 dialog.finder { width: min(600px, calc(100vw - 24px)); max-height: min(560px, calc(100dvh - 24px)); margin: min(12vh, 96px) auto auto; padding: 0; border: 0; border-radius: 12px; overflow: hidden; color: var(--color-text); box-shadow: 0 24px 60px rgba(16, 30, 33, .3); }
 dialog.finder[open] { display: flex; flex-direction: column; }
 dialog.finder::backdrop { background: rgba(16, 30, 33, .45); }
@@ -148,6 +153,8 @@ dialog.finder::backdrop { background: rgba(16, 30, 33, .45); }
 .plan span { width: 100%; padding-top: 4px; border-top: 1px solid var(--color-border); text-align: center; }
 .hard-list { margin-top: 8px; }
 .hard-list li { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.hard-list li > span { min-width: 0; overflow-wrap: anywhere; } /* từ quá dài thì xuống dòng, không tràn */
+.hard-list li > .say, .hard-list li > :last-child { flex: none; }
 .hard-list li > :last-child { margin-left: auto; white-space: nowrap; }
 .fc-added { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin: 0 0 12px; }
 
@@ -231,7 +238,8 @@ a.card.card-link:hover { border-color: #7db7b8; }
 /* ---------- Màn hẹp ---------- */
 @media (max-width: 900px) {
   .find-btn { width: 38px; height: 38px; margin-left: auto; padding: 0; justify-content: center; background: #fff; }
-  .find-btn .find-text, .find-btn kbd { display: none; }
+  .find-btn kbd { display: none; }
+  .find-btn .find-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* ẩn chữ nhưng trình đọc màn hình vẫn đọc được tên nút */
   .find-btn .ico { width: 18px; height: 18px; }
   .find-btn + .topbar-right { margin-left: 0; }
   .finder-foot, .keys-hint { display: none; }
@@ -246,7 +254,8 @@ a.card.card-link:hover { border-color: #7db7b8; }
   .strip .sub:not(:has(a)) { display: none; }
   .today-main { flex-direction: column; align-items: stretch; }
   .topbar-right .btn { padding: 6px 8px; font-size: 13px; }
-  .q-foot .btn { flex: 1; min-width: 0; }
+  .q-foot { flex-wrap: wrap; } /* nút chữ dài thì xuống hàng, không tràn chữ ra ngoài */
+  .q-foot .btn { flex: 1 1 auto; }
   /* Người dùng trên điện thoại: tên ở trên, vai trò + ngày một dòng, đỡ phải cuộn 6 dòng mỗi người */
   [data-area="admin"] .table-card .t-cards tr { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 0 14px; padding: 12px 14px; }
   [data-area="admin"] .table-card .t-cards tr td { display: block; width: auto; border: 0; padding: 0; }
@@ -260,7 +269,7 @@ a.card.card-link:hover { border-color: #7db7b8; }
 }
 @media (max-width: 360px) {
   .topbar { gap: 8px; }
-  .topbar .brand-name { display: none; }
+  .topbar .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .page-actions { max-width: 100%; }
   .page-actions select { width: 100%; }
 }
@@ -314,6 +323,7 @@ a.card.card-link:hover { border-color: #7db7b8; }
 .ex-row p { margin: 0; font-size: 14px; }
 .ex-row p:empty { display: none; }
 .ex-row .btn { min-width: 130px; }
+[data-area="student"] #list .card > .plain-list { margin-top: 12px; } /* tách danh sách đề khỏi dòng mô tả */
 .ex-full { padding: 4px 0 22px; border-top: 0; }
 .ex-full strong { font-size: 20px; }
 .ex-top { position: sticky; top: var(--topbar-h); z-index: 5; display: flex; align-items: center; gap: 16px; margin-bottom: 14px; padding: 10px 12px 10px 20px; border-radius: 16px; background: var(--color-surface); box-shadow: 0 6px 20px rgba(16, 30, 33, .08); }

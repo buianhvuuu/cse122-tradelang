@@ -4,13 +4,14 @@
 (function () {
   var db = TL.db;
   var S = { aid: null, page: 1, onlyPending: false, q: '', gid: null }; // aid: bài đang soạn, gid: bài nộp đang chấm
-  var qIndex = -1;  // câu hỏi đang sửa trong hộp thoại (-1 = thêm mới)
+  var editingQ;     // câu hỏi đang sửa trong hộp thoại (trống = thêm mới). Giữ chính nó, không giữ số thứ tự: tab khác xóa bớt là số lệch
   var dirty = false; // thông tin đề đã sửa mà chưa lưu
   var SUB_SIZE = 8; // số bài nộp mỗi trang
   var KIND = { mcq: 'Trắc nghiệm', fill: 'Điền từ', manual: 'Tự luận · chấm tay' };
 
   function $(id) { return document.getElementById(id); }
   function current() { return TL.assignment(S.aid); }
+  var freshGrade = TL.guardClose($('dlg-grade'));
   var isPending = TL.isPending;
   function subsOf(a) {
     return db.submissions.filter(function (s) { return s.assignmentId === a.id; })
@@ -18,19 +19,28 @@
   }
 
   // Trên màn hình hẹp phần soạn đề nằm dưới danh sách, nên cuộn xuống cho người dùng thấy
-  function scrollToEditor() { if (window.innerWidth <= 1100) $('h-editor').scrollIntoView({ block: 'start' }); }
+  // Đề đang có bài chờ chấm thì cuộn thẳng tới bảng chấm
+  function scrollToWork() {
+    if (window.innerWidth <= 1100) $(TL.pendingCount(S.aid) ? 'h-grade' : 'h-editor').scrollIntoView({ block: 'start' });
+  }
 
+  var NEW_TITLE = 'Bài tập mới';
   function newAssignment() {
-    var a = { id: TL.nextId('a-'), title: 'Bài tập mới', topic: db.topics[0].id, type: 'vocab', level: 1,
+    // Bấm "Tạo bài tập mới" nhiều lần thì dùng lại bản nháp còn trống, khỏi đẻ ra một loạt bản giống nhau
+    var blank = TL.myWorks().filter(function (x) {
+      return x.title === NEW_TITLE && !x.questions.length && !Object.keys(x.classes).length;
+    })[0];
+    if (blank) return openNew(blank, 'Bạn còn một bản nháp trống, dùng luôn bản này');
+    var a = { id: TL.nextId('a-'), title: NEW_TITLE, topic: db.topics[0].id, type: 'vocab', level: 1,
       owner: TL.me.id, classes: {}, questions: [], updated: TL.today() };
     db.assignments.push(a);
     TL.commit().then(function (ok) { if (ok) openNew(a); });
   }
-  function openNew(a) {
+  function openNew(a, msg) {
     S.aid = a.id; S.gid = null; S.page = 1; S.q = '';
     TL.showState('success');
     draw();
-    TL.toast('Đã tạo bài tập mới. Thêm câu hỏi rồi bấm Giao bài', 'ok');
+    TL.toast(msg || 'Đã tạo bài tập mới. Thêm câu hỏi rồi bấm Giao bài', 'ok');
     $('a-title').focus();
     $('a-title').select(); // gõ là thay luôn chữ "Bài tập mới"
   }
@@ -39,7 +49,7 @@
   // Đang xem một lớp thì tách hai nhóm: bài của lớp này, và các đề chưa giao cho lớp
   function item(a) {
     var all = TL.students().filter(function (u) { return TL.dueOf(a, u.id); }).length, given = Object.keys(a.classes).length;
-    var li = TL.fromTemplate('tpl-assign', { title: a.title, count: TL.givenClasses(a).length ? TL.whoSubmitted(a.id).yes.length + '/' + all : '' });
+    var li = TL.fromTemplate('tpl-assign', { title: a.title, count: TL.givenClasses(a).length ? TL.whoSubmitted(a.id).yes.length + '/' + all + ' nộp' : '' });
     var btn = li.querySelector('button');
     btn.dataset.id = a.id;
     if (a.id === S.aid) btn.setAttribute('aria-current', 'true');
@@ -236,9 +246,30 @@
   function maxGiven(a) {
     return subsOf(a).reduce(function (m, s) { return isPending(s) ? m : Math.max(m, s.score); }, 0);
   }
-  // Đề đổi thì phần chấm tự động của các bài đã nộp phải tính lại
+  // Đề đổi thì tính lại các bài đã nộp, kể cả bài đã chấm. Trả về số bài đã chấm bị đổi điểm
   function rescore(a) {
-    subsOf(a).forEach(function (s) { if (s.answers) s.auto = TL.autoScore(a, s.answers); });
+    var total = TL.totalPoints(a), hand = {};
+    a.questions.forEach(function (q) { if (q.kind === 'manual') hand[q.id] = q.points; });
+    return subsOf(a).filter(function (s) { return s.answers && TL.remark(s, TL.autoScore(a, s.answers), total, hand); }).length;
+  }
+  function remarked(n) { return n ? '. Đã tính lại điểm ' + n + ' bài đã chấm' : ''; }
+
+  // Những chỗ đang lưu câu trả lời của sinh viên cho đề này: bài đã nộp và bản nháp đang làm dở
+  function answerSheets(a, qid) {
+    var sheets = subsOf(a).map(function (s) { return s.answers; });
+    Object.keys(db.progress).forEach(function (uid) { var w = db.progress[uid].work; if (w) sheets.push(w[a.id]); });
+    return sheets.filter(function (x) { return x && x[qid] !== undefined && x[qid] !== ''; });
+  }
+  // Sửa câu đã có người trả lời. Trả về chuỗi lỗi nếu không thể giữ đúng bài làm cũ, '' là đã chuyển xong.
+  function keepAnswers(a, old, q) {
+    var sheets = answerSheets(a, old.id);
+    if (!sheets.length) return '';
+    if (old.kind !== q.kind) return 'Đã có ' + sheets.length + ' sinh viên trả lời câu này nên không đổi được dạng câu. Hãy thêm câu mới.';
+    if (q.kind !== 'mcq') return '';
+    var map = TL.remapOptions(old.options, q.options, sheets.map(function (x) { return x[old.id]; }));
+    if (!map) return 'Không bỏ hay thay được đáp án sinh viên đã chọn. Bạn chỉ đảo thứ tự, sửa chính tả hoặc thêm đáp án.';
+    sheets.forEach(function (x) { x[old.id] = map[x[old.id]]; });
+    return '';
   }
 
   // ---------- Hộp thoại câu hỏi ----------
@@ -246,8 +277,8 @@
     document.querySelectorAll('#form-question [data-kind]').forEach(function (fs) { fs.hidden = fs.dataset.kind !== kind; });
   }
   function openQuestion(i) {
-    var q = i >= 0 ? current().questions[i] : { kind: 'mcq', text: '', options: ['', '', ''], answer: 0, points: 2 };
-    qIndex = i;
+    var q = i >= 0 ? current().questions[i] : { kind: 'mcq', text: '', options: [], answer: 0, points: 2 };
+    editingQ = i >= 0 ? q : null;
     $('h-dlg-q').textContent = i >= 0 ? 'Sửa câu hỏi' : 'Thêm câu hỏi';
     $('q-kind').value = q.kind;
     $('q-points').value = q.points;
@@ -258,39 +289,51 @@
     $('q-items').value = (q.items || []).join('\n');
     $('q-hint').value = q.hint || '';
     showKindFields(q.kind);
+    showRight();
     TL.openDialog('dlg-question');
   }
   $('q-kind').addEventListener('change', function () { showKindFields(this.value); });
+  // Chọn đáp án bằng số dòng thì dễ nhầm, nên đọc lại luôn chữ của đáp án đang chọn
+  function showRight() {
+    var p = TL.pickLine($('q-options').value, $('q-answer').value);
+    $('q-right').textContent = p.answer >= 0 ? 'Sinh viên chọn đúng khi chọn: ' + p.options[p.answer] : p.options.length ? 'Dòng này chưa có đáp án.' : '';
+  }
+  ['q-options', 'q-answer'].forEach(function (id) { $(id).addEventListener('input', showRight); });
 
   $('form-question').addEventListener('submit', function (e) {
     e.preventDefault();
-    var dlg = $('dlg-question'), a = current(), old = qIndex >= 0 ? a.questions[qIndex] : null;
+    var dlg = $('dlg-question'), a = current(), old = editingQ;
+    if (!a || (old && a.questions.indexOf(old) < 0)) return TL.dialogError(dlg, TL.GONE_SAVE);
     var q = { id: old ? old.id : 'q' + Date.now().toString(36), kind: $('q-kind').value, text: $('q-text').value.trim(), points: Number($('q-points').value) };
     if (!q.text) return TL.dialogError(dlg, 'Nhập nội dung câu hỏi.');
     if (!(q.points > 0)) return TL.dialogError(dlg, 'Điểm phải lớn hơn 0.');
     if (q.kind === 'mcq') {
-      q.options = $('q-options').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
-      q.answer = Number($('q-answer').value) - 1;
+      var picked = TL.pickLine($('q-options').value, $('q-answer').value);
+      q.options = picked.options;
+      q.answer = picked.answer;
       if (q.options.length < 2) return TL.dialogError(dlg, 'Cần ít nhất 2 đáp án.');
-      if (!(q.answer >= 0 && q.answer < q.options.length)) return TL.dialogError(dlg, 'Đáp án đúng phải là một dòng trong danh sách (1 đến ' + q.options.length + ').');
+      if (q.answer < 0) return TL.dialogError(dlg, 'Đáp án đúng phải là số của một dòng có chữ trong ô đáp án.');
     }
     if (q.kind === 'fill') {
       q.answer = $('q-fill').value.trim();
       if (!q.answer) return TL.dialogError(dlg, 'Nhập đáp án đúng.');
     }
     if (q.kind === 'manual') {
-      q.items = $('q-items').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      var items = $('q-items').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      if (items.length) q.items = items; // để danh sách rỗng thì sinh viên chỉ được ô một dòng thay vì ô viết bài
       q.hint = $('q-hint').value.trim();
     }
     var newTotal = TL.totalPoints(a) - (old ? Number(old.points) : 0) + q.points, max = maxGiven(a);
     if (newTotal < max) return TL.dialogError(dlg, 'Đã có bài được chấm ' + max + ' điểm, tổng điểm đề không thể xuống ' + newTotal + '.');
-    if (old) a.questions[qIndex] = q; else a.questions.push(q);
-    rescore(a);
+    var lost = old ? keepAnswers(a, old, q) : '';
+    if (lost) return TL.dialogError(dlg, lost);
+    if (old) a.questions[a.questions.indexOf(old)] = q; else a.questions.push(q);
+    var changed = rescore(a);
     a.updated = TL.today();
     TL.commit(dlg).then(function (ok) {
       if (!ok) return;
       dlg.close();
-      TL.toast('Đã lưu câu hỏi', 'ok');
+      TL.toast('Đã lưu câu hỏi' + remarked(changed), 'ok');
       drawQuestions(); drawGrading(); // tổng điểm đổi thì cột Điểm cũng đổi
     });
   });
@@ -312,7 +355,7 @@
       if (!yes) return;
       S.aid = b.dataset.id; S.page = 1; S.gid = null; S.q = '';
       draw();
-      scrollToEditor();
+      scrollToWork();
     });
   }
 
@@ -327,7 +370,7 @@
   }
   $('form-meta').addEventListener('submit', function (e) {
     e.preventDefault();
-    var err = readMeta(current());
+    var err = current() ? readMeta(current()) : TL.GONE_SAVE;
     if (err) { $('meta-err').textContent = err; return; }
     saveMeta($('form-meta'), 'Đã lưu đề');
   });
@@ -365,10 +408,12 @@
 
   // Xóa cả đề: xóa luôn bài nộp và bản nháp của đề đó
   $('btn-del').addEventListener('click', function () {
-    var a = current(), n = subsOf(a).length;
+    var a = current();
+    if (!a) return TL.gone('assignments.html');
+    var n = subsOf(a).length;
     TL.confirm({ title: 'Xóa bài tập "' + a.title + '"?', message: (n ? n + ' bài nộp và điểm của đề này cũng bị xóa. ' : '') + 'Thao tác này không hoàn tác được.', ok: 'Xóa bài tập', danger: true }).then(function (yes) {
       if (!yes) return;
-      db.assignments.splice(db.assignments.indexOf(a), 1);
+      if (!TL.drop(db.assignments, a)) return TL.gone('assignments.html');
       db.submissions = db.submissions.filter(function (s) { return s.assignmentId !== a.id; });
       Object.keys(db.progress).forEach(function (uid) { if (db.progress[uid].work) delete db.progress[uid].work[a.id]; });
       TL.commit().then(function (ok) {
@@ -387,17 +432,23 @@
     var li = e.target.closest('li');
     if (!li) return;
     var i = Number(li.dataset.index), a = current();
+    if (!a) return TL.gone('assignments.html');
     if (e.target.closest('[data-edit-q]')) openQuestion(i);
     if (e.target.closest('[data-del-q]')) {
-      var n = subsOf(a).length, max = maxGiven(a);
-      if (TL.totalPoints(a) - Number(a.questions[i].points) < max) {
+      var n = subsOf(a).length, max = maxGiven(a), q = a.questions[i];
+      if (!q) return TL.gone();
+      if (TL.totalPoints(a) - Number(q.points) < max) {
         TL.toast('Không xóa được: đã có bài được chấm ' + max + ' điểm, cao hơn tổng điểm còn lại của đề.', 'bad');
         return;
       }
       TL.confirm({ title: 'Xóa câu hỏi ' + (i + 1) + '?', message: 'Câu hỏi sẽ bị xóa khỏi đề.' + (n ? ' Đề đã có ' + n + ' bài nộp, tổng điểm sẽ thay đổi.' : ''), ok: 'Xóa', danger: true }).then(function (yes) {
         if (!yes) return;
-        a.questions.splice(i, 1); rescore(a);
-        TL.commit().then(function () { drawQuestions(); drawGrading(); });
+        if (!TL.drop(a.questions, q)) return TL.gone();
+        var changed = rescore(a);
+        TL.commit().then(function (ok) {
+          drawQuestions(); drawGrading();
+          if (ok) TL.toast('Đã xóa câu hỏi' + remarked(changed), 'ok');
+        });
       });
     }
   });
@@ -415,6 +466,7 @@
 
   function openGrade(id) {
     S.gid = id;
+    freshGrade();
     drawGrading();
     drawGradeForm();
     if (!$('dlg-grade').open) TL.openDialog('dlg-grade');
@@ -473,9 +525,12 @@
       // ?grade=<id bài nộp>: từ Tổng quan mở thẳng bài đó. ?pending=1: mở đề có nhiều bài chờ chấm nhất
       var params = new URLSearchParams(location.search);
       var sub = db.submissions.filter(function (s) { return s.id === params.get('grade'); })[0];
-      // Mở sẵn bài đầu tiên của lớp đang xem, lớp chưa có bài thì đề đầu tiên. ?id=: từ ô tìm nhanh, trang một lớp
+      // Mở sẵn bài đang có người chờ chấm, không có thì bài đầu tiên của lớp đang xem, lớp chưa có bài thì đề đầu tiên.
+      // ?id=: từ ô tìm nhanh, trang một lớp
       var works = TL.myWorks(), cid = TL.classPicked(), asked = TL.assignment(params.get('id'));
-      var start = (asked && works.indexOf(asked) >= 0 && asked) || works.filter(function (a) { return !cid || a.classes[cid]; })[0] || works[0];
+      var here = works.filter(function (a) { return !cid || a.classes[cid]; });
+      var waiting = here.filter(function (a) { return TL.pendingCount(a.id); })[0];
+      var start = (asked && works.indexOf(asked) >= 0 && asked) || waiting || here[0] || works[0];
       if (sub && works.indexOf(TL.assignment(sub.assignmentId)) >= 0) start = TL.assignment(sub.assignmentId);
       else if (params.get('pending') === '1') {
         S.onlyPending = true;

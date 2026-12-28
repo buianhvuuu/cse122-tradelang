@@ -2,19 +2,28 @@
    Lật thẻ (hoặc gõ từ) -> chọn 1 trong 4 mức nhớ; mỗi nút hiện thời gian sẽ ôn lại thẻ này.
    Khung 3 màn con (chọn bộ thẻ / đang học / tổng kết) viết sẵn trong pages/student/flashcards.html */
 (function () {
-  var S = { topic: '', level: '', mode: 'due', type: 'type' };  // type: 'type' = gõ từ, 'flip' = lật thẻ
+  var S = { deck: '', topic: '', level: '', mode: 'due', type: 'type' };  // type: 'type' = gõ từ, 'flip' = lật thẻ
   var user, run = null; // run: trạng thái 1 lượt học
   var $ = function (id) { return document.getElementById(id); };
   var form = $('setup-form');
 
   // ---------- Tính toán bộ thẻ ----------
-  function pool() { // thuật ngữ trong bộ đang chọn (chỉ level đã mở khóa)
+  // Tìm thẻ theo mã: thẻ tự tạo trước, không có thì là thuật ngữ hệ thống
+  function cardOf(id) {
+    return myCards().filter(function (c) { return c.id === id; })[0] || TL.term(id);
+  }
+  function systemCards() { // thuật ngữ trong bộ đang chọn (chỉ level đã mở khóa)
     return TL.db.terms.filter(function (t) {
       if (t.level > TL.unlockedLevel(user.id, t.topic)) return false;
       if (S.topic && t.topic !== S.topic) return false;
       if (S.level && t.level !== Number(S.level)) return false;
       return true;
     });
+  }
+  function pool() { // thẻ tự tạo đứng trước để được học ngay
+    if (S.deck === 'mine') return myCards();
+    if (S.deck === 'system' || S.topic || S.level) return systemCards(); // thẻ tự tạo không có chủ đề, level
+    return myCards().concat(systemCards());
   }
   function counts(list) {
     var cards = TL.fc.store(user.id), c = { new: 0, due: 0, learning: 0, mature: 0 }, now = Date.now();
@@ -60,6 +69,52 @@
     $('end').hidden = name !== 'study';
   }
 
+  // ---------- Thẻ của tôi ----------
+  function myCards() {
+    return TL.progress(user.id).myCards || [];
+  }
+  // Trả về câu báo lỗi, hợp lệ thì trả về chuỗi rỗng
+  function checkCard(en, vi) {
+    if (!en || !vi) return 'Hãy nhập cả từ tiếng Anh và nghĩa.';
+    var key = en.toLowerCase();
+    var same = function (t) { return t.en.toLowerCase() === key; };
+    if (myCards().some(same)) return 'Bạn đã tạo thẻ cho từ này rồi.';
+    if (TL.db.terms.some(same)) return 'Từ này đã có trong hệ thống.';
+    return '';
+  }
+  function addCard(en, vi, ex) {
+    var p = TL.progress(user.id), f = $('my-form');
+    if (!p.myCards) p.myCards = [];
+    p.myCards.unshift({ id: TL.nextId('my-'), en: en, vi: vi, ex: ex, pos: '' });
+    TL.commit(f).then(function (ok) {
+      if (!ok) return;
+      f.reset();
+      TL.toast('Đã thêm thẻ', 'ok');
+      home();
+    });
+  }
+
+  function drawMyCards() {
+    var list = myCards();
+    $('my-empty').hidden = list.length > 0;
+    TL.fillList($('my-list'), list.map(function (c) {
+      var li = TL.fromTemplate('tpl-my', { en: c.en, vi: c.vi });
+      li.querySelector('[data-say]').dataset.say = c.en;
+      li.querySelector('[data-del]').dataset.del = c.id;
+      return li;
+    }));
+  }
+
+  // Xóa thẻ và lịch ôn của thẻ đó
+  function removeCard(id) {
+    TL.confirm({ title: 'Xóa thẻ này?', message: 'Thẻ và lịch ôn của thẻ sẽ bị xóa.', ok: 'Xóa', danger: true }).then(function (yes) {
+      if (!yes) return;
+      TL.progress(user.id).myCards = myCards().filter(function (c) { return c.id !== id; });
+      delete TL.fc.store(user.id)[id];
+      TL.commit().then(function () { home(); });
+    });
+  }
+
   // ---------- a) Màn chọn bộ thẻ ----------
   function home() {
     run = null;
@@ -67,24 +122,27 @@
     $('fc-sub').textContent = 'Lật thẻ, tự chấm mức nhớ. Thẻ khó sẽ quay lại sớm, thẻ dễ ôn thưa dần.';
     var list = pool(), c = counts(list), q = buildQueue(), nd = nextDue(list);
     $('pool-n').textContent = list.length;
+    var mine = S.deck === 'mine', hasOwn = list.some(function (t) { return !t.topic; });
+    $('pool-note').textContent = mine ? 'Chỉ gồm thẻ bạn tự tạo' : hasOwn ? 'Gồm thẻ bạn tự tạo và thuật ngữ ở level đã mở khóa' : 'Chỉ gồm thuật ngữ ở level đã mở khóa';
     $('c-new').textContent = c.new;
     $('c-due').textContent = c.due;
     $('c-learning').textContent = c.learning;
     $('c-mature').textContent = c.mature;
     var cards = TL.fc.store(user.id), set = TL.fc.settings(user.id);
     var fresh = q.filter(function (id) { return !cards[id]; }).length, old = q.length - fresh;
-    $('go-title').textContent = q.length ? 'Hôm nay ôn ' + q.length + ' thẻ' : list.length ? 'Hôm nay xong rồi' : 'Bộ này chưa có thuật ngữ';
+    $('go-title').textContent = q.length ? 'Hôm nay ôn ' + q.length + ' thẻ' : list.length ? 'Hôm nay xong rồi' : mine ? 'Bạn chưa có thẻ nào' : 'Bộ này chưa có thuật ngữ';
     $('go').disabled = !q.length;
     $('go').hidden = !q.length;
     $('setup-tip').textContent = q.length
       ? [old ? old + (S.mode === 'due' ? ' thẻ đến hạn' : ' thẻ đã học') : '', fresh ? fresh + ' thẻ mới' : ''].filter(Boolean).join(' và ')
       : list.length
         ? (c.new ? 'Bạn đã học đủ ' + set.perDay + ' thẻ mới của ngày. ' : '') + (nd ? 'Thẻ kế tiếp đến hạn sau ' + TL.fc.fmt(nd) + '.' : '')
-        : 'Chọn chủ đề hoặc level khác trong phần Tùy chọn.';
+        : mine ? 'Thêm thẻ ở mục "Thẻ của tôi" bên dưới.' : 'Chọn chủ đề hoặc level khác trong phần Tùy chọn.';
     var pick = function (name) { return form.elements[name].selectedOptions[0].textContent; };
-    $('opts-now').textContent = [pick('topic'), S.level ? pick('level') : '', pick('type'), set.perDay + ' thẻ mới mỗi ngày'].filter(Boolean).join(' · ');
+    $('opts-now').textContent = [mine ? pick('deck') : pick('topic'), S.level && !mine ? pick('level') : '', pick('type'), set.perDay + ' thẻ mới mỗi ngày'].filter(Boolean).join(' · ');
     drawPlan(list);
     drawHard();
+    drawMyCards();
   }
 
   // Lịch ôn: mỗi ngày 1 cột, có ghi số nên không cần trục
@@ -134,13 +192,14 @@
   }
 
   function study() {
-    var id = run.queue[0], t = TL.term(id), done = run.total - remainingDistinct();
+    var id = run.queue[0], t = cardOf(id), done = run.total - remainingDistinct();
     var ipa = TL.ipa(t.en), pv = TL.fc.preview(TL.fc.store(user.id)[id]);
-    $('fc-sub').textContent = TL.topic(t.topic).name + ' · Level ' + t.level;
+    $('fc-sub').textContent = t.topic ? TL.topic(t.topic).name + ' · Level ' + t.level : 'Thẻ của tôi';
     $('fc-done').textContent = 'Đã xong ' + done + ' / ' + run.total + ' thẻ';
     $('fc-left').textContent = 'Còn ' + run.queue.length + ' lượt';
     TL.setBar($('fc-bar'), done / run.total * 100);
 
+    $('pos-sep').hidden = !t.pos; // thẻ tự tạo không có từ loại
     fill('en', t.en); fill('ipa', ipa); fill('pos', t.pos); fill('vi', t.vi); fill('ex', t.ex);
     $('back').querySelector('[data-say]').dataset.say = t.en;
     var card = $('fc');
@@ -191,6 +250,10 @@
     $('rate-box').hidden = !run.flipped;
     document.querySelectorAll('.fc-btn').forEach(function (b, i) { b.querySelector('[data-ivl]').textContent = TL.fc.fmt(pv[i]); });
 
+    // Gõ sai thì chưa thể coi là nhớ: khóa hai mức "Nhớ nhưng khó" và "Nhớ dễ dàng"
+    document.querySelectorAll('.fc-btn').forEach(function (b) { b.disabled = !canRate(Number(b.dataset.g)); });
+    if (!canRate(3)) $('fc-ask').textContent = 'Bạn chưa gõ đúng nên chọn "Quên" hoặc "Nhớ một phần".';
+
     // Đặt con trỏ đúng chỗ để dùng bàn phím
     if (run.flipped) {
       var first = document.querySelector('.fc-btn.' + (run.typing && !run.ok ? 'again' : 'good'));
@@ -204,8 +267,9 @@
 
   function flip() { if (!run || run.flipped) return; run.flipped = true; study(); }
 
+  function canRate(g) { return !run.typing || run.ok || g <= 1; }
   function rate(g) {
-    if (!run || !run.flipped) return;
+    if (!run || !run.flipped || !canRate(g)) return;
     var id = run.queue.shift();
     var c = TL.fc.answer(user.id, id, g);
     run.c[g]++;
@@ -218,7 +282,7 @@
   // ---------- c) Tổng kết ----------
   function drawForgot(ids) {
     TL.fillList($('sum-forgot'), ids.map(function (id) {
-      var t = TL.term(id);
+      var t = cardOf(id);
       if (!t) return null;
       var li = TL.fromTemplate('tpl-hard', { en: t.en, vi: t.vi, miss: 'đã quên' });
       li.querySelector('[data-say]').dataset.say = t.en;
@@ -273,6 +337,7 @@
 
   // ---------- Sự kiện (gắn 1 lần) ----------
   form.addEventListener('change', function () {
+    S.deck = form.elements.deck.value;
     S.topic = form.elements.topic.value;
     S.level = form.elements.level.value;
     S.mode = form.elements.mode.value;
@@ -284,6 +349,18 @@
     home();
   });
   form.addEventListener('submit', function (e) { e.preventDefault(); });
+  $('my-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target;
+    var en = f.elements.en.value.trim(), vi = f.elements.vi.value.trim(), ex = f.elements.ex.value.trim();
+    var error = checkCard(en, vi);
+    f.querySelector('[data-err]').textContent = error;
+    if (!error) addCard(en, vi, ex);
+  });
+  $('my-list').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-del]');
+    if (btn) removeCard(btn.dataset.del);
+  });
   $('go').addEventListener('click', function () { start(); });
   $('hard-go').addEventListener('click', function () { start(hardTerms().map(function (t) { return t.id; })); });
   $('end').addEventListener('click', finish);
@@ -294,7 +371,7 @@
   $('hintbtn').addEventListener('click', function () { run.hint = true; study(); });
   $('tf').addEventListener('submit', function (e) {
     e.preventDefault();
-    var t = TL.term(run.queue[0]);
+    var t = cardOf(run.queue[0]);
     run.typed = $('ans').value.trim();
     run.ok = !!run.typed && norm(run.typed) === norm(t.en);
     run.flipped = true;

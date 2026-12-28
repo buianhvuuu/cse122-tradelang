@@ -69,6 +69,7 @@
     document.getElementById('skip-to').hidden = nb < 0 || nb === cur;
     document.getElementById('next').hidden = last;
     document.getElementById('next').textContent = ans[cur] < 0 ? 'Để sau' : 'Câu tiếp';
+    document.getElementById('next').className = 'btn' + (ans[cur] < 0 ? '' : ' primary'); // chưa trả lời thì không mời bỏ qua
     document.getElementById('finish').hidden = !last;
 
     TL.fillList(document.getElementById('q-nav'), qs.map(function (y, i) {
@@ -92,17 +93,31 @@
     return t.vi === text ? '"' + t.vi + '" là nghĩa của "' + t.en + '", không phải "' + right.en + '".'
       : '"' + t.en + '" nghĩa là "' + t.vi + '", không phải "' + right.vi + '".';
   }
-  // Xem lại câu sai: câu trả lời của bạn, đáp án đúng, vì sao sai, câu ví dụ và bài học có dạy từ đó
-  function drawWrong() {
-    var wrong = [];
-    qs.forEach(function (x, i) { if (ans[i] !== x.answer) wrong.push({ q: x, mine: ans[i] }); });
-    document.getElementById('review').hidden = !wrong.length;
-    setText('review-count', wrong.length);
-    TL.fillList(document.getElementById('review-list'), wrong.map(function (w) {
+  // Giải thích đáp án đúng, câu nào cũng có
+  function whyRight(term) {
+    return term.en + ' (' + term.pos + ') nghĩa là "' + term.vi + '".';
+  }
+  // Xem lại mọi câu: câu trả lời của bạn, đáp án đúng, vì sao sai, câu ví dụ và bài học có dạy từ đó
+  function drawReview() {
+    var all = [];
+    qs.forEach(function (x, i) { all.push({ q: x, mine: ans[i], ok: ans[i] === x.answer }); });
+    var hasWrong = all.some(function (w) { return !w.ok; });
+    document.getElementById('review').hidden = false;
+    document.getElementById('r-cards').hidden = !hasWrong;
+    setText('review-count', all.length);
+    TL.fillList(document.getElementById('review-list'), all.map(function (w) {
       var term = TL.term(w.q.term), mine = w.mine < 0 ? '' : w.q.options[w.mine];
       var li = TL.fromTemplate('tpl-wrong', {
-        text: w.q.text, mine: mine || '(bỏ trống)', right: w.q.options[w.q.answer], why: mine && whyWrong(mine, term), ex: 'Ví dụ: ' + term.ex
+        text: w.q.text, mine: mine || '(bỏ trống)', right: w.q.options[w.q.answer], why: whyRight(term) + (!w.ok && mine ? ' ' + whyWrong(mine, term) : ''), ex: 'Ví dụ: ' + term.ex
       });
+      if (w.ok) {
+        var mineEl = li.querySelector('[data-f="mine"]');
+        mineEl.classList.remove('is-wrong');
+        mineEl.classList.add('is-right');
+        li.dataset.ok = '1';
+      } else {
+        li.dataset.ok = '0';
+      }
       li.querySelector('[data-say]').dataset.say = term.ex;
       var lesson = TL.lessonsOf(topic).filter(function (l) { return l.termIds.indexOf(w.q.term) >= 0; })[0];
       var a = li.querySelector('a');
@@ -110,6 +125,12 @@
       a.textContent = lesson ? 'Ôn lại bài "' + lesson.title + '"' : 'Xem trong Thuật ngữ';
       return li;
     }));
+  }
+  // Ô tick "Chỉ xem câu sai": ẩn các câu đúng, không có câu sai thì hiện lời nhắn
+  function filterReview() {
+    var only = document.getElementById('only-wrong').checked;
+    document.querySelectorAll('#review-list [data-ok="1"]').forEach(function (li) { li.hidden = only; });
+    document.getElementById('no-wrong').hidden = !only || !!document.querySelector('#review-list [data-ok="0"]');
   }
   function timeText(ms) {
     var sec = Math.max(0, Math.floor(ms / 1000));
@@ -135,7 +156,7 @@
     icon.innerHTML = '<span class="ico ' + (pass ? 'i-check' : 'i-alert') + '"></span>';
     setText('r-score', 'Bạn đúng ' + n + ' / ' + qs.length + ' câu (' + pct + '%)');
     setText('r-time', timeText(Date.now() - startedAt));
-    drawWrong();
+    drawReview();
     setText('r-cards-n', qs.length - n);
 
     // Đạt: mời học bài của level sau, không mời thi tiếp. Chưa đạt: ôn từ sai rồi mới làm lại
@@ -211,6 +232,8 @@
   });
   // Đang làm dở mà rời trang thì hỏi lại, vì bài kiểm tra chưa nộp sẽ mất
   TL.warnUnsaved(function () { return running && ans.some(function (v) { return v >= 0; }); });
+
+  document.getElementById('only-wrong').addEventListener('change', filterReview);
 
   document.getElementById('runner').addEventListener('click', function (e) {
     var o = e.target.closest('[data-o]'), n = e.target.closest('[data-q]'), id = e.target.closest('button') && e.target.closest('button').id;

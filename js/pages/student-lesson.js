@@ -64,10 +64,14 @@
         TL.markSeen(user.id);
         TL.save();
         drawMark();
+        drawReading();
         TL.toast(on ? 'Đã học xong bài' : 'Đã bỏ đánh dấu', 'ok');
       }
       mark.onclick = function () {
-        if (p.learned.indexOf(l.id) >= 0) setLearned(false);
+        if (p.learned.indexOf(l.id) >= 0) {
+          TL.confirm({ title: 'Bỏ đánh dấu đã học?', message: 'Bài này sẽ quay về chưa học, tiến độ của chủ đề cũng giảm theo.', ok: 'Bỏ đánh dấu', cancel: 'Giữ lại', danger: true })
+            .then(function (yes) { if (yes) setLearned(false); });
+        }
         else if (!terms.length) setLearned(true); // bài chưa gắn từ nào thì không có gì để hỏi
         else openCheck();
       };
@@ -114,20 +118,21 @@
         mark.focus();
       };
 
-      // Bài 5 bước: giấu văn bản và nghĩa cho tới khi học xong, để người học tự đoán
-      function showReading(on) {
+      // Bài 5 bước: chưa học thì giấu văn bản và nghĩa để người học tự đoán. Học rồi thì luôn hiện để đọc lại
+      function drawReading() {
+        var on = !guide || p.learned.indexOf(l.id) >= 0;
         document.getElementById('reading').hidden = !on;
         document.getElementById('after').hidden = !on;
       }
       document.getElementById('guide').hidden = !guide;
-      showReading(!guide);
+      drawReading();
       if (guide) TL.startGuide(l, guide, function (missed) {
         if (p.learned.indexOf(l.id) < 0) p.learned.push(l.id);
         missed.map(TL.term).forEach(function (t) { if (t) TL.fc.fail(user.id, t.id); }); // từ quên thì ôn lại hôm nay
         TL.markSeen(user.id);
         TL.save();
         drawMark();
-        showReading(true);
+        drawReading();
         TL.toast('Đã học xong bài', 'ok');
       });
     }

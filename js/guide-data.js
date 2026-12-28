@@ -54,7 +54,8 @@
         'Học hết các bài của level đang mở.',
         'Vào **Kiểm tra từ vựng** và chọn level.',
         'Chọn đáp án cho từng câu. Câu khó thì bấm **Để sau** rồi quay lại bằng dãy số câu.',
-        'Bấm **Nộp bài kiểm tra**. Lúc này web mới cho biết câu nào sai và vì sao.'
+        'Bấm **Nộp bài kiểm tra**. Lúc này web mới cho biết đúng sai.',
+        'Xem lại từng câu với đáp án đúng, lời giải thích và câu ví dụ. Tick **Chỉ xem câu sai** để xem riêng câu cần ôn.'
       ],
       tips: ['Dùng phím 1 đến 4 để chọn, Enter để sang câu.', 'Chưa đạt thì ôn hết các từ sai bằng flashcard, sau đó mới làm lại được.', 'Thoát giữa chừng vẫn tính một lượt.'],
       go: ['Mở Kiểm tra từ vựng', 'quiz.html']
@@ -65,9 +66,10 @@
       steps: [
         'Vào **Flashcard**. Trang ghi sẵn hôm nay cần ôn bao nhiêu thẻ, bấm **Bắt đầu ôn**.',
         'Nhìn nghĩa tiếng Việt, gõ từ tiếng Anh rồi bấm Enter. Không nhớ thì để trống và bấm Enter.',
-        'Chọn mức nhớ thật của bạn: **Quên**, **Nhớ một phần**, **Nhớ nhưng khó** hoặc **Nhớ dễ dàng**. Trên mỗi nút ghi sẵn bao lâu nữa thẻ quay lại.'
+        'Chọn mức nhớ thật của bạn: **Quên**, **Nhớ một phần**, **Nhớ nhưng khó** hoặc **Nhớ dễ dàng**. Trên mỗi nút ghi sẵn bao lâu nữa thẻ quay lại.',
+        'Muốn học từ riêng của mình thì kéo xuống mục **Thẻ của tôi**, nhập từ và nghĩa rồi bấm **Thêm thẻ**.'
       ],
-      tips: ['Muốn học theo chủ đề, đổi sang lật thẻ hoặc đổi số thẻ mới mỗi ngày thì mở **Tùy chọn**.', 'Từ quên từ 3 lần tự gom vào mục **Từ khó** để bạn luyện riêng.', 'Từ trả lời sai trong bài kiểm tra tự vào lượt ôn hôm nay.'],
+      tips: ['Muốn học theo chủ đề, đổi sang lật thẻ hoặc đổi số thẻ mới mỗi ngày thì mở **Tùy chọn**.', 'Trong **Tùy chọn**, ô **Bộ thẻ** cho học riêng **Thẻ của tôi**, riêng **Thẻ của hệ thống** hoặc **Trộn cả hai**. Khi chọn chủ đề hoặc level, lượt trộn không có thẻ tự tạo.', 'Từ quên từ 3 lần tự gom vào mục **Từ khó** để bạn luyện riêng.', 'Từ trả lời sai trong bài kiểm tra tự vào lượt ôn hôm nay.'],
       go: ['Mở Flashcard', 'flashcards.html']
     },
     {
