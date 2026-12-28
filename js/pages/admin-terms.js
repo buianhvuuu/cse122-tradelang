@@ -73,6 +73,7 @@
 
   // Trả về câu báo lỗi, chuỗi rỗng là hợp lệ
   function checkTerm(d) {
+    if (editing && TL.db.terms.indexOf(editing) < 0) return 'Từ này vừa bị xóa ở nơi khác nên không sửa được nữa.';
     if (!d.en || !d.vi) return 'Nhập cả thuật ngữ tiếng Anh và nghĩa tiếng Việt.';
     var dup = TL.db.terms.some(function (t) { return t !== editing && t.en.toLowerCase() === d.en.toLowerCase(); });
     return dup ? 'Thuật ngữ "' + d.en + '" đã có trong kho.' : '';
@@ -114,7 +115,13 @@
       ok: 'Xóa', danger: true
     }).then(function (yes) {
       if (!yes) return;
-      TL.db.terms.splice(TL.db.terms.indexOf(t), 1);
+      var at = TL.db.terms.indexOf(t);
+      if (at < 0) { // trong lúc hỏi, tab khác đã xóa từ này. splice(-1, 1) sẽ xóa nhầm từ cuối kho
+        TL.toast('Từ "' + t.en + '" đã được xóa ở nơi khác');
+        drawTerms();
+        return;
+      }
+      TL.db.terms.splice(at, 1);
       used.forEach(function (l) { l.termIds = l.termIds.filter(function (id) { return id !== t.id; }); });
       TL.log(me, 'xóa thuật ngữ', t.en);
       TL.commit().then(function (ok) {
