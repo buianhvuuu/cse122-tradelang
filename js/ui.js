@@ -142,11 +142,11 @@
     pop.setAttribute('role', 'dialog');
     pop.setAttribute('aria-label', 'Chú thích: ' + d.word);
     pop.innerHTML = '<div class="term-pop-head"><strong>' + TL.esc(d.word) + '</strong>' +
-      (pos ? ' <span class="muted">' + TL.esc(pos) + '</span>' : '') + '</div>' +
+      (pos ? ' <span class="muted">' + TL.esc(pos) + '</span>' : '') +
+      ' <button type="button" class="say" data-say="' + TL.esc(d.word) + '" aria-label="Nghe phát âm"><span class="ico i-sound" aria-hidden="true"></span></button></div>' +
       (ipa ? '<div class="ipa">' + TL.esc(ipa) + '</div>' : mark.classList.contains('term') ? '<div class="ipa none">Chưa có phiên âm</div>' : '') +
       '<div class="term-pop-note">' + TL.esc(d.note) + '</div>' +
       (d.link ? '<a class="term-pop-link" href="' + TL.esc(d.link) + '" target="_blank" rel="noopener">Tra trên từ điển Cambridge</a>' : '');
-    if (d.link) pop.classList.add('can-click'); // hộp bình thường cho bấm xuyên qua, có đường dẫn thì phải bấm được
     document.body.appendChild(pop);
     popFor = mark; mark.setAttribute('aria-expanded', 'true');
     // Đặt ngay dưới chữ được bấm; hết chỗ phía dưới thì đặt phía trên; luôn nằm trong khung nhìn
