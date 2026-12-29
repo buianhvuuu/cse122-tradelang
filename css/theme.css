@@ -433,3 +433,13 @@ a.card.card-link:hover { border-color: #7db7b8; }
 .sp-words { font-size: 20px; line-height: 1.8; overflow-wrap: anywhere; }
 .sp-words mark { background: var(--bad-soft); color: var(--color-danger); border-radius: 4px; padding: 0 4px; font-weight: 650; }
 .btn.live, .btn.live:hover { background: var(--color-danger); border-color: var(--color-danger); color: #fff; }
+.sn-cap { display: flex; align-items: flex-start; gap: 20px; }
+.sn-cap p { margin: 4px 0 10px; }
+.sn-sym { min-width: 96px; font-size: 48px; font-weight: 650; line-height: 1.1; color: var(--color-primary); }
+#sn-chart h3 { margin: 18px 0 8px; font-size: 15px; }
+.sn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.sn-key { display: grid; gap: 2px; padding: 10px 6px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); color: inherit; font: inherit; cursor: pointer; }
+.sn-key strong { font-size: 24px; }
+.sn-key span { font-size: 13px; color: var(--color-text-muted); }
+.sn-key:hover { border-color: var(--color-primary); }
+.sn-key.on { background: var(--primary-soft); border-color: var(--color-primary); }

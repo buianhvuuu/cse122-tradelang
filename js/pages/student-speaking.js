@@ -1,5 +1,5 @@
-/* Sinh viên: Luyện nói. speaking.html?topic=<mã chủ đề>&tab=repeat|ask
-   Câu và câu hỏi ở js/speaking.js, thu âm ở js/recorder.js.
+/* Sinh viên: Luyện nói. speaking.html?topic=<mã chủ đề>&tab=repeat|ask|sounds
+   Câu và câu hỏi ở js/speaking.js, thu âm ở js/recorder.js, phần Phát âm IPA ở student-sounds.js.
    Không chấm điểm. Chỉ ghi câu nào đã luyện: TL.progress(uid).speak[id câu] = 1. Bản thu không lưu lại. */
 (function () {
   var el = TL.examEl, user, topic, data, tab = 'repeat', at = 0, rec, mine = '', sample = new Audio();
@@ -123,6 +123,10 @@
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on);
     });
+    var sounds = name === 'sounds';
+    $('sp-card').hidden = $('sp-note').hidden = sounds;
+    $('sp-sounds').hidden = !sounds;
+    if (sounds) { rec.cancel(); hush(); forget(); TL.showSounds(); return; }
     show(Math.max(0, data[tab].findIndex(function (x) { return !saved()[x.id]; })));
   }
 
@@ -161,7 +165,8 @@
       user = u;
       topic = TL.query('topic') || 'nego';
       data = TL.SPEAKING[topic];
-      open(TL.query('tab') === 'ask' ? 'ask' : 'repeat');
+      var want = TL.query('tab');
+      open(want === 'ask' || want === 'sounds' ? want : 'repeat');
     }
   });
 })();

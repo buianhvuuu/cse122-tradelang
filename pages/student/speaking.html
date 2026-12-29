@@ -78,6 +78,7 @@
         <div class="tabs" id="sp-tabs" role="group" aria-label="Kiểu luyện">
           <button type="button" data-tab="repeat">Nói theo</button>
           <button type="button" data-tab="ask">Đáp lời khách</button>
+          <button type="button" data-tab="sounds">Phát âm IPA</button>
         </div>
         <section class="card" id="sp-card">
           <p class="muted" id="sp-no"></p>
@@ -107,7 +108,31 @@
             <button type="button" class="btn" id="sp-next">Câu tiếp theo</button>
           </div>
         </section>
-        <p class="muted sp-note">Bản thu chỉ nằm trong trang này, đổi câu hoặc tắt trang là mất.</p>
+        <p class="muted sp-note" id="sp-note">Bản thu chỉ nằm trong trang này, đổi câu hoặc tắt trang là mất.</p>
+
+        <!-- Phát âm IPA -->
+        <div class="stack" id="sp-sounds" hidden>
+          <section class="card sn-view" aria-live="polite">
+            <div class="sn-cap">
+              <span class="sn-sym" id="sn-sym" lang="en"></span>
+              <div>
+                <strong id="sn-name"></strong>
+                <p id="sn-tip"></p>
+                <button type="button" class="btn" id="sn-ex"></button>
+              </div>
+            </div>
+          </section>
+          <section class="card" id="sn-chart" aria-labelledby="h-chart">
+            <h2 id="h-chart">40 âm tiếng Anh giọng Mỹ</h2>
+            <p class="muted">Bấm vào một âm để xem cách đặt miệng và nghe từ ví dụ.</p>
+            <h3>Nguyên âm đơn</h3>
+            <div class="sn-grid" id="sn-vowel"></div>
+            <h3>Nguyên âm đôi</h3>
+            <div class="sn-grid" id="sn-glide"></div>
+            <h3>Phụ âm</h3>
+            <div class="sn-grid" id="sn-cons"></div>
+          </section>
+        </div>
       </div>
     </main>
   </div>
@@ -123,6 +148,8 @@
   <script src="../../js/dictation.js"></script>
   <script src="../../js/speaking.js"></script>
   <script src="../../js/recorder.js"></script>
+  <script src="../../js/sounds.js"></script>
+  <script src="../../js/pages/student-sounds.js"></script>
   <script src="../../js/pages/student-speaking.js"></script>
   <template id="page-end"></template>
 </body>

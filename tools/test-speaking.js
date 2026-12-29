@@ -3,7 +3,7 @@ const fs = require('fs');
 global.window = global;
 global.TL = {};
 const root = __dirname + '/../';
-for (const f of ['dictation.js', 'speaking.js']) eval(fs.readFileSync(root + 'js/' + f, 'utf8'));
+for (const f of ['dictation.js', 'speaking.js', 'sounds.js', 'data.js', 'dictionary.js']) eval(fs.readFileSync(root + 'js/' + f, 'utf8'));
 
 let bad = 0;
 const ok = (cond, msg) => { if (!cond) { bad++; console.log('FAIL', msg); } };
@@ -33,6 +33,25 @@ const CASES = [
   ['Let me check with my manager and get back to you.', '', 'Let me check with my manager and get back to you.'],
 ];
 for (const [sentence, heard, want] of CASES) ok(missed(sentence, heard) === want, JSON.stringify([sentence, heard, missed(sentence, heard)]));
+
+// Bảng âm: 40 âm, không trùng, và đọc được mọi phiên âm đang có trong web
+ok(TL.SOUNDS.length === 40 && new Set(TL.SOUNDS.map(x => x.s)).size === 40, 'bảng âm phải có 40 âm khác nhau');
+const all = Object.values(TL.IPA).concat(Object.values(TL.DICT).map(d => d[1]));
+for (const ipa of all) {
+  const unknown = [];
+  TL.soundsOf(ipa, unknown);
+  ok(!unknown.length, ipa + ' có ký tự lạ: ' + unknown.join(' '));
+}
+// Từ ví dụ của mỗi âm (nếu web có phiên âm) phải chứa đúng âm đó
+for (const x of TL.SOUNDS) {
+  const ipa = TL.IPA[x.ex] || (TL.DICT[x.ex] || [])[1];
+  if (ipa) ok(TL.soundsOf(ipa).some(t => t.s === x.s), 'từ ví dụ ' + x.ex + ' ' + ipa + ' không có /' + x.s + '/');
+}
+const read = ipa => TL.soundsOf(ipa).map(t => t.s || t.mark || ' ').join('|');
+ok(read('/ˈpraɪs lɪst/') === 'ˈ|p|r|aɪ|s| |l|ɪ|s|t', read('/ˈpraɪs lɪst/'));
+ok(read('/tʃeɪndʒ/') === 'tʃ|eɪ|n|dʒ', read('/tʃeɪndʒ/'));
+ok(read('') === '' && read(undefined) === '', 'chuỗi rỗng');
+ok(read('/q7/') === '', 'ký tự lạ bị bỏ qua');
 
 console.log(bad ? bad + ' lỗi' : 'Đạt hết');
 process.exit(bad ? 1 : 0);
