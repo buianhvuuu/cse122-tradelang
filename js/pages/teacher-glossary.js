@@ -216,7 +216,12 @@
         var id = TL.slug(d.en) || TL.nextId('t');
         while (TL.term(id)) id += '-2';
         d.id = id; db.terms.push(d);
-      } else Object.assign(find(ed.id), d);
+      } else {
+        var old = find(ed.id), oldIpa = old.ipa != null ? old.ipa : (TL.IPA[old.en.toLowerCase()] || '');
+        // Đổi sang từ khác mà ô phiên âm vẫn nguyên thì đó là phiên âm của từ cũ: bỏ đi để web tự tra theo từ mới
+        if (old.en.toLowerCase() !== d.en.toLowerCase() && d.ipa === oldIpa) { delete d.ipa; delete old.ipa; }
+        Object.assign(old, d);
+      }
     } else if (ed.tab === 'lessons') {
       if (!d.title) return fail('Nhập tên bài học.');
       if (d.published && (ed.isNew || TL.lessonBlank(find(ed.id)))) return fail('Bài chưa có văn bản mẫu nên chưa xuất bản được. Lưu bản nháp, rồi soạn văn bản ở Quản lý lý thuyết.');
