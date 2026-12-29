@@ -7,6 +7,7 @@
   function pct(v) { return v === null ? '—' : v + '%'; }
 
   function drawHead() {
+    $('c-actions').hidden = false; // chỉ hiện khi đã có lớp: không tìm thấy lớp thì 3 nút không có gì để làm
     $('c-title').textContent = c.name;
     $('c-sub').textContent = c.note;
     $('c-sub').hidden = !c.note;
