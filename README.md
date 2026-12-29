@@ -90,7 +90,7 @@ node tools/test-speaking.js   # luyện nói: câu mẫu và bảng âm
 ## Nhóm thực hiện
 | Thành viên | GitHub | Phụ trách |
 |---|---|---|
-| Vũ | buianhvuuu | Khách, Sinh viên |
+| Bùi Anh Vũ | buianhvuuu | Khách, Sinh viên |
 | Nguyễn Tiến Dũng | dungnt200907-rgb | Quản trị viên |
 | Nguyễn Đình Trọng | trongngdinh-cpu | Giảng viên, trưởng nhóm |
 
