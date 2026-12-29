@@ -23,5 +23,15 @@
     { "who": "Peter Clark", "text": "So, the new delivery date is the eighteenth of March, not the eleventh.", "wait": 0.45, "speed": 0.95 },
     { "who": "Peter Clark", "text": "And of course, we'll pay the one percent penalty, as we agreed.", "wait": 0.4 },
     { "who": "Peter Clark", "text": "Oh, and one more thing. The ship's going to arrive at Da Nang now, not Hai Phong.", "say": "Oh, and one more thing. The ship's going to arrive at Dah Nahng now, not High Fong.", "wait": 0.6, "speed": 0.96 },
-    { "who": "Peter Clark", "text": "Could you call me back before noon tomorrow? Thanks. Bye.", "wait": 0.5 }] }
+    { "who": "Peter Clark", "text": "Could you call me back before noon tomorrow? Thanks. Bye.", "wait": 0.5 }] },
+  {"id": "say1", "speed": 0.95, "voices": {"": "af_heart"}, "lines": [{"who": "", "text": "Could you give us a five percent discount?"}]},
+  {"id": "say2", "speed": 0.95, "voices": {"": "am_michael"}, "lines": [{"who": "", "text": "That sounds a little expensive for a first order."}]},
+  {"id": "say3", "speed": 0.95, "voices": {"": "af_heart"}, "lines": [{"who": "", "text": "We can agree to that on one condition."}]},
+  {"id": "say4", "speed": 0.95, "voices": {"": "am_michael"}, "lines": [{"who": "", "text": "Let me check with my manager and get back to you."}]},
+  {"id": "say5", "speed": 0.95, "voices": {"": "af_heart"}, "lines": [{"who": "", "text": "We would like to place an order for eight hundred units."}]},
+  {"id": "say6", "speed": 0.95, "voices": {"": "am_michael"}, "lines": [{"who": "", "text": "So, we have a deal. I'll send you the contract today."}]},
+  {"id": "ask1", "speed": 1.0, "voices": {"": "af_heart"}, "lines": [{"who": "", "text": "Your price is a bit high. Can you do any better?"}]},
+  {"id": "ask2", "speed": 1.0, "voices": {"": "am_michael"}, "lines": [{"who": "", "text": "How soon can you deliver eight hundred units?"}]},
+  {"id": "ask3", "speed": 1.0, "voices": {"": "af_heart"}, "lines": [{"who": "", "text": "Could we pay thirty days after delivery?"}]},
+  {"id": "ask4", "speed": 1.0, "voices": {"": "am_michael"}, "lines": [{"who": "", "text": "What happens if the shipment is late?"}]}
 ]

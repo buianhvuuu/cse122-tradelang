@@ -122,6 +122,19 @@
       go: ['Mở Tự luyện', 'practice.html']
     },
     {
+      id: 'luyen-noi', icon: 'mic', title: 'Luyện nói và phát âm IPA',
+      intro: 'Nói thành tiếng rồi nghe lại giọng mình. Phần này không chấm điểm.',
+      steps: [
+        'Vào **Bài tập**, tab **Tự luyện**, tìm dòng **Luyện nói** rồi bấm **Bắt đầu**.',
+        'Ở **Nói theo**: bấm **Nghe mẫu**, rồi bấm **Bấm và nói**, nói xong bấm **Dừng**.',
+        'Bấm **Nghe mẫu rồi giọng mình** để so hai giọng. Từ tô đỏ là từ máy chưa nghe ra.',
+        'Ở **Đáp lời khách**: nghe khách hỏi, tự trả lời thành tiếng, rồi xem câu gợi ý.',
+        'Ở **Phát âm IPA**: bấm vào một âm để xem cách đặt miệng, hoặc chọn một thuật ngữ rồi bấm **Đọc từng âm**.'
+      ],
+      tips: ['Cần cho phép trang dùng micrô. Bản thu không được lưu lại.', 'Chép lại lời nói cần mạng và chạy tốt nhất trên Chrome hoặc Edge. Trình duyệt có thể gửi giọng nói lên máy chủ của hãng, không muốn thì tắt ô chép lời.', 'Máy chỉ đoán bạn nói chữ gì, không chấm được từng âm.'],
+      go: ['Mở Tự luyện', 'practice.html']
+    },
+    {
       id: 'tra-tu', icon: 'term', title: 'Tra từ và tìm nhanh',
       intro: 'Tìm một từ, một bài học hay một bài tập mà không cần nhớ nó nằm ở đâu.',
       steps: [

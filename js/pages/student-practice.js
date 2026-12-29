@@ -67,13 +67,28 @@
     });
     return li;
   }
+  // Luyện nói không chấm điểm, chỉ đếm câu đã thu âm
+  function speakRow(topic) {
+    var all = TL.SPEAKING[topic].repeat.concat(TL.SPEAKING[topic].ask);
+    var saved = TL.progress(user.id).speak || {}, n = all.filter(function (x) { return saved[x.id]; }).length;
+    var li = TL.fromTemplate('tpl-set', { name: 'Luyện nói', info: all.length + ' câu, không chấm điểm: nói theo câu mẫu; nghe khách hỏi rồi tự trả lời.', past: n ? 'Đã luyện ' + n + ' / ' + all.length + ' câu.' : '' });
+    var b = li.querySelector('.btn');
+    li.querySelector('.ico').classList.add('i-mic');
+    b.textContent = n >= all.length ? 'Luyện lại' : n ? 'Làm tiếp' : 'Bắt đầu';
+    b.setAttribute('aria-label', b.textContent + ': luyện nói');
+    b.addEventListener('click', function () { location.href = 'speaking.html?topic=' + encodeURIComponent(topic); });
+    return li;
+  }
   function drawList() {
     show('list');
     TL.fillList($('list'), TL.db.topics.filter(function (t) { return TL.EXAMS.some(function (e) { return e.topic === t.id; }); }).map(function (t) {
       var card = el('section', 'card'), ul = el('ul', 'plain-list'), left = TL.lessonsOf(t.id).length - TL.learnedIn(user.id, t.id).length;
       card.append(el('h2', '', t.name));
       if (left) card.append(el('p', 'muted', 'Đề dùng từ của cả 3 level. Bạn còn ' + left + ' bài chưa học ở chủ đề này, vẫn làm thử được để biết mình thiếu gì.'));
-      TL.EXAMS.filter(function (e) { return e.topic === t.id; }).forEach(function (e) { ul.append(row(e)); if (e.skill === 'listen') ul.append(dictRow(e)); });
+      TL.EXAMS.filter(function (e) { return e.topic === t.id; }).forEach(function (e) {
+        ul.append(row(e));
+        if (e.skill === 'listen') { ul.append(dictRow(e)); if (TL.SPEAKING[t.id]) ul.append(speakRow(t.id)); }
+      });
       card.append(ul);
       return card;
     }));

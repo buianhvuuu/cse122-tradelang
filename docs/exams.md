@@ -27,6 +27,13 @@ Giảng viên giao một bài luyện hoặc phần chép chính tả cho một 
 ## Chép chính tả
 Theo cách làm của Daily Dictation: nghe một câu, gõ lại, sai thì hiện phần đã đúng cùng một từ kế tiếp, phần còn lại che bằng dấu sao. Hoa thường, dấu câu, viết tắt và cách viết số không tính lỗi.
 
+## Luyện nói
+Trang `student/speaking.html`, mở từ dòng **Luyện nói** trong tab Tự luyện. Câu ở `js/speaking.js` (6 câu nói theo, 4 câu khách hỏi), file nghe cùng id ở `audio/nego/`. Không chấm điểm, không giao cho lớp; chỉ ghi câu nào đã thu âm ở `progress.speak`.
+
+Chữ máy nghe được lấy từ Web Speech API của trình duyệt (Chrome, Edge, Safari; Firefox không có). Nó đoán chữ chứ không chấm từng âm. Không dùng câu của đề nghe hay đề viết, để trang này không thành chỗ xem trước đáp án.
+
+Kiểm tra: `node tools/test-speaking.js`.
+
 ## File nghe
 Tạo bằng mô hình Kokoro-82M (giấy phép Apache 2.0): lời ở `tools/listening.json`, lệnh ở `tools/make-listening.py`. Đổi giọng hoặc lời thì chạy lại, rồi chép mốc giây máy in ra vào `script` trong `js/exams/nego.js`.
 

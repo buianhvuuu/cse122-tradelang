@@ -37,6 +37,7 @@ Muốn đưa dữ liệu về ban đầu: trang Đăng nhập, bấm "Đặt l�
 - Tra thuật ngữ, ôn flashcard theo lịch lặp lại ngắt quãng, luyện hội thoại ở cả vai mua và vai bán.
 - Làm bài tập được giao, tự lưu nháp.
 - Tự luyện: đề tổng hợp, nghe, đọc, viết, chép chính tả (hiện có chủ đề Đàm phán hợp đồng).
+- Luyện nói: nói theo câu mẫu, đáp lời khách, nghe lại giọng mình; bảng âm IPA giọng Mỹ có hình khẩu hình.
 - Vào lớp bằng mã 6 ký tự.
 
 **Giảng viên**
