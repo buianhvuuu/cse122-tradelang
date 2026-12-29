@@ -3,7 +3,7 @@ const fs = require('fs');
 global.window = global;
 global.TL = {};
 const root = __dirname + '/../';
-for (const f of ['dictation.js', 'speaking.js', 'sounds.js', 'data.js', 'dictionary.js']) eval(fs.readFileSync(root + 'js/' + f, 'utf8'));
+for (const f of ['dictation.js', 'speaking.js', 'sounds.js', 'mouth.js', 'data.js', 'dictionary.js']) eval(fs.readFileSync(root + 'js/' + f, 'utf8'));
 
 let bad = 0;
 const ok = (cond, msg) => { if (!cond) { bad++; console.log('FAIL', msg); } };
@@ -52,6 +52,18 @@ ok(read('/ˈpraɪs lɪst/') === 'ˈ|p|r|aɪ|s| |l|ɪ|s|t', read('/ˈpraɪs lɪst
 ok(read('/tʃeɪndʒ/') === 'tʃ|eɪ|n|dʒ', read('/tʃeɪndʒ/'));
 ok(read('') === '' && read(undefined) === '', 'chuỗi rỗng');
 ok(read('/q7/') === '', 'ký tự lạ bị bỏ qua');
+
+// Hình miệng: âm nào cũng ra hình toàn số, thời gian tăng dần
+for (const x of TL.SOUNDS) {
+  const line = TL.mouth.timeline([x.s], 1);
+  ok(line.spans.length === 1 && line.end > 180, 'không có thời lượng ' + x.s);
+  line.frames.forEach((f, i) => {
+    ok(Object.values(f.shape).every(Number.isFinite), 'hình hỏng ' + x.s);
+    ok(!i || f.t >= line.frames[i - 1].t, 'thời gian lùi ' + x.s);
+  });
+}
+ok(TL.mouth.timeline([], 1).spans.length === 0, 'không có âm thì không có đoạn nào');
+ok(TL.mouth.timeline(['không có'], 1).spans.length === 0, 'âm lạ bị bỏ qua');
 
 console.log(bad ? bad + ' lỗi' : 'Đạt hết');
 process.exit(bad ? 1 : 0);

@@ -112,13 +112,20 @@
 
         <!-- Phát âm IPA -->
         <div class="stack" id="sp-sounds" hidden>
-          <section class="card sn-view" aria-live="polite">
-            <div class="sn-cap">
+          <section class="card sn-view">
+            <figure class="sn-fig">
+              <svg id="sn-mouth" viewBox="80 96 540 402" role="img" aria-label="Sơ đồ khoang miệng nhìn nghiêng"></svg>
+              <figcaption class="muted sp-small"><span id="sn-state"></span> Hình minh họa, không phải ảnh giải phẫu.</figcaption>
+            </figure>
+            <div class="sn-cap" aria-live="polite">
               <span class="sn-sym" id="sn-sym" lang="en"></span>
               <div>
                 <strong id="sn-name"></strong>
                 <p id="sn-tip"></p>
-                <button type="button" class="btn" id="sn-ex"></button>
+                <div class="row">
+                  <button type="button" class="btn" id="sn-again">Xem lại khẩu hình</button>
+                  <button type="button" class="btn" id="sn-ex"></button>
+                </div>
               </div>
             </div>
           </section>
@@ -149,6 +156,7 @@
   <script src="../../js/speaking.js"></script>
   <script src="../../js/recorder.js"></script>
   <script src="../../js/sounds.js"></script>
+  <script src="../../js/mouth.js"></script>
   <script src="../../js/pages/student-sounds.js"></script>
   <script src="../../js/pages/student-speaking.js"></script>
   <template id="page-end"></template>

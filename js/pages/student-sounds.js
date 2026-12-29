@@ -1,6 +1,6 @@
-/* Sinh viên: Luyện nói, tab Phát âm IPA. Bảng âm ở js/sounds.js. Gọi TL.showSounds() khi mở tab */
+/* Sinh viên: Luyện nói, tab Phát âm IPA. Bảng âm ở js/sounds.js, hình miệng ở js/mouth.js. Gọi TL.showSounds() khi mở tab */
 (function () {
-  var current = null, drawn = false;
+  var current = null, mouth = null;
   function $(id) { return document.getElementById(id); }
 
   function pick(s) {
@@ -17,6 +17,7 @@
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on);
     });
+    mouth.show(s);
   }
 
   function chart() {
@@ -36,8 +37,13 @@
     });
   }
 
+  $('sn-again').addEventListener('click', function () { mouth.show(current); });
+
   TL.showSounds = function () {
-    if (!drawn) { chart(); drawn = true; }
+    if (!mouth) {
+      mouth = TL.mouth($('sn-mouth'), function (text) { $('sn-state').textContent = text; });
+      chart();
+    }
     pick(current || 'iː');
   };
 })();

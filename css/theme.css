@@ -433,6 +433,19 @@ a.card.card-link:hover { border-color: #7db7b8; }
 .sp-words { font-size: 20px; line-height: 1.8; overflow-wrap: anywhere; }
 .sp-words mark { background: var(--bad-soft); color: var(--color-danger); border-radius: 4px; padding: 0 4px; font-weight: 650; }
 .btn.live, .btn.live:hover { background: var(--color-danger); border-color: var(--color-danger); color: #fff; }
+.sn-view { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: center; }
+.sn-fig { margin: 0; }
+.sn-fig svg { display: block; width: 100%; height: auto; }
+.mo-line, .mo-skin, .mo-air, .mo-fold, .mo-lead { fill: none; }
+.mo-line { stroke: var(--color-border); stroke-width: 2; }
+.mo-skin { stroke: #8a9693; stroke-width: 3; stroke-linecap: round; }
+.mo-tissue { fill: #f6d6de; stroke: #9b2c4f; stroke-width: 1.5; stroke-linejoin: round; }
+.mo-tongue { fill: #f2b0c2; stroke: #9b2c4f; stroke-width: 2; }
+.mo-tooth { fill: #fffdf7; stroke: #9a8a92; stroke-width: 1.5; }
+.mo-air { stroke: var(--color-primary); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 14; }
+.mo-fold { stroke: #9b2c4f; stroke-width: 6; stroke-linecap: round; }
+.mo-lead { stroke: #8a9693; stroke-width: 1; stroke-dasharray: 3 4; }
+.mo-label { font-size: 15px; font-weight: 600; fill: var(--color-text-muted); }
 .sn-cap { display: flex; align-items: flex-start; gap: 20px; }
 .sn-cap p { margin: 4px 0 10px; }
 .sn-sym { min-width: 96px; font-size: 48px; font-weight: 650; line-height: 1.1; color: var(--color-primary); }
@@ -443,3 +456,10 @@ a.card.card-link:hover { border-color: #7db7b8; }
 .sn-key span { font-size: 13px; color: var(--color-text-muted); }
 .sn-key:hover { border-color: var(--color-primary); }
 .sn-key.on { background: var(--primary-soft); border-color: var(--color-primary); }
+@media (max-width: 900px) { .sn-view { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .mo-label { font-size: 19px; }
+  #sp-tabs button { padding-left: 8px; padding-right: 8px; font-size: 15px; }
+  .sn-cap { gap: 12px; }
+  .sn-sym { min-width: 64px; font-size: 34px; }
+}
