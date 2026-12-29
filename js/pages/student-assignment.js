@@ -113,13 +113,20 @@
 
   // ---------- Tự lưu nháp ----------
   // Ngừng gõ nửa giây thì lưu; rời trang khi chưa kịp lưu thì lưu nốt.
+  // Trả về Promise<true|false>: chờ mock API trả lời rồi mới báo, lưu hỏng thì không báo là đã lưu.
   var timer = null;
   function saveDraft() {
     clearTimeout(timer); timer = null;
-    if (sub) return;
+    if (sub) return Promise.resolve(false);
     p.work[a.id] = answers;
-    TL.save();
-    document.getElementById('saved').textContent = 'Đã tự lưu nháp lúc ' + TL.nowIso().slice(11);
+    return TL.save().then(function (ok) {
+      ok = ok && TL.persist; // persist = false: trình duyệt chặn hoặc đầy bộ nhớ, tải lại trang là mất
+      var note = document.getElementById('saved');
+      note.classList.toggle('muted', ok); // lưu hỏng thì chữ đậm màu hơn cho dễ thấy
+      note.textContent = ok ? 'Đã tự lưu nháp lúc ' + TL.nowIso().slice(11)
+        : 'Chưa lưu được nháp. Bạn đừng tải lại trang, bấm "Lưu bản nháp" để thử lại.';
+      return ok;
+    });
   }
   window.addEventListener('pagehide', function () { if (timer) saveDraft(); });
 
@@ -142,8 +149,9 @@
     timer = setTimeout(saveDraft, 500);
   });
   document.getElementById('draft').addEventListener('click', function () {
-    saveDraft();
-    TL.toast('Đã lưu bản nháp', 'ok');
+    saveDraft().then(function (ok) {
+      if (ok) TL.toast('Đã lưu bản nháp', 'ok'); // lưu hỏng thì TL.save trong page.js đã báo rồi
+    });
   });
   form.addEventListener('submit', function (e) {
     e.preventDefault();
