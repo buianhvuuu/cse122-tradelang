@@ -37,7 +37,7 @@ Trình duyệt đã mở bản cũ: bài đọc tự đổi sang bản mới; b�
 index.html                 trang chuyển sang pages/index.html (để mở demo từ thư mục gốc)
 pages/index.html, pages/guest-terms.html, pages/guest-dialog.html   Khách
 pages/login.html, pages/register.html                                Đăng nhập, đăng ký
-pages/student/   overview, lessons, lesson, terms, dialog, quiz, practice, dictation, assignments, assignment, flashcards
+pages/student/   overview, lessons, lesson, terms, dialog, quiz, practice, dictation, speaking, assignments, assignment, flashcards
                 (lesson: học theo 5 bước; bài có dưới 2 thuật ngữ thì chỉ đọc văn bản mẫu)
 pages/<vai>/guide.html   Hướng dẫn sử dụng của từng vai trò
 pages/teacher/   overview, classes, class, glossary (3 tab), theory, practice, assignments, analytics
@@ -55,7 +55,11 @@ js/replies.js  câu trả lời sai trong trang Hội thoại (cả vai mua và 
 js/grade.js    chấm câu tự viết trong bài 5 bước: dò ý, bắt lỗi chính tả
 js/exams.js    tự luyện: cách chấm, cách hiện đề và lời giải (xem docs/exams.md)
 js/exams/*.js  nội dung đề, mỗi chủ đề một file
-js/dictation.js  so câu chép chính tả
+js/dictation.js  so câu chép chính tả, so từ máy nghe được khi luyện nói
+js/speaking.js   câu nói theo và câu khách hỏi của phần Luyện nói
+js/recorder.js   thu âm và nhờ trình duyệt chép lời nói thành chữ
+js/sounds.js     40 âm IPA giọng Mỹ, tách phiên âm thành từng âm
+js/mouth.js      vẽ và cho chuyển động sơ đồ khoang miệng (SVG)
 audio/         file nghe, mỗi chủ đề một thư mục
 tools/         tạo file nghe, kiểm tra nội dung đề
 js/api.js      mock API: tải và lưu dữ liệu, hiện cất trong localStorage (xem docs/api.md)
