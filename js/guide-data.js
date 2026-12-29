@@ -34,6 +34,17 @@
       go: ['Mở Bài tập', 'assignments.html']
     },
     {
+      id: 'ho-so', icon: 'work', title: 'Hồ sơ thương vụ',
+      intro: 'Bốn chủ đề mẫu đi theo các chặng của một thương vụ, xong mỗi chủ đề bạn có một giấy tờ.',
+      steps: [
+        'Mở một bài mẫu, đọc dòng **Trong thương vụ** dưới tên bài để biết bài này ở chặng nào và bạn đóng vai bên nào.',
+        'Học hết bài của chủ đề và đạt từ {pass}% bài kiểm tra Level 3.',
+        'Về **Tổng quan**, kéo xuống khung **Hồ sơ thương vụ**. Giấy tờ của chủ đề đó đổi từ **Chưa có** sang **Đã có**.'
+      ],
+      tips: ['Mỗi bài có khách và món hàng riêng, không phải một đơn hàng kéo dài từ đầu đến cuối.', 'Giảng viên thêm bài mới vào chủ đề thì giấy tờ quay về **Chưa có** cho tới khi bạn học xong bài đó.'],
+      go: ['Mở Tổng quan', 'overview.html']
+    },
+    {
       id: 'hoc-bai', icon: 'lesson', title: 'Học một bài',
       intro: 'Mỗi bài đi qua tối đa 5 bước, từ hiểu tình huống đến tự nói được.',
       steps: [
