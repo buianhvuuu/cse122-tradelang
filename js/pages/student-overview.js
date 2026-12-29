@@ -52,6 +52,19 @@
     };
   }
 
+  // Hồ sơ thương vụ: mỗi chủ đề đã hoàn thành là một giấy tờ
+  function showDeal(uid) {
+    var docs = TL.dealDocs(uid), have = docs.filter(function (d) { return d.done; }).length;
+    document.getElementById('deal').hidden = !docs.length; // cả 4 chủ đề mẫu đều bị xóa
+    document.getElementById('deal-count').textContent = 'Đã có ' + have + '/' + docs.length + ' giấy tờ';
+    TL.fillList(document.getElementById('deal-list'), docs.map(function (d) {
+      var li = TL.fromTemplate('tpl-deal', { name: d.name, note: d.note });
+      TL.setBadge(li.querySelector('.badge'), d.done ? 'Đã có' : 'Chưa có', d.done ? 'ok' : '');
+      return li;
+    }));
+    document.getElementById('deal-done').hidden = have < docs.length;
+  }
+
   TL.page({
     isEmpty: function () { return TL.db.topics.length === 0; },
     render: function (user) {
@@ -82,6 +95,8 @@
       document.getElementById('h-topic').textContent = topic.name;
       document.getElementById('topic-count').textContent = 'Đã học ' + TL.learnedIn(user.id, topic.id).length + '/' + TL.lessonsOf(topic.id).length + ' bài';
       TL.fillList(document.getElementById('levels'), [1, 2, 3].map(function (lv) { return levelNode(user.id, focus, lv); }));
+
+      showDeal(user.id);
 
       // Chủ đề khác: học dở lên đầu, rồi chưa học, rồi đã xong. Chỉ hiện 5, còn lại xem ở trang Bài học
       function rank(t) { return TL.topicDone(user.id, t.id) ? 2 : TL.topicPercent(user.id, t.id) > 0 ? 0 : 1; }

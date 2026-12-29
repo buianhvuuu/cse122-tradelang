@@ -24,6 +24,9 @@
 
       document.getElementById('lesson-title').textContent = l.title;
       document.getElementById('lesson-sub').textContent = TL.topic(l.topic).name + ' · Level ' + l.level + ' – ' + TL.levelName(l.level);
+      var deal = TL.dealLine(l), dealBox = document.getElementById('lesson-deal');
+      dealBox.hidden = !deal;
+      dealBox.textContent = deal ? 'Trong thương vụ: ' + deal : '';
       // TL.annotate đã tự escape chữ của bài, chỉ thêm thẻ <mark> nên được phép dùng innerHTML
       document.getElementById('sample').innerHTML = TL.annotate(l.text, TL.notesOf(l));
 
