@@ -239,11 +239,11 @@
       steps: [
         'Chọn lớp ở thanh trên rồi vào **Phân tích lớp**.',
         'Xem **Điểm trung bình theo chủ đề** và **Từ vựng hay sai nhất** để biết buổi tới nên ôn gì.',
-        'Bảng sinh viên cần hỗ trợ ghi rõ lý do của từng bạn: điểm thấp, quá hạn hay nghỉ học lâu.',
+        'Bảng sinh viên cần hỗ trợ ghi rõ lý do của từng bạn: điểm thấp, quá hạn hay lâu chưa vào học.',
         'Bấm vào tên một bạn để xem chi tiết. Bạn nào tiến bộ thì bấm **Khen sinh viên này**.',
         'Cần nộp điểm thì bấm **Xuất bảng điểm (CSV)**, mở được bằng Excel.'
       ],
-      tips: ['"Cần để ý" nghĩa là: điểm dưới 60%, quá hạn từ 2 bài, nghỉ từ 14 ngày, hoặc điểm có dấu hiệu bất thường.', 'Mỗi lời khen chỉ gửi được một lần một ngày cho một bạn, để lời khen còn giá trị.'],
+      tips: ['"Cần để ý" nghĩa là: điểm dưới 60%, quá hạn từ 2 bài, từ 14 ngày chưa vào học, hoặc điểm có dấu hiệu bất thường.', 'Mỗi lời khen chỉ gửi được một lần một ngày cho một bạn, để lời khen còn giá trị.'],
       go: ['Mở Phân tích lớp', 'analytics.html']
     },
     {
