@@ -4,7 +4,7 @@ Web học và dạy tiếng Anh thương mại: sinh viên học theo tình hu�
 
 Bài tập lớn BTL-15, môn CSE122 - Phát triển ứng dụng Web cơ bản.
 
-**[Mở bản chạy thử](https://trongngdinh-cpu.github.io/cse122-tradelang-ancacbodi/)** (GitHub Pages, deploy từ fork của Trọng)
+**[Mở bản chạy thử](https://trongngdinh-cpu.github.io/cse122-tradelang/)** (GitHub Pages, deploy từ fork của Trọng)
 
 | Khách | Sinh viên |
 |---|---|
