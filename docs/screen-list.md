@@ -41,6 +41,7 @@ Vẽ lại theo web sau khi code, không thay thế mockup ban đầu. Số tran
 | 10 | Flashcard (làm thêm) | - | - | `student/flashcards.html` |
 | 11 | Bài tập, tab Tự luyện (làm thêm) | - | - | `student/practice.html` |
 | 12 | Chép chính tả (làm thêm) | - | - | `student/dictation.html` |
+| 13 | Luyện nói và phát âm IPA (làm thêm) | - | - | `student/speaking.html` |
 
 Các dòng 8-12 chưa vẽ trong Canva, làm thêm để học chạy đủ luồng.
 
