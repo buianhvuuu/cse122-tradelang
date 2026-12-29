@@ -4,7 +4,7 @@ Web học và dạy tiếng Anh thương mại: sinh viên học theo tình hu�
 
 Bài tập lớn BTL-15, môn CSE122 - Phát triển ứng dụng Web cơ bản.
 
-**[Mở bản chạy thử](https://trongngdinh-cpu.github.io/cse122-tradelang-ancacbodi/)** (GitHub Pages, deploy từ fork của Trọng)
+**[Mở bản chạy thử](https://trongngdinh-cpu.github.io/cse122-tradelang/)** (GitHub Pages, deploy từ fork của Trọng)
 
 | Khách | Sinh viên |
 |---|---|
@@ -13,7 +13,7 @@ Bài tập lớn BTL-15, môn CSE122 - Phát triển ứng dụng Web cơ bản.
 | ![Tổng quan của giảng viên](docs/images/giang-vien.jpg) | ![Quản lý người dùng](docs/images/quan-tri.jpg) |
 
 ## Chạy thử
-1. Tải mã về: `git clone https://github.com/buianhvuuu/cse122-tradelang-ancacbodi.git`
+1. Tải mã về: `git clone https://github.com/buianhvuuu/cse122-tradelang.git`
 2. Mở file `index.html` ở thư mục gốc bằng Chrome. Không cần cài gì, không cần server.
 
 Ở trang Đăng nhập có 3 nút, bấm một lần là vào đúng vai. Muốn đăng nhập bằng tay thì dùng mật khẩu `123456`:
