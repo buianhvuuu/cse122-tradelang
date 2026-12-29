@@ -76,6 +76,7 @@ Kiểm tra nội dung sau khi sửa (cần Node.js):
 node tools/test-guide.js      # tên nút trong trang Hướng dẫn còn khớp giao diện
 node tools/test-practice.js   # đề tự luyện và cách chấm
 node tools/test-questions.js  # soạn câu hỏi: nhận ra sửa chính tả
+node tools/test-speaking.js   # luyện nói: câu mẫu và bảng âm
 ```
 
 ## Tài liệu
