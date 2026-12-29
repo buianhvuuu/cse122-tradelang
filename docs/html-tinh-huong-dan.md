@@ -1,6 +1,6 @@
 # Hướng dẫn chuyển một màn sang kiểu "HTML tĩnh"
 
-Tất cả 22 trang (Khách, Sinh viên, Giảng viên, Quản trị viên) đều viết theo cách này. Làm màn mới thì theo các bước dưới đây.
+Mọi trang (Khách, Sinh viên, Giảng viên, Quản trị viên) đều viết theo cách này. Làm màn mới thì theo các bước dưới đây.
 
 ## Ý tưởng
 - **Trước:** file `.html` gần như trống, JavaScript ghép cả giao diện bằng chuỗi `'<div>' + ... + '</div>'`.

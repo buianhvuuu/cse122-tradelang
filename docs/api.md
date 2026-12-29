@@ -21,4 +21,4 @@ Thêm vào địa chỉ trang: `?slow=1` (chờ 1 giây), `?fail=load` (không t
 
 ## Giới hạn
 - "Máy chủ" nằm trong trình duyệt, nên mỗi máy có một bộ dữ liệu riêng, và ai mở DevTools vẫn sửa được.
-- Đổi sang máy chủ thật: viết lại `peek`, `load`, `send` trong `js/api.js` bằng `fetch`. Đăng nhập và chấm điểm khi đó phải chuyển lên máy chủ.
+- Đổi sang máy chủ thật: chỉ sửa `js/api.js` là chưa đủ, vì `peek()` đọc đồng bộ còn `fetch` thì không. Cách làm: giữ `localStorage` làm bộ đệm; `load()` tải dữ liệu về ghi vào bộ đệm, rồi `js/page.js` gọi `TL.load()` đọc lại trước khi vẽ trang; `send()` dùng `fetch`, lỗi nào cũng phải có `status` khác 0 (kể cả mất mạng), nếu không `TL.save()` coi là đã lưu. Đăng nhập và chấm điểm khi đó phải chuyển lên máy chủ.
