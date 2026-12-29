@@ -56,6 +56,10 @@
   }
   function drawHeat() {
     var q = $('heat-q').value.trim(), sort = $('heat-sort').value;
+    // Bảng này bỏ tài khoản bị khóa nên ít người hơn con số ở đầu trang: nói rõ để khỏi tưởng tính sai
+    var locked = rep.people.filter(function (x) { return x.user.status === 'locked'; }).length;
+    $('heat-locked').hidden = !locked;
+    $('heat-locked').textContent = 'Không tính ' + locked + ' sinh viên đang bị khóa tài khoản.';
     var list = rep.people.filter(function (x) { return x.user.status !== 'locked' && (!q || TL.matches(x.user.name, q)); });
     list.sort(sort === 'name' ? byName : function (a, b) {
       if (a.quizAvg === null || b.quizAvg === null) return (a.quizAvg === null) - (b.quizAvg === null) || byName(a, b); // chưa có điểm thì xuống cuối

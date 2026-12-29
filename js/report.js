@@ -107,7 +107,7 @@
       if (x.overdue >= 2) why.push(x.overdue + ' bài quá hạn');
       if (me.most >= MANY) why.push('Làm lại 1 bài kiểm tra ' + me.most + ' lượt');
       if (x.quit >= MANY) why.push('Bỏ dở ' + x.quit + ' lượt kiểm tra');
-      if (daysAgo(x.last || u.created) >= AWAY) why.push(x.last ? 'Nghỉ học ' + daysAgo(x.last) + ' ngày' : 'Chưa học buổi nào');
+      if (daysAgo(x.last || u.created) >= AWAY) why.push(x.last ? daysAgo(x.last) + ' ngày chưa vào học' : 'Chưa học buổi nào');
       x.why = why;
       return x;
     });

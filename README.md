@@ -75,6 +75,8 @@ Kiểm tra nội dung sau khi sửa (cần Node.js):
 ```
 node tools/test-guide.js      # tên nút trong trang Hướng dẫn còn khớp giao diện
 node tools/test-practice.js   # đề tự luyện và cách chấm
+node tools/test-questions.js  # soạn câu hỏi: nhận ra sửa chính tả
+node tools/test-speaking.js   # luyện nói: câu mẫu và bảng âm
 ```
 
 ## Tài liệu
@@ -92,4 +94,4 @@ node tools/test-practice.js   # đề tự luyện và cách chấm
 | Nguyễn Tiến Dũng | dungnt200907-rgb | Quản trị viên |
 | Nguyễn Đình Trọng | trongngdinh-cpu | Giảng viên, trưởng nhóm |
 
-Cách làm việc: mỗi việc một nhánh riêng, mở pull request vào `dev`; bản ổn định mới đưa từ `dev` sang `main`.
+Cách làm việc: mỗi việc một nhánh riêng tên `loại/vai-việc`, tạo từ `dev`, mở pull request vào `dev`; bản ổn định mới đưa từ `dev` sang `main`. Chi tiết ở [Phân công nhóm](docs/team-assignment.md).

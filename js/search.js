@@ -18,7 +18,9 @@
   function menuItems() {
     return Array.from(document.querySelectorAll('#sidebar nav a')).map(function (a) {
       var icon = a.querySelector('.ico');
-      return { name: a.childNodes[1].textContent.trim(), href: a.getAttribute('href'), icon: icon.className.split('i-')[1] };
+      // Chỉ lấy chữ trực tiếp trong link: mục đang mở có thêm thẻ trang trí đứng trước, đếm theo vị trí là ra rỗng
+      var name = Array.from(a.childNodes).filter(function (n) { return n.nodeType === 3; }).map(function (n) { return n.textContent; }).join('').trim();
+      return { name: name, href: a.getAttribute('href'), icon: icon.className.split('i-')[1] };
     });
   }
   function groups() {

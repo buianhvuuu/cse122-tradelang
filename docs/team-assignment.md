@@ -16,7 +16,8 @@ Danh sách màn hình chi tiết (trang Canva, file HTML) nằm ở [screen-list
 - Dữ liệu mẫu và hàm dùng chung ở `js/data.js`, `js/store.js`, `js/ui.js`; sửa file chung phải báo cả nhóm.
 
 ## Quy tắc làm việc trên GitHub
-- Không commit thẳng vào `main`. Làm trên `dev` hoặc nhánh riêng, xong mở pull request vào `main`.
+- Không commit thẳng vào `main` hay `dev`. Mỗi việc một nhánh riêng, tạo từ `dev`, xong mở pull request vào `dev`. Bản ổn định mới đưa từ `dev` sang `main`.
+- Tên nhánh: `loại/vai-việc`, viết không dấu, nối bằng gạch ngang. Loại: `feature` (thêm), `fix` (sửa lỗi), `docs` (tài liệu). Vai: `guest`, `student`, `teacher`, `admin`, `shared` (file dùng chung). Ví dụ: `fix/teacher-reopen-class`, `feature/student-speaking`.
 - Một pull request nên nhỏ, mô tả rõ làm màn hình nào.
 - Người khác xem qua rồi mới merge.
 
@@ -26,9 +27,10 @@ Danh sách màn hình chi tiết (trang Canva, file HTML) nằm ở [screen-list
 - Tổng quan, bài học, thuật ngữ, hội thoại, kiểm tra từ vựng, bài tập (sinh viên).
 
 **Dũng - Quản trị viên**
-- Tổng quan hệ thống, quản lý người dùng, cấu hình hệ thống.
+- Tổng quan hệ thống, quản lý người dùng, cấu hình hệ thống, kho từ vựng.
 - Các trạng thái của trang người dùng: đang tải, danh sách rỗng, lỗi.
 
 **Trọng - Giảng viên**
 - Tổng quan lớp học, quản lý lý thuyết, glossary, hội thoại và bài học, soạn và chấm bài tập, phân tích lớp.
+- Lớp của tôi, trang một lớp, chấm bài tự luyện.
 - Phần mở rộng: flashcard và phiên âm IPA cho sinh viên.

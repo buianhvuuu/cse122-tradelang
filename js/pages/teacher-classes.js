@@ -60,7 +60,10 @@
   $('ended').addEventListener('click', function (e) {
     var b = e.target.closest('[data-back]');
     if (!b) return;
-    TL.classById(b.dataset.back).ended = false;
+    var c = TL.classById(b.dataset.back);
+    // Lúc lớp này đã kết thúc, giảng viên có thể đã tạo lớp mới trùng tên. Mở lại thẳng thì không phân biệt được hai lớp
+    if (TL.classNameError(c.name, c.id)) { TL.toast('Bạn đang có lớp khác tên "' + c.name + '". Đổi tên lớp đó rồi mở lại.', 'bad'); return; }
+    c.ended = false;
     TL.commit().then(function (ok) { if (ok) location.reload(); });
   });
 
