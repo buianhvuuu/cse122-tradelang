@@ -84,6 +84,8 @@
             <button type="button" class="btn" id="sp-play">Nghe mẫu</button>
             <button type="button" class="btn primary" id="sp-rec" aria-pressed="false">Bấm và nói</button>
           </div>
+          <label class="switch switch-flat mt-s" id="sp-hear-box" hidden><input type="checkbox" id="sp-hear"> Cho trình duyệt chép lại lời mình nói</label>
+          <p class="muted sp-small" id="sp-hear-note" hidden>Khi bật, Chrome hoặc Edge có thể gửi giọng nói của bạn lên máy chủ của Google hoặc Microsoft để chép thành chữ. Không muốn thì tắt, bạn vẫn thu và nghe lại được.</p>
           <p class="err mt-s" role="alert" id="sp-err"></p>
           <div id="sp-mine" hidden>
             <p class="sp-label">Giọng của bạn</p>
@@ -92,6 +94,7 @@
               <button type="button" class="btn" id="sp-compare">Nghe mẫu rồi giọng mình</button>
             </div>
           </div>
+          <div id="sp-say" role="status"></div>
           <div class="q-foot">
             <button type="button" class="btn" id="sp-prev">Câu trước</button>
             <button type="button" class="btn" id="sp-next">Câu tiếp theo</button>
@@ -109,6 +112,8 @@
   <script src="../../js/page.js"></script>
   <script src="../../js/account.js"></script>
   <script src="../../js/search.js"></script>
+  <script src="../../js/exams.js"></script>
+  <script src="../../js/dictation.js"></script>
   <script src="../../js/speaking.js"></script>
   <script src="../../js/recorder.js"></script>
   <script src="../../js/pages/student-speaking.js"></script>

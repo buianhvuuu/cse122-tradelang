@@ -2,7 +2,8 @@
    Câu và câu hỏi ở js/speaking.js, thu âm ở js/recorder.js.
    Không chấm điểm. Chỉ ghi câu nào đã luyện: TL.progress(uid).speak[id câu] = 1. Bản thu không lưu lại. */
 (function () {
-  var user, topic, data, at = 0, rec, mine = '', sample = new Audio();
+  var el = TL.examEl, user, topic, data, at = 0, rec, mine = '', sample = new Audio();
+  var HEAR_KEY = 'tl-speak-hear'; // nhớ lựa chọn bật hay tắt chép lời trên máy này
   function $(id) { return document.getElementById(id); }
   function item() { return data.repeat[at]; }
   function saved() { var p = TL.progress(user.id); return p.speak = p.speak || {}; }
@@ -24,6 +25,7 @@
     mine = '';
     $('sp-audio').removeAttribute('src');
     $('sp-mine').hidden = true;
+    $('sp-say').replaceChildren();
   }
   function recState(s) {
     var b = $('sp-rec');
@@ -32,11 +34,27 @@
     b.setAttribute('aria-pressed', s === 'on');
     b.classList.toggle('live', s === 'on');
   }
-  function recorded(url) {
+  // Tô đỏ từ máy không nghe ra. Đây không phải chấm phát âm: máy chỉ đoán xem bạn nói chữ gì
+  function judge(heard, error) {
+    if (heard === null && !error) return []; // không nhờ chép
+    if (!heard) {
+      return [el('p', 'muted', error && error !== 'no-speech'
+        ? 'Lần này trình duyệt không chép được lời (cần có mạng, và không phải trình duyệt nào cũng hỗ trợ). Bạn vẫn nghe lại được giọng mình.'
+        : 'Máy chưa nghe ra chữ nào. Nói to hơn, gần mic hơn rồi thử lại.')];
+    }
+    var words = TL.saidWords(item().en, heard), all = words.every(function (w) { return w.ok; }), line = el('p', 'sp-words'), said = el('p', 'muted', 'Máy nghe ra: '), q = el('span', '', heard);
+    line.lang = q.lang = 'en';
+    words.forEach(function (w) { line.append(el(w.ok ? 'span' : 'mark', '', w.text), ' '); });
+    said.append(q);
+    return [el('p', all ? 'is-right' : 'is-wrong', all ? 'Máy nghe ra đủ các từ.' : 'Từ tô đỏ là từ máy chưa nghe ra. Nghe mẫu rồi nói chậm lại những từ đó.'), line, said,
+      el('p', 'muted sp-small', 'Máy chỉ đoán chữ, không nghe được từng âm hay trọng âm. So với giọng mẫu bằng tai của bạn.')];
+  }
+  function recorded(url, heard, error) {
     mine = url;
     $('sp-audio').src = url;
     $('sp-mine').hidden = false;
     $('sp-rec').textContent = 'Nói lại';
+    $('sp-say').replaceChildren.apply($('sp-say'), judge(heard, error));
     saved()[item().id] = 1;
     TL.markSeen(user.id);
     TL.save();
@@ -71,8 +89,18 @@
     hush(); // không thì mic thu luôn cả giọng mẫu
     forget();
     $('sp-err').textContent = '';
-    rec.start();
+    rec.start($('sp-hear').checked);
   });
+  $('sp-hear').addEventListener('change', function () {
+    try { localStorage.setItem(HEAR_KEY, this.checked ? '1' : '0'); } catch (e) { /* bị chặn lưu thì thôi */ }
+  });
+  if (TL.canHear) {
+    // Trên Android, chép lời và thu âm hay giành mic của nhau, nên mặc định tắt
+    var choice = null;
+    try { choice = localStorage.getItem(HEAR_KEY); } catch (e) { /* bị chặn lưu thì thôi */ }
+    $('sp-hear').checked = choice ? choice === '1' : !/Android/i.test(navigator.userAgent);
+    $('sp-hear-box').hidden = $('sp-hear-note').hidden = false;
+  }
   $('sp-compare').addEventListener('click', function () { playSample(function () { $('sp-audio').play(); }); });
   $('sp-prev').addEventListener('click', function () { show(at - 1); });
   $('sp-next').addEventListener('click', function () { show(at + 1); });

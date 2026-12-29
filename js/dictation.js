@@ -46,13 +46,18 @@
     units.forEach(function (u, i) { u.roots.forEach(function (r) { out.push({ r: r, u: i }); }); });
     return out;
   }
+  // d[i][j] = độ dài dãy từ chung dài nhất của a từ vị trí i và b từ vị trí j
+  function common(a, b) {
+    var n = a.length, m = b.length, d = [], i, j;
+    for (i = n; i >= 0; i--) { d[i] = []; for (j = m; j >= 0; j--) d[i][j] = i === n || j === m ? 0 : a[i].r === b[j].r ? d[i + 1][j + 1] + 1 : Math.max(d[i + 1][j], d[i][j + 1]); }
+    return d;
+  }
   function stars(text) { return text.replace(/[A-Za-z0-9]/g, '*'); }
 
   /* Trả về { ok, blank, words: [{ text, kind }], extra: [từ thừa hoặc sai] }
      kind: 'right' đã đúng, 'next' từ được gợi ý, 'mask' còn che */
   TL.dictCheck = function (answer, typed) {
-    var units = split(answer), mine = split(typed), a = flat(units), b = flat(mine), n = a.length, m = b.length, d = [], i, j;
-    for (i = n; i >= 0; i--) { d[i] = []; for (j = m; j >= 0; j--) d[i][j] = i === n || j === m ? 0 : a[i].r === b[j].r ? d[i + 1][j + 1] + 1 : Math.max(d[i + 1][j], d[i][j + 1]); }
+    var units = split(answer), mine = split(typed), a = flat(units), b = flat(mine), n = a.length, m = b.length, d = common(a, b), i, j;
     var miss = {}, stray = {};
     a.forEach(function (x) { miss[x.u] = (miss[x.u] || 0) + 1; });
     b.forEach(function (x) { stray[x.u] = true; });
@@ -72,6 +77,17 @@
       }),
       extra: mine.filter(function (u, k) { return u.roots.length && stray[k]; }).map(function (u) { return u.text; })
     };
+  };
+
+  // Luyện nói: từ nào trong câu mẫu có trong lời máy chép lại. Trả về [{ text, ok }] theo thứ tự câu mẫu
+  TL.saidWords = function (sentence, heard) {
+    var units = split(sentence), a = flat(units), b = flat(split(heard)), d = common(a, b), miss = {}, i = 0, j = 0;
+    a.forEach(function (x) { miss[x.u] = (miss[x.u] || 0) + 1; });
+    while (i < a.length && j < b.length) {
+      if (a[i].r === b[j].r) { miss[a[i].u]--; i++; j++; }
+      else if (d[i + 1][j] >= d[i][j + 1]) i++; else j++;
+    }
+    return units.map(function (u, k) { return { text: u.text, ok: !miss[k] }; });
   };
 
   // Các bài chép của một đề nghe: [{ name, parts: chỉ số phần, lines: [{ id, who, text, file, from, to, vi, tip, names }] }]
