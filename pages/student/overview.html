@@ -123,6 +123,17 @@
           </section>
         </div>
 
+        <!-- Hồ sơ thương vụ: xong một chủ đề thì có một giấy tờ (js/story.js) -->
+        <section class="card mt" id="deal" aria-labelledby="h-deal">
+          <div class="card-head">
+            <h2 id="h-deal">Hồ sơ thương vụ</h2>
+            <span class="muted" id="deal-count"></span>
+          </div>
+          <p class="muted">Hoàn thành một chủ đề (học hết bài và đạt bài kiểm tra Level 3) thì bạn nhận một giấy tờ.</p>
+          <ul class="plain-list" id="deal-list"></ul>
+          <p class="notice ok mt-s" id="deal-done" hidden>Đơn hàng hoàn tất: bạn đã có đủ hồ sơ của một thương vụ.</p>
+        </section>
+
         <section class="card mt" id="others" aria-labelledby="h-progress">
           <div class="card-head">
             <h2 id="h-progress">Các chủ đề khác</h2>
@@ -166,6 +177,14 @@
         </a></li>
       </template>
 
+      <!-- Mẫu 1 giấy tờ trong hồ sơ thương vụ -->
+      <template id="tpl-deal">
+        <li><div class="prow auto">
+          <span><strong data-f="name"></strong><br><span class="small muted" data-f="note"></span></span>
+          <span class="pct"><span class="badge"></span></span>
+        </div></li>
+      </template>
+
       <!-- Mẫu 1 việc cần làm -->
       <template id="tpl-todo">
         <li>
@@ -186,6 +205,7 @@
   <script src="../../js/account.js"></script>
   <script src="../../js/scene.js"></script>
   <script src="../../js/search.js"></script>
+  <script src="../../js/story.js"></script>
   <script src="../../js/pages/student-overview.js"></script>
   <template id="page-end"></template>
 </body>

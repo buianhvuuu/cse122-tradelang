@@ -40,4 +40,18 @@
     var line = LINES[l.id];
     return line && line[0] === l.title ? line[1] : '';
   };
+
+  // [mã chủ đề, giấy tờ nhận được, việc đã làm để có nó]
+  var DOCS = [
+    ['greet', 'Danh thiếp', 'Làm quen với đối tác'],
+    ['quote', 'Báo giá', 'Hỏi giá và báo giá'],
+    ['nego', 'Hợp đồng', 'Thương lượng và chốt điều khoản'],
+    ['pay', 'Hóa đơn', 'Thanh toán']
+  ];
+
+  // Giấy tờ của một sinh viên. Không lưu gì thêm: có hay chưa tính lại từ tiến độ học mỗi lần gọi
+  TL.dealDocs = function (uid) {
+    return DOCS.filter(function (d) { return TL.topic(d[0]); }) // giảng viên có thể đã xóa chủ đề
+      .map(function (d) { return { name: d[1], note: d[2], done: TL.topicDone(uid, d[0]) }; });
+  };
 })();
