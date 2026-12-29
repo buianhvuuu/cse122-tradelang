@@ -426,6 +426,8 @@ a.card.card-link:hover { border-color: #7db7b8; }
 #sp-card p { margin-bottom: 4px; }
 .sp-label { margin: 14px 0 6px; font-weight: 650; }
 .sp-note { margin-top: 12px; font-size: 14px; }
+.sp-answer { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.sp-answer .say { flex: none; }
 .sp-small { font-size: 14px; }
 #sp-say { margin-top: 12px; }
 .sp-words { font-size: 20px; line-height: 1.8; overflow-wrap: anywhere; }

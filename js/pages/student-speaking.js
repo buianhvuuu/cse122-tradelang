@@ -1,11 +1,12 @@
-/* Sinh viên: Luyện nói. speaking.html?topic=<mã chủ đề>
+/* Sinh viên: Luyện nói. speaking.html?topic=<mã chủ đề>&tab=repeat|ask
    Câu và câu hỏi ở js/speaking.js, thu âm ở js/recorder.js.
    Không chấm điểm. Chỉ ghi câu nào đã luyện: TL.progress(uid).speak[id câu] = 1. Bản thu không lưu lại. */
 (function () {
-  var el = TL.examEl, user, topic, data, at = 0, rec, mine = '', sample = new Audio();
+  var el = TL.examEl, user, topic, data, tab = 'repeat', at = 0, rec, mine = '', sample = new Audio();
   var HEAR_KEY = 'tl-speak-hear'; // nhớ lựa chọn bật hay tắt chép lời trên máy này
   function $(id) { return document.getElementById(id); }
-  function item() { return data.repeat[at]; }
+  var REC_LABEL = { repeat: 'Bấm và nói', ask: 'Bấm và trả lời' };
+  function item() { return data[tab][at]; }
   function saved() { var p = TL.progress(user.id); return p.speak = p.speak || {}; }
 
   // ---------- Nghe ----------
@@ -29,7 +30,7 @@
   }
   function recState(s) {
     var b = $('sp-rec');
-    b.textContent = s === 'starting' ? 'Đang bật mic…' : s === 'on' ? 'Dừng' : s === 'stopping' ? 'Đang xử lý…' : mine ? 'Nói lại' : 'Bấm và nói';
+    b.textContent = s === 'starting' ? 'Đang bật mic…' : s === 'on' ? 'Dừng' : s === 'stopping' ? 'Đang xử lý…' : mine ? 'Nói lại' : REC_LABEL[tab];
     b.disabled = s === 'stopping';
     b.setAttribute('aria-pressed', s === 'on');
     b.classList.toggle('live', s === 'on');
@@ -42,6 +43,11 @@
         ? 'Lần này trình duyệt không chép được lời (cần có mạng, và không phải trình duyệt nào cũng hỗ trợ). Bạn vẫn nghe lại được giọng mình.'
         : 'Máy chưa nghe ra chữ nào. Nói to hơn, gần mic hơn rồi thử lại.')];
     }
+    if (tab === 'ask') { // tự trả lời thì không có câu mẫu để so, chỉ cho xem máy nghe ra gì
+      var p = el('p', '', heard);
+      p.lang = 'en';
+      return [el('p', 'muted', 'Máy nghe ra:'), p];
+    }
     var words = TL.saidWords(item().en, heard), all = words.every(function (w) { return w.ok; }), line = el('p', 'sp-words'), said = el('p', 'muted', 'Máy nghe ra: '), q = el('span', '', heard);
     line.lang = q.lang = 'en';
     words.forEach(function (w) { line.append(el(w.ok ? 'span' : 'mark', '', w.text), ' '); });
@@ -49,12 +55,32 @@
     return [el('p', all ? 'is-right' : 'is-wrong', all ? 'Máy nghe ra đủ các từ.' : 'Từ tô đỏ là từ máy chưa nghe ra. Nghe mẫu rồi nói chậm lại những từ đó.'), line, said,
       el('p', 'muted sp-small', 'Máy chỉ đoán chữ, không nghe được từng âm hay trọng âm. So với giọng mẫu bằng tai của bạn.')];
   }
+  // Đáp lời khách: xong mới cho xem câu khách hỏi và vài cách trả lời
+  function reveal() {
+    var l = item(), q = el('p', 'd-en', l.en), list = el('ul', 'plain-list');
+    q.lang = 'en';
+    l.answers.forEach(function (a) {
+      var li = el('li', 'sp-answer'), say = el('button', 'say'), text = el('span', '', a), ico = el('span', 'ico i-sound');
+      say.type = 'button';
+      say.dataset.say = a;
+      say.setAttribute('aria-label', 'Nghe: ' + a);
+      ico.setAttribute('aria-hidden', 'true');
+      say.append(ico);
+      text.lang = 'en';
+      li.append(say, text);
+      list.append(li);
+    });
+    $('sp-key').replaceChildren(el('p', 'sp-label', 'Khách hỏi'), q, el('p', '', l.vi), el('p', 'sp-label', 'Bạn có thể trả lời'), list,
+      el('p', 'muted sp-small', 'Đây chỉ là gợi ý. Trả lời khác mà đúng ý vẫn được.'));
+    $('sp-hint').hidden = true;
+  }
   function recorded(url, heard, error) {
     mine = url;
     $('sp-audio').src = url;
     $('sp-mine').hidden = false;
     $('sp-rec').textContent = 'Nói lại';
     $('sp-say').replaceChildren.apply($('sp-say'), judge(heard, error));
+    if (tab === 'ask') reveal();
     saved()[item().id] = 1;
     TL.markSeen(user.id);
     TL.save();
@@ -63,8 +89,8 @@
 
   // ---------- Từng câu ----------
   function count() {
-    var done = data.repeat.filter(function (x) { return saved()[x.id]; }).length;
-    $('sp-no').textContent = 'Câu ' + (at + 1) + ' / ' + data.repeat.length + ' · đã luyện ' + done;
+    var done = data[tab].filter(function (x) { return saved()[x.id]; }).length;
+    $('sp-no').textContent = 'Câu ' + (at + 1) + ' / ' + data[tab].length + ' · đã luyện ' + done;
   }
   function show(i) {
     rec.cancel();
@@ -72,14 +98,32 @@
     forget();
     at = i;
     var l = item();
-    $('sp-en').textContent = l.en;
-    $('sp-vi').textContent = l.vi;
-    $('sp-tip').textContent = l.tip;
+    var ask = tab === 'ask';
+    $('sp-you').hidden = !ask;
+    $('sp-en').hidden = $('sp-vi').hidden = $('sp-tip').hidden = ask;
+    $('sp-you').textContent = ask ? l.you : '';
+    $('sp-en').textContent = ask ? '' : l.en;
+    $('sp-vi').textContent = ask ? '' : l.vi;
+    $('sp-tip').textContent = ask ? '' : l.tip;
+    $('sp-key').replaceChildren();
+    $('sp-hint').hidden = !ask;
+    $('sp-play').textContent = ask ? 'Nghe khách hỏi' : 'Nghe mẫu';
+    $('sp-compare').textContent = ask ? 'Nghe câu hỏi rồi câu đáp của mình' : 'Nghe mẫu rồi giọng mình';
     $('sp-err').textContent = '';
-    $('sp-rec').textContent = 'Bấm và nói';
+    $('sp-rec').textContent = REC_LABEL[tab];
     $('sp-prev').disabled = at === 0;
-    $('sp-next').disabled = at === data.repeat.length - 1;
+    $('sp-next').disabled = at === data[tab].length - 1;
     count();
+  }
+  function open(name) { // đổi kiểu luyện, mở câu đầu tiên chưa luyện
+    tab = name;
+    TL.setQuery({ tab: name === 'repeat' ? '' : name });
+    document.querySelectorAll('[data-tab]').forEach(function (b) {
+      var on = b.dataset.tab === name;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+    });
+    show(Math.max(0, data[tab].findIndex(function (x) { return !saved()[x.id]; })));
   }
 
   rec = TL.recorder({ state: recState, done: recorded, fail: function (m) { $('sp-err').textContent = m; } });
@@ -104,6 +148,11 @@
   $('sp-compare').addEventListener('click', function () { playSample(function () { $('sp-audio').play(); }); });
   $('sp-prev').addEventListener('click', function () { show(at - 1); });
   $('sp-next').addEventListener('click', function () { show(at + 1); });
+  $('sp-hint').addEventListener('click', reveal);
+  $('sp-tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tab]');
+    if (b && b.dataset.tab !== tab) open(b.dataset.tab);
+  });
   window.addEventListener('pagehide', function () { rec.cancel(); });
 
   TL.page({
@@ -112,8 +161,7 @@
       user = u;
       topic = TL.query('topic') || 'nego';
       data = TL.SPEAKING[topic];
-      var first = data.repeat.findIndex(function (x) { return !saved()[x.id]; });
-      show(Math.max(0, first));
+      open(TL.query('tab') === 'ask' ? 'ask' : 'repeat');
     }
   });
 })();

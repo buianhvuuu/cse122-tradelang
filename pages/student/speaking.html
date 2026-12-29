@@ -46,7 +46,7 @@
           <div class="page-head" id="head">
         <div>
           <h1>Luyện nói</h1>
-          <p class="muted">Nghe câu mẫu, nói theo, rồi nghe lại giọng mình. Phần này không chấm điểm.</p>
+          <p class="muted">Nói theo câu mẫu, trả lời khách, rồi nghe lại giọng mình. Phần này không chấm điểm.</p>
         </div>
         <div class="page-actions"><a class="btn" href="practice.html">‹ Tự luyện</a></div>
       </div>
@@ -75,8 +75,13 @@
 
       <!-- Trạng thái 4: Thành công -->
       <div data-state="success" hidden>
+        <div class="tabs" id="sp-tabs" role="group" aria-label="Kiểu luyện">
+          <button type="button" data-tab="repeat">Nói theo</button>
+          <button type="button" data-tab="ask">Đáp lời khách</button>
+        </div>
         <section class="card" id="sp-card">
           <p class="muted" id="sp-no"></p>
+          <p class="sp-line" id="sp-you" hidden></p>
           <p class="sp-line" lang="en" id="sp-en"></p>
           <p id="sp-vi"></p>
           <p class="muted" id="sp-tip"></p>
@@ -95,6 +100,8 @@
             </div>
           </div>
           <div id="sp-say" role="status"></div>
+          <button type="button" class="btn mt-s" id="sp-hint" hidden>Xem câu hỏi và gợi ý</button>
+          <div id="sp-key" class="mt-s"></div>
           <div class="q-foot">
             <button type="button" class="btn" id="sp-prev">Câu trước</button>
             <button type="button" class="btn" id="sp-next">Câu tiếp theo</button>

@@ -69,9 +69,9 @@
   }
   // Luyện nói không chấm điểm, chỉ đếm câu đã thu âm
   function speakRow(topic) {
-    var all = TL.SPEAKING[topic].repeat;
+    var all = TL.SPEAKING[topic].repeat.concat(TL.SPEAKING[topic].ask);
     var saved = TL.progress(user.id).speak || {}, n = all.filter(function (x) { return saved[x.id]; }).length;
-    var li = TL.fromTemplate('tpl-set', { name: 'Luyện nói', info: all.length + ' câu, không chấm điểm: nghe mẫu, nói theo, nghe lại giọng mình.', past: n ? 'Đã luyện ' + n + ' / ' + all.length + ' câu.' : '' });
+    var li = TL.fromTemplate('tpl-set', { name: 'Luyện nói', info: all.length + ' câu, không chấm điểm: nói theo câu mẫu; nghe khách hỏi rồi tự trả lời.', past: n ? 'Đã luyện ' + n + ' / ' + all.length + ' câu.' : '' });
     var b = li.querySelector('.btn');
     li.querySelector('.ico').classList.add('i-mic');
     b.textContent = n >= all.length ? 'Luyện lại' : n ? 'Làm tiếp' : 'Bắt đầu';
