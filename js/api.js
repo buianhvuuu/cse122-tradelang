@@ -1,7 +1,7 @@
 /* ============================================================
    api.js - Mock API: cửa duy nhất giữa web và nơi cất dữ liệu.
    Hiện "máy chủ" là localStorage của trình duyệt, nên demo chạy được khi không có mạng.
-   Muốn đổi sang máy chủ thật thì sửa file này, các trang giữ nguyên.
+   Muốn đổi sang máy chủ thật: sửa file này và cách js/page.js tải dữ liệu, xem mục Giới hạn trong docs/api.md.
 
    Các hàm trả Promise giống hệt lúc gọi mạng:
      TL.api.load()        GET toàn bộ dữ liệu khi mở trang
