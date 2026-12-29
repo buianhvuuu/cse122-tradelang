@@ -24,7 +24,7 @@ Trình duyệt đã mở bản cũ: bài đọc tự đổi sang bản mới; b�
 - Bài học chỉ tính là đã học khi trả lời đúng hết phần "Kiểm tra nhanh" cuối bài.
 - Kiểm tra level: phải học hết bài của level đó mới được làm. Mỗi từ hỏi 1 lần, từ Level 2 thêm 4 từ của level cũ. Nộp rồi mới biết đúng sai; chưa đạt thì ôn lại từ sai mới được làm lại. Thoát giữa chừng vẫn tính 1 lượt.
 - Chủ đề hoàn thành khi qua cả 3 level và học hết bài.
-- Sinh viên cần hỗ trợ (Phân tích lớp): bài tập hoặc kiểm tra dưới 60%, quá hạn từ 2 bài, nghỉ từ 14 ngày, có điểm nhưng chưa học bài nào, làm lại một bài kiểm tra hoặc bỏ dở từ 4 lượt.
+- Sinh viên cần hỗ trợ (Phân tích lớp): bài tập hoặc kiểm tra dưới 60%, quá hạn từ 2 bài, từ 14 ngày chưa vào học, có điểm nhưng chưa học bài nào, làm lại một bài kiểm tra hoặc bỏ dở từ 4 lượt.
 - Giới hạn: đáp án và điểm nằm trong trình duyệt nên người biết mở DevTools vẫn xem, sửa được. Muốn chặn thật phải chấm ở máy chủ.
 - Đổi điểm đạt ở Cấu hình: level sinh viên đã mở giữ nguyên, mức mới áp dụng cho bài kiểm tra sau đó.
 - Từ nắm chắc / hay sai: từ 80% lượt trả lời đúng / từ 40% lượt sai, chỉ xét từ có ít nhất 3 lượt trả lời.
@@ -41,7 +41,7 @@ pages/student/   overview, lessons, lesson, terms, dialog, quiz, practice, dicta
                 (lesson: học theo 5 bước; bài có dưới 2 thuật ngữ thì chỉ đọc văn bản mẫu)
 pages/<vai>/guide.html   Hướng dẫn sử dụng của từng vai trò
 pages/teacher/   overview, classes, class, glossary (3 tab), theory, practice, assignments, analytics
-pages/admin/     overview, users, settings
+pages/admin/     overview, users, terms, settings
 css/style.css       màu, font và giao diện chung (không viết CSS inline trong HTML/JS)
 css/theme.css       phông chữ, biểu tượng, chuyển động, ô tìm nhanh; nạp sau style.css
 css/responsive.css  phần responsive (tablet, mobile), nạp cuối cùng
@@ -52,6 +52,8 @@ js/data.js     dữ liệu mẫu ban đầu
 js/guides.js   ghép nội dung 5 bước của một bài: máy tự dựng, nhóm soạn sẵn, giảng viên soạn (cái sau đè cái trước)
 js/guides/*.js nội dung soạn sẵn cho 24 bài, mỗi chủ đề một file
 js/replies.js  câu trả lời sai trong trang Hội thoại (cả vai mua và vai bán) và lý do sai
+js/dictionary.js  kho từ để bấm vào một từ bất kỳ trong bài học
+js/questions.js  nhận ra sửa chính tả đáp án khi giảng viên sửa câu hỏi
 js/grade.js    chấm câu tự viết trong bài 5 bước: dò ý, bắt lỗi chính tả
 js/exams.js    tự luyện: cách chấm, cách hiện đề và lời giải (xem docs/exams.md)
 js/exams/*.js  nội dung đề, mỗi chủ đề một file
@@ -78,7 +80,7 @@ js/pages/*.js  mỗi trang một file, tên khớp tên trang
 ## Tìm kiếm, bộ lọc, phím tắt
 - `Ctrl + K` (Mac: `Cmd + K`) mở ô tìm nhanh ở mọi trang sau đăng nhập. Gõ không dấu cũng ra. Sinh viên chỉ thấy nội dung ở level đã mở.
 - Bộ lọc ở Thuật ngữ, Glossary và Người dùng nằm trên địa chỉ trang (vd `terms.html?topic=quote&known=0`), nên tải lại hay bấm Quay lại vẫn giữ.
-- Kiểm tra từ vựng: phím 1-4 để chọn, Enter để kiểm tra và sang câu. Hội thoại: phím 1-3 và Enter.
+- Kiểm tra từ vựng: phím 1-4 để chọn, Enter để sang câu. Hội thoại: phím 1-3 và Enter.
 - Bài 5 bước cho nghe cả cuộc nói chuyện trước, trả lời xong ý chính mới hiện chữ. Trên máy không đọc được thì hiện chữ luôn.
 - Nút loa đọc từ bằng giọng có sẵn của trình duyệt. Máy không có giọng tiếng Anh thì hiện thông báo.
 

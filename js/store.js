@@ -673,9 +673,10 @@
     return code;
   };
   // Tên lớp dùng được không ('' = được). Hai lớp trùng tên thì nhìn vào không biết đang giao bài cho lớp nào.
-  TL.classNameError = function (name, exceptId) {
+  // ownerId: xét lớp của giảng viên này (quản trị viên giao lớp cho người khác). Bỏ trống là người đang đăng nhập
+  TL.classNameError = function (name, exceptId, ownerId) {
     if (!name) return 'Nhập tên lớp.';
-    var same = TL.classesOf(TL.me.id).some(function (c) { return c.id !== exceptId && TL.fold(c.name) === TL.fold(name); });
+    var same = TL.classesOf(ownerId || TL.me.id).some(function (c) { return c.id !== exceptId && TL.fold(c.name) === TL.fold(name); });
     return same ? 'Bạn đã có lớp tên này. Đặt tên khác để khỏi nhầm.' : '';
   };
   // Tìm lớp theo mã sinh viên gõ: không kể hoa thường, dấu cách, gạch ngang. Trả về { found } hoặc { error }

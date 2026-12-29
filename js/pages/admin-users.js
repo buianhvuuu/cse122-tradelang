@@ -274,6 +274,7 @@
     e.preventDefault();
     var dlg = document.getElementById('dlg-owner'), to = TL.user(document.getElementById('owner').value);
     if (!to) return TL.dialogError(dlg, 'Chưa có giảng viên nào khác đang hoạt động.');
+    if (TL.classNameError(moving.name, moving.id, to.id)) return TL.dialogError(dlg, to.name + ' đã có lớp tên "' + moving.name + '". Chọn giảng viên khác, hoặc nhờ họ đổi tên lớp đó trước.');
     TL.moveClass(moving, to.id);
     TL.log(me, 'giao lớp ' + moving.name + ' cho', to.name);
     TL.commit(dlg).then(function (ok) {
