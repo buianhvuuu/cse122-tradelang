@@ -113,6 +113,14 @@
         <!-- Phát âm IPA -->
         <div class="stack" id="sp-sounds" hidden>
           <section class="card sn-view">
+            <div class="sn-term">
+              <label for="sn-word">Xem khẩu hình của một thuật ngữ trong bài</label>
+              <div class="row">
+                <select id="sn-word"></select>
+                <button type="button" class="btn primary" id="sn-read">Đọc từng âm</button>
+              </div>
+              <div class="sn-chips" id="sn-chips" lang="en"></div>
+            </div>
             <figure class="sn-fig">
               <svg id="sn-mouth" viewBox="80 96 540 402" role="img" aria-label="Sơ đồ khoang miệng nhìn nghiêng"></svg>
               <figcaption class="muted sp-small"><span id="sn-state"></span> Hình minh họa, không phải ảnh giải phẫu.</figcaption>

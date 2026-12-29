@@ -126,7 +126,7 @@
     var sounds = name === 'sounds';
     $('sp-card').hidden = $('sp-note').hidden = sounds;
     $('sp-sounds').hidden = !sounds;
-    if (sounds) { rec.cancel(); hush(); forget(); TL.showSounds(); return; }
+    if (sounds) { rec.cancel(); hush(); forget(); TL.showSounds(topic); return; }
     show(Math.max(0, data[tab].findIndex(function (x) { return !saved()[x.id]; })));
   }
 

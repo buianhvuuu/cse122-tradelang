@@ -434,6 +434,13 @@ a.card.card-link:hover { border-color: #7db7b8; }
 .sp-words mark { background: var(--bad-soft); color: var(--color-danger); border-radius: 4px; padding: 0 4px; font-weight: 650; }
 .btn.live, .btn.live:hover { background: var(--color-danger); border-color: var(--color-danger); color: #fff; }
 .sn-view { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: center; }
+.sn-term { grid-column: 1 / -1; }
+.sn-term label { display: block; margin-bottom: 8px; font-weight: 650; }
+.sn-term select { flex: 0 1 280px; width: auto; min-width: 0; }
+.sn-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 10px; min-height: 44px; font-size: 22px; }
+.sn-chip { min-width: 44px; min-height: 44px; padding: 4px 8px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); color: inherit; font: inherit; cursor: pointer; }
+.sn-chip.on { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.sn-gap { width: 14px; }
 .sn-fig { margin: 0; }
 .sn-fig svg { display: block; width: 100%; height: auto; }
 .mo-line, .mo-skin, .mo-air, .mo-fold, .mo-lead { fill: none; }

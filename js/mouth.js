@@ -212,7 +212,8 @@
       stop();
       var line = timeline(sounds, slow, hold), start = performance.now(), at = -1;
       if (!line.spans.length) return;
-      // Dòng mô tả nói về hình chính của âm cuối, không đọc theo từng khung hình
+      if (onState) onState('');
+      // Dòng mô tả chỉ hiện khi xem một âm: nói về hình đang giữ, không đọc theo từng khung hình
       var last = line.frames[line.frames.length - 1].shape;
       (function step(now) {
         var t = Math.max(0, now - start), span = line.spans.filter(function (x) { return t >= x.from && t < x.to; })[0];
@@ -223,7 +224,7 @@
         // Máy đặt "giảm chuyển động": nhảy thẳng từ hình này sang hình kia
         draw(still.matches ? sample(line.frames, span ? span.to : t) : sample(line.frames, t), now);
         if (t < line.end + 50) frame = requestAnimationFrame(step);
-        else { draw(last, now); if (onState) onState(describe(last)); }
+        else { draw(last, now); if (hold && onState) onState(describe(last)); }
       })(start);
     }
     draw(REST, 0);
