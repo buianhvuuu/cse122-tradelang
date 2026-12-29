@@ -41,6 +41,12 @@ h2 { font-size: 20px; font-weight: 700; }
 .btn.primary { font-weight: 700; }
 .avatar { background: var(--sea); color: #fff; }
 
+/* Tên người, tên lớp viết liền quá dài thì xuống dòng, không đẩy khung rộng ra.
+   Bảng dùng break-word: cột vẫn vừa chữ như cũ. Các chỗ còn lại cần anywhere thì khung flex, grid mới co lại được */
+body { overflow-wrap: break-word; }
+h1, h2, h3, p, .todo-text, .cell-user, .given li, .t.heat th .link { overflow-wrap: anywhere; }
+.who-text strong { max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* Menu tài khoản (js/account.js) */
 .topbar-right { position: relative; }
 .who { min-height: 44px; padding: 4px 6px 4px 14px; border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
