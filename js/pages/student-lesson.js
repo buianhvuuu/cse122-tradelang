@@ -52,6 +52,14 @@
       }
       document.getElementById('go-quiz').className = 'btn' + (sameLevel ? '' : ' primary');
 
+      // Nút đi tiếp ở đầu trang, chỉ hiện khi bài đã học. Bài kế đã mở thì mời học, chưa mở thì mời kiểm tra để mở
+      function drawTopNext() {
+        var a = document.getElementById('top-next'), open = !!after && after.level <= TL.unlockedLevel(user.id, l.topic);
+        a.hidden = p.learned.indexOf(l.id) < 0 || (!after && TL.levelPassed(user.id, l.topic, l.level));
+        a.href = open ? 'lesson.html?id=' + encodeURIComponent(after.id) : document.getElementById('go-quiz').href;
+        a.textContent = open ? 'Bài tiếp theo' : 'Làm bài kiểm tra Level ' + l.level;
+      }
+
       // Đã học: phải trả lời đúng phần Kiểm tra nhanh. Bấm lại khi đã học thì bỏ đánh dấu
       var guide = TL.guideOf(l), mark = document.getElementById('mark');
       function drawMark() {
@@ -59,6 +67,7 @@
         mark.textContent = done ? '✓ Đã học (bấm để bỏ)' : guide ? 'Đã biết rồi? Kiểm tra nhanh' : 'Kiểm tra nhanh để hoàn thành';
         mark.className = 'btn' + (done || guide ? '' : ' primary'); // bài 5 bước: nút chính nằm trong từng bước
         mark.setAttribute('aria-pressed', done);
+        drawTopNext();
       }
       function setLearned(on) {
         var i = p.learned.indexOf(l.id);
