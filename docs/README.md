@@ -52,6 +52,7 @@ js/data.js     dữ liệu mẫu ban đầu
 js/guides.js   ghép nội dung 5 bước của một bài: máy tự dựng, nhóm soạn sẵn, giảng viên soạn (cái sau đè cái trước)
 js/guides/*.js nội dung soạn sẵn cho 24 bài, mỗi chủ đề một file
 js/replies.js  câu trả lời sai trong trang Hội thoại (cả vai mua và vai bán) và lý do sai
+js/story.js    lời dẫn "Trong thương vụ" của 24 bài mẫu và 4 giấy tờ trong Hồ sơ thương vụ
 js/dictionary.js  kho từ để bấm vào một từ bất kỳ trong bài học
 js/questions.js  nhận ra sửa chính tả đáp án khi giảng viên sửa câu hỏi
 js/grade.js    chấm câu tự viết trong bài 5 bước: dò ý, bắt lỗi chính tả
