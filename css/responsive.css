@@ -71,6 +71,16 @@
   [data-area="admin"] .table-card .t-cards tr { background: var(--color-surface); }
 }
 
+/* Sinh viên - Thuật ngữ: trên điện thoại chỉ hiện ô tìm và nút Lọc, bấm Lọc mới mở các ô còn lại */
+.filter-toggle { display: none; }
+@media (max-width: 640px) {
+  .filter-toggle { display: inline-flex; }
+  .filters-fold > .field:first-child { flex: 1 1 0; }
+  .filters-fold > .field:not(:first-child) { flex-basis: 100%; }
+  .filters-fold:not(.open) > .field:not(:first-child),
+  .filters-fold:not(.open) > .filter-chips { display: none; }
+}
+
 /* Wrap quiz score badge & progress row on mobile (390px) */
 @media (max-width: 768px) {
   .prow {

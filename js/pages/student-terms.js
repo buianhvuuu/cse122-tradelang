@@ -3,7 +3,7 @@
   var SIZE = 6;
   var state = { q: '', topic: '', level: '', known: '', sort: '', page: 1 };
   var user, current = null; // current: thuật ngữ đang mở trong hộp thoại
-  var form = document.getElementById('filters');
+  var form = document.getElementById('filters'), toggle = document.getElementById('filter-toggle');
 
   function isOpen(t) { return t.level <= TL.unlockedLevel(user.id, t.topic); }
   function openTerms() { return TL.db.terms.filter(isOpen); }
@@ -49,6 +49,10 @@
     document.getElementById('count').textContent = active ? total + ' / ' + all + ' thuật ngữ khớp bộ lọc' : all + ' thuật ngữ';
     document.querySelector('.result-bar [data-clear]').hidden = !active || !total; // không có kết quả thì đã có nút ở khối bên dưới
     TL.setQuery({ q: state.q.trim(), topic: state.topic, level: state.level, known: state.known, sort: state.sort, page: state.page > 1 ? state.page : '' });
+
+    // Bộ lọc đang gập trên điện thoại thì vẫn thấy có mấy ô lọc đang bật
+    var on = [state.topic, state.level, state.known, state.sort].filter(Boolean).length;
+    toggle.textContent = 'Lọc' + (on ? ' (' + on + ')' : '');
 
     var lockedN = TL.db.terms.length - openTerms().length, hint = document.getElementById('locked-hint');
     hint.hidden = !total || !lockedN;
@@ -107,6 +111,9 @@
     state.page = 1;
   }
   form.addEventListener('input', function () { read(); draw(); });
+  toggle.addEventListener('click', function () {
+    toggle.setAttribute('aria-expanded', form.classList.toggle('open'));
+  });
   document.querySelectorAll('[data-clear]').forEach(function (b) {
     b.addEventListener('click', function () { form.reset(); read(); draw(); form.elements.q.focus(); });
   });
