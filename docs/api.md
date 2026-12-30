@@ -13,6 +13,22 @@ Các trang không đụng tới `localStorage`. Trang sửa `TL.db`, gọi `TL.s
 
 Danh sách: `users`, `topics`, `terms`, `lessons`, `dialogs`, `assignments`, `submissions`, `kudos` (lời khen), `examTries` (bài luyện đã nộp), `examTasks` (bài luyện giảng viên giao), `logs`. `classes` là danh sách lớp (`name`, `note`, `code`, `open`, `owner`, `ended`); sinh viên có `classId`, bài tập có `owner` và `classes` = { id lớp: hạn nộp }, bài luyện đã giao có `classId`.
 
+## db.json và tên trong đề
+`db.json` ở thư mục gốc là một phần dữ liệu mẫu của web (lấy từ `js/data.js`), ghi theo tên và cấu trúc đề gợi ý. **Web không đọc file này khi chạy**: dữ liệu ban đầu lấy từ `js/data.js`, sau đó nằm trong `localStorage`. Sửa `db.json` thì web không đổi.
+
+| Tên trong đề và `db.json` | Tên trong web (`TL.db`) | Khác nhau |
+|---|---|---|
+| `users` | `users` | `courseId` là `classId`; `db.json` không ghi mật khẩu |
+| `courses` | `classes` | Nhóm không làm khóa học riêng, dùng lớp học; `teacherId` là `owner` |
+| `topics` | `topics` | |
+| `glossary` | `terms` | `term`, `meaning`, `phonetic`, `example`, `type` là `en`, `vi`, `ipa` (mặc định tra ở `TL.IPA`), `ex`, `pos` |
+| `dialogues` | `dialogs` | `title`, `scenario`, `lines` là `name`, `situation`, `turns` |
+| `vocabCards` | `progress[<id sinh viên>].terms` | Web lưu mỗi từ thành `[số lần đúng, số lần sai, lần gần nhất đúng hay không]` |
+| `exercises` | `assignments` | `teacherId`, `dueDates` là `owner`, `classes`; trong câu hỏi, `glossaryId` là `term` |
+| `submissions` | `submissions` | `exerciseId`, `studentId`, `createdAt` là `assignmentId`, `userId`, `at` |
+
+`topicId` trong `db.json` là `topic` trong web. `createdAt` và `updatedAt` lấy ngày có sẵn trong dữ liệu mẫu; mục nào web không lưu ngày thì ghi ngày mẫu 2026-11-24.
+
 ## Lưu một biểu mẫu
 `TL.commit(form)` khóa các nút trong lúc chờ và trả về Promise. Lưu được thì `true`. Không lưu được thì dữ liệu trở về như trước, lỗi hiện trong biểu mẫu, chữ đang nhập còn nguyên để bấm lại.
 
