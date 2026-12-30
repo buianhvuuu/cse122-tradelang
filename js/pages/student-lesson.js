@@ -64,6 +64,7 @@
         var i = p.learned.indexOf(l.id);
         if (on && i < 0) p.learned.push(l.id);
         if (!on && i >= 0) p.learned.splice(i, 1);
+        if (p.guide) delete p.guide[l.id]; // chỗ đang học dở của bài 5 bước không cần nữa
         TL.markSeen(user.id);
         TL.save();
         drawMark();
