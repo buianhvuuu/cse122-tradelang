@@ -150,6 +150,11 @@
     filters.elements.level.innerHTML = TL.levelOptions('', true);
   }
 
+  // Tab khác vừa thêm, sửa hoặc xóa từ: store.js đã gộp dữ liệu mới vào TL.db, ở đây chỉ vẽ lại bảng
+  window.addEventListener('storage', function () {
+    if (me.id && !TL.forcedState()) drawTerms(); // trang chưa tải xong hoặc đang xem thử ?state= thì thôi
+  });
+
   TL.page({
     isEmpty: function (user) { me = user; fillFilters(); return !TL.db.terms.length; }, // kho rỗng vẫn thêm từ được nên gán me ở đây
     render: function (user) { me = user; drawTerms(); }
