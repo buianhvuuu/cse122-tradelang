@@ -4,7 +4,7 @@ Nhóm 3 thành viên. Mỗi người phụ trách trọn một nhóm màn hình,
 
 | Thành viên | GitHub | Phụ trách | Số màn hình (mockup PC) |
 |---|---|---|---|
-| Vũ | buianhvuuu | Khách, Sinh viên | 3 + 6 |
+| Bùi Anh Vũ | buianhvuuu | Khách, Sinh viên | 3 + 6 |
 | Nguyễn Tiến Dũng | dungnt200907-rgb | Quản trị viên | 3 màn + 3 trạng thái (đang tải, rỗng, lỗi) |
 | Nguyễn Đình Trọng | trongngdinh-cpu | Giảng viên | 7 |
 

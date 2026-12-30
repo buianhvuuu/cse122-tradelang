@@ -81,10 +81,14 @@
             <div>
               <h1 id="lesson-title"></h1>
               <p class="muted" id="lesson-sub"></p>
+              <!-- Lời dẫn của bài trong một thương vụ (js/story.js), bài không có lời dẫn thì ẩn -->
+              <p id="lesson-deal" hidden></p>
             </div>
             <div class="page-actions">
               <a class="btn" href="lessons.html">‹ Danh sách bài</a>
               <button type="button" class="btn primary" id="mark" aria-pressed="false">Đánh dấu đã học</button>
+              <!-- Bài đã học: mời đi tiếp ngay ở đầu trang -->
+              <a class="btn primary" id="top-next" href="lessons.html" hidden></a>
             </div>
           </div>
 
@@ -310,6 +314,7 @@
   <script src="../../js/account.js"></script>
   <script src="../../js/search.js"></script>
   <script src="../../js/grade.js"></script>
+  <script src="../../js/story.js"></script>
   <script src="../../js/pages/lesson-guide.js"></script>
   <script src="../../js/pages/student-lesson.js"></script>
   <template id="page-end"></template>

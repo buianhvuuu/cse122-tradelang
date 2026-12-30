@@ -36,7 +36,8 @@
           el.append(lock, 'Level ' + lv);
         } else {
           el = document.createElement('a');
-          el.className = 'btn' + (s === 'done' ? '' : ' primary');
+          // Chỉ tô nổi level làm được ngay. Chưa học xong bài thì để nút thường, bấm vào sẽ chỉ bài cần học
+          el.className = 'btn' + (s === 'done' || TL.quizGate(user.id, t.id, lv) ? '' : ' primary');
           el.href = 'quiz.html?topic=' + encodeURIComponent(t.id) + '&level=' + lv;
           el.textContent = 'Level ' + lv + (best !== undefined ? ' · ' + best + '%' : '');
         }

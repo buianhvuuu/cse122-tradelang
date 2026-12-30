@@ -46,6 +46,7 @@
   .t-cards td { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--color-border); }
   .t-cards tr td:last-child { border-bottom: 0; }
   .t-cards td::before { content: attr(data-label); font-weight: 700; color: var(--color-text-muted); font-size: 13px; }
+  .t-cards td > * { overflow-wrap: anywhere; } /* tên dài thì xuống dòng, không tràn khỏi thẻ */
   .t-cards tr:last-child td { border-bottom: 1px dashed var(--color-border); }
   .t-cards tr:last-child td:last-child { border-bottom: 0; }
 }
@@ -69,6 +70,16 @@
   [data-area="admin"] .toolbar select { font-size: 13px; padding: 8px 6px; }
   [data-area="admin"] .table-card .t-cards td:first-child { padding-left: 0; }
   [data-area="admin"] .table-card .t-cards tr { background: var(--color-surface); }
+}
+
+/* Sinh viên - Thuật ngữ: trên điện thoại chỉ hiện ô tìm và nút Lọc, bấm Lọc mới mở các ô còn lại */
+.filter-toggle { display: none; }
+@media (max-width: 640px) {
+  .filter-toggle { display: inline-flex; }
+  .filters-fold > .field:first-child { flex: 1 1 0; }
+  .filters-fold > .field:not(:first-child) { flex-basis: 100%; }
+  .filters-fold:not(.open) > .field:not(:first-child),
+  .filters-fold:not(.open) > .filter-chips { display: none; }
 }
 
 /* Wrap quiz score badge & progress row on mobile (390px) */

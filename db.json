@@ -1,0 +1,1099 @@
+{
+  "users": [
+    {
+      "id": "u-an",
+      "name": "Nguyễn Văn An",
+      "email": "an.nv@example.com",
+      "role": "student",
+      "status": "active",
+      "courseId": "c-4",
+      "createdAt": "2026-10-09",
+      "updatedAt": "2026-10-09"
+    },
+    {
+      "id": "u-ha",
+      "name": "Trần Thu Hà",
+      "email": "ha.tt@example.com",
+      "role": "student",
+      "status": "active",
+      "courseId": "c-1",
+      "createdAt": "2026-11-05",
+      "updatedAt": "2026-11-05"
+    },
+    {
+      "id": "u-thang",
+      "name": "Vũ Đức Thắng",
+      "email": "thang.vd@example.com",
+      "role": "student",
+      "status": "active",
+      "courseId": "c-1",
+      "createdAt": "2026-12-28",
+      "updatedAt": "2026-12-28"
+    },
+    {
+      "id": "u-linh",
+      "name": "Đỗ Khánh Linh",
+      "email": "linh.dk@example.com",
+      "role": "student",
+      "status": "active",
+      "courseId": "c-3",
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "id": "u-nam",
+      "name": "Đinh Hoàng Nam",
+      "email": "nam.dh@example.com",
+      "role": "student",
+      "status": "active",
+      "courseId": "c-4",
+      "createdAt": "2026-11-05",
+      "updatedAt": "2026-11-05"
+    },
+    {
+      "id": "u-trong",
+      "name": "Nguyễn Đình Trọng",
+      "email": "trong.nd@example.com",
+      "role": "teacher",
+      "status": "active",
+      "createdAt": "2026-09-23",
+      "updatedAt": "2026-09-23"
+    },
+    {
+      "id": "u-huong",
+      "name": "Nguyễn Thu Hương",
+      "email": "huong.nt@example.com",
+      "role": "teacher",
+      "status": "active",
+      "createdAt": "2026-12-27",
+      "updatedAt": "2026-12-27"
+    },
+    {
+      "id": "u-admin",
+      "name": "Admin TradeLang",
+      "email": "admin@tradelang.com",
+      "role": "admin",
+      "status": "active",
+      "createdAt": "2026-09-04",
+      "updatedAt": "2026-09-04"
+    }
+  ],
+  "courses": [
+    {
+      "id": "c-1",
+      "name": "TATM 01",
+      "note": "Thứ 2, ca 1, phòng 305",
+      "code": "NZBUBP",
+      "teacherId": "u-trong",
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "c-2",
+      "name": "TATM 02",
+      "note": "Thứ 3, ca 2, phòng 201",
+      "code": "SDP4XE",
+      "teacherId": "u-trong",
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "c-3",
+      "name": "TATM 03",
+      "note": "Thứ 5, ca 1, phòng 305",
+      "code": "F2F97T",
+      "teacherId": "u-trong",
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "c-4",
+      "name": "TATM 04",
+      "note": "Thứ 7, học trực tuyến",
+      "code": "UZVQAR",
+      "teacherId": "u-trong",
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    }
+  ],
+  "topics": [
+    {
+      "id": "greet",
+      "name": "Chào hỏi",
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "quote",
+      "name": "Hỏi giá và báo giá",
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "nego",
+      "name": "Đàm phán hợp đồng",
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "pay",
+      "name": "Thanh toán quốc tế",
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    }
+  ],
+  "glossary": [
+    {
+      "id": "greeting",
+      "term": "greeting",
+      "type": "n.",
+      "meaning": "lời chào",
+      "phonetic": "/ˈɡriːtɪŋ/",
+      "example": "A polite greeting makes a good first impression.",
+      "topicId": "greet",
+      "level": 1,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "reschedule",
+      "term": "reschedule",
+      "type": "v.",
+      "meaning": "dời lịch",
+      "phonetic": "/ˌriːˈskedʒuːl/",
+      "example": "Could we reschedule the meeting to Monday?",
+      "topicId": "greet",
+      "level": 3,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "acquaintance",
+      "term": "acquaintance",
+      "type": "n.",
+      "meaning": "người quen biết",
+      "phonetic": "/əˈkweɪntəns/",
+      "example": "He is a business acquaintance of mine.",
+      "topicId": "greet",
+      "level": 3,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "courtesy",
+      "term": "courtesy",
+      "type": "n.",
+      "meaning": "sự lịch sự",
+      "phonetic": "/ˈkɜːrtəsi/",
+      "example": "As a courtesy, we sent you a reminder.",
+      "topicId": "greet",
+      "level": 3,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "quotation",
+      "term": "quotation",
+      "type": "n.",
+      "meaning": "báo giá",
+      "phonetic": "/kwoʊˈteɪʃn/",
+      "example": "We will send you a quotation today.",
+      "topicId": "quote",
+      "level": 1,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "price-list",
+      "term": "price list",
+      "type": "n.",
+      "meaning": "bảng giá",
+      "phonetic": "/ˈpraɪs lɪst/",
+      "example": "Please send us your latest price list.",
+      "topicId": "quote",
+      "level": 1,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "inquiry",
+      "term": "inquiry",
+      "type": "n.",
+      "meaning": "thư hỏi hàng",
+      "phonetic": "/ɪnˈkwaɪəri/",
+      "example": "We received your inquiry yesterday.",
+      "topicId": "quote",
+      "level": 1,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "unit-price",
+      "term": "unit price",
+      "type": "n.",
+      "meaning": "đơn giá",
+      "phonetic": "/ˈjuːnɪt praɪs/",
+      "example": "The unit price is five dollars.",
+      "topicId": "quote",
+      "level": 1,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "sample",
+      "term": "sample",
+      "type": "n.",
+      "meaning": "hàng mẫu",
+      "phonetic": "/ˈsæmpl/",
+      "example": "Can you send us a sample?",
+      "topicId": "quote",
+      "level": 1,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "lead-time",
+      "term": "lead time",
+      "type": "n.",
+      "meaning": "thời gian từ khi đặt hàng đến khi giao",
+      "phonetic": "/ˈliːd taɪm/",
+      "example": "The lead time is twenty days.",
+      "topicId": "quote",
+      "level": 2,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "discount",
+      "term": "discount",
+      "type": "n.",
+      "meaning": "chiết khấu, giảm giá",
+      "phonetic": "/ˈdɪskaʊnt/",
+      "example": "Discount for bulk orders.",
+      "topicId": "nego",
+      "level": 1,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "contract",
+      "term": "contract",
+      "type": "n.",
+      "meaning": "hợp đồng",
+      "phonetic": "/ˈkɑːntrækt/",
+      "example": "Both sides must sign the contract.",
+      "topicId": "nego",
+      "level": 1,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "invoice",
+      "term": "invoice",
+      "type": "n.",
+      "meaning": "hóa đơn",
+      "phonetic": "/ˈɪnvɔɪs/",
+      "example": "Please send the invoice by Friday.",
+      "topicId": "pay",
+      "level": 1,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "payment",
+      "term": "payment",
+      "type": "n.",
+      "meaning": "sự thanh toán",
+      "phonetic": "/ˈpeɪmənt/",
+      "example": "We accept payment by bank transfer.",
+      "topicId": "pay",
+      "level": 1,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "d-1",
+      "title": "Hỏi giá lần đầu",
+      "topicId": "quote",
+      "level": 2,
+      "scenario": "Bạn là người mua cần xin báo giá lô hàng 500 sản phẩm từ nhà cung cấp.",
+      "lines": [
+        {
+          "role": "S",
+          "en": "Good morning. How can I help you?",
+          "vi": "Chào buổi sáng. Tôi có thể giúp gì cho bạn?"
+        },
+        {
+          "role": "B",
+          "en": "I would like a quotation for 500 units.",
+          "vi": "Tôi muốn xin báo giá cho 500 sản phẩm."
+        },
+        {
+          "role": "S",
+          "en": "Certainly. When do you need the delivery?",
+          "vi": "Chắc chắn rồi. Bạn cần giao hàng khi nào?"
+        },
+        {
+          "role": "B",
+          "en": "We need it by the end of December.",
+          "vi": "Chúng tôi cần trước cuối tháng 12."
+        },
+        {
+          "role": "S",
+          "en": "Understood. Our price is USD 12 per unit.",
+          "vi": "Đã rõ. Giá của chúng tôi là 12 đô la mỗi sản phẩm."
+        },
+        {
+          "role": "B",
+          "en": "That sounds good. Please send the quotation by email.",
+          "vi": "Nghe ổn đấy. Vui lòng gửi báo giá qua email."
+        },
+        {
+          "role": "S",
+          "en": "Of course. I will send it today.",
+          "vi": "Tất nhiên. Tôi sẽ gửi trong hôm nay."
+        },
+        {
+          "role": "B",
+          "en": "Thank you very much.",
+          "vi": "Cảm ơn bạn rất nhiều."
+        }
+      ],
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "d-2",
+      "title": "Gửi báo giá cho khách",
+      "topicId": "quote",
+      "level": 2,
+      "scenario": "Bạn đóng vai người mua trong tình huống \"Gửi báo giá cho khách\".",
+      "lines": [
+        {
+          "role": "S",
+          "en": "Hello, this is Lan from ABC Trading.",
+          "vi": "Xin chào, tôi là Lan từ ABC Trading."
+        },
+        {
+          "role": "B",
+          "en": "Hello. Did you receive our inquiry?",
+          "vi": "Xin chào. Bạn đã nhận thư hỏi hàng của chúng tôi chưa?"
+        },
+        {
+          "role": "S",
+          "en": "Yes. I am sending you our quotation now.",
+          "vi": "Rồi. Tôi đang gửi báo giá cho bạn đây."
+        },
+        {
+          "role": "B",
+          "en": "Is the price valid for thirty days?",
+          "vi": "Giá này có hiệu lực trong ba mươi ngày không?"
+        },
+        {
+          "role": "S",
+          "en": "Yes, the quotation is valid until 30 December.",
+          "vi": "Có, báo giá có hiệu lực đến 30 tháng 12."
+        },
+        {
+          "role": "B",
+          "en": "Great. We will reply by Friday.",
+          "vi": "Tốt quá. Chúng tôi sẽ trả lời trước thứ Sáu."
+        }
+      ],
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "d-3",
+      "title": "Thương lượng giá, số lượng",
+      "topicId": "nego",
+      "level": 1,
+      "scenario": "Bạn đóng vai người mua trong tình huống \"Thương lượng giá, số lượng\".",
+      "lines": [
+        {
+          "role": "B",
+          "en": "Can you lower the unit price?",
+          "vi": "Bạn có thể giảm đơn giá không?"
+        },
+        {
+          "role": "S",
+          "en": "We can offer 5% off for 500 units.",
+          "vi": "Chúng tôi có thể giảm 5% cho 500 sản phẩm."
+        },
+        {
+          "role": "B",
+          "en": "That is better. Can you offer 7%?",
+          "vi": "Thế tốt hơn. Bạn giảm 7% được không?"
+        },
+        {
+          "role": "S",
+          "en": "We can do 6%, but payment must be within 30 days.",
+          "vi": "Chúng tôi giảm được 6%, nhưng phải thanh toán trong 30 ngày."
+        },
+        {
+          "role": "B",
+          "en": "Please send a counteroffer today.",
+          "vi": "Vui lòng gửi phản đề nghị trong hôm nay."
+        },
+        {
+          "role": "S",
+          "en": "Understood. You will have it this afternoon.",
+          "vi": "Đã rõ. Chiều nay bạn sẽ nhận được."
+        }
+      ],
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "d-4",
+      "title": "Chốt điều kiện giao hàng",
+      "topicId": "nego",
+      "level": 2,
+      "scenario": "Bạn đóng vai người mua trong tình huống \"Chốt điều kiện giao hàng\".",
+      "lines": [
+        {
+          "role": "S",
+          "en": "What delivery terms do you prefer?",
+          "vi": "Bạn muốn điều kiện giao hàng nào?"
+        },
+        {
+          "role": "B",
+          "en": "We prefer FOB Hai Phong.",
+          "vi": "Chúng tôi muốn FOB Hải Phòng."
+        },
+        {
+          "role": "S",
+          "en": "That is fine. The delivery date is 20 December.",
+          "vi": "Được. Ngày giao hàng là 20 tháng 12."
+        },
+        {
+          "role": "B",
+          "en": "Can the shipment arrive earlier?",
+          "vi": "Lô hàng có thể đến sớm hơn không?"
+        },
+        {
+          "role": "S",
+          "en": "We can ship on 15 December if you confirm today.",
+          "vi": "Chúng tôi giao được ngày 15 tháng 12 nếu bạn xác nhận hôm nay."
+        },
+        {
+          "role": "B",
+          "en": "Agreed. Please confirm the delivery terms in writing.",
+          "vi": "Đồng ý. Vui lòng xác nhận điều kiện giao hàng bằng văn bản."
+        }
+      ],
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    },
+    {
+      "id": "d-5",
+      "title": "Xác nhận đơn đặt hàng",
+      "topicId": "nego",
+      "level": 2,
+      "scenario": "Bạn đóng vai người mua trong tình huống \"Xác nhận đơn đặt hàng\".",
+      "lines": [
+        {
+          "role": "B",
+          "en": "I am calling to confirm our purchase order.",
+          "vi": "Tôi gọi để xác nhận đơn đặt hàng của chúng tôi."
+        },
+        {
+          "role": "S",
+          "en": "Yes, we received purchase order number 25.",
+          "vi": "Vâng, chúng tôi đã nhận đơn đặt hàng số 25."
+        },
+        {
+          "role": "B",
+          "en": "The quantity is 500 units. Is that correct?",
+          "vi": "Số lượng là 500 sản phẩm. Đúng không?"
+        },
+        {
+          "role": "S",
+          "en": "Correct. We will start production tomorrow.",
+          "vi": "Đúng. Chúng tôi sẽ bắt đầu sản xuất ngày mai."
+        },
+        {
+          "role": "B",
+          "en": "Thank you. Please send us the invoice.",
+          "vi": "Cảm ơn. Vui lòng gửi hóa đơn cho chúng tôi."
+        },
+        {
+          "role": "S",
+          "en": "We will email it this afternoon.",
+          "vi": "Chúng tôi sẽ gửi email chiều nay."
+        }
+      ],
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-11-24"
+    }
+  ],
+  "vocabCards": [
+    {
+      "id": "v-1",
+      "studentId": "u-an",
+      "glossaryId": "greeting",
+      "right": 2,
+      "wrong": 0,
+      "mastered": true,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-12-26"
+    },
+    {
+      "id": "v-2",
+      "studentId": "u-an",
+      "glossaryId": "acquaintance",
+      "right": 0,
+      "wrong": 1,
+      "mastered": false,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-12-26"
+    },
+    {
+      "id": "v-3",
+      "studentId": "u-an",
+      "glossaryId": "quotation",
+      "right": 2,
+      "wrong": 0,
+      "mastered": true,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-12-26"
+    },
+    {
+      "id": "v-4",
+      "studentId": "u-an",
+      "glossaryId": "inquiry",
+      "right": 0,
+      "wrong": 1,
+      "mastered": false,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-12-26"
+    },
+    {
+      "id": "v-5",
+      "studentId": "u-an",
+      "glossaryId": "unit-price",
+      "right": 2,
+      "wrong": 0,
+      "mastered": true,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-12-26"
+    },
+    {
+      "id": "v-6",
+      "studentId": "u-an",
+      "glossaryId": "reschedule",
+      "right": 2,
+      "wrong": 0,
+      "mastered": true,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-12-26"
+    },
+    {
+      "id": "v-7",
+      "studentId": "u-an",
+      "glossaryId": "courtesy",
+      "right": 0,
+      "wrong": 1,
+      "mastered": false,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-12-26"
+    },
+    {
+      "id": "v-8",
+      "studentId": "u-an",
+      "glossaryId": "sample",
+      "right": 2,
+      "wrong": 0,
+      "mastered": true,
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-12-26"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "a-greet-vocab",
+      "title": "Chào hỏi – Từ vựng",
+      "topicId": "greet",
+      "type": "vocab",
+      "level": 3,
+      "teacherId": "u-trong",
+      "dueDates": {
+        "c-1": "2026-12-29",
+        "c-2": "2026-12-30",
+        "c-3": "2026-12-31",
+        "c-4": "2027-01-01"
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "mcq",
+          "text": "Chọn nghĩa đúng của \"reschedule\"",
+          "options": [
+            "dời lịch",
+            "bảng giá",
+            "thời hạn hiệu lực"
+          ],
+          "answer": 0,
+          "points": 2,
+          "glossaryId": "reschedule"
+        },
+        {
+          "id": "q2",
+          "kind": "fill",
+          "text": "Điền từ: \"I do not know her very well. She is only an ___.\"",
+          "answer": "acquaintance",
+          "points": 3,
+          "glossaryId": "acquaintance"
+        },
+        {
+          "id": "q3",
+          "kind": "manual",
+          "text": "Viết một câu tiếng Anh có dùng từ \"networking\".",
+          "hint": "Giảng viên chấm tay câu này.",
+          "points": 5
+        }
+      ],
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-12-28"
+    },
+    {
+      "id": "a-greet-dialog",
+      "title": "Chào hỏi – Hội thoại",
+      "topicId": "greet",
+      "type": "dialog",
+      "level": 3,
+      "teacherId": "u-trong",
+      "dueDates": {
+        "c-1": "2026-12-30",
+        "c-2": "2026-12-31",
+        "c-3": "2027-01-01",
+        "c-4": "2027-01-02"
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "mcq",
+          "text": "Chọn câu trả lời lịch sự nhất khi nhận được lời chào \"Good morning.\"",
+          "options": [
+            "Good morning. How can I help you?",
+            "I do not know your name.",
+            "The invoice is on the table."
+          ],
+          "answer": 0,
+          "points": 2
+        },
+        {
+          "id": "q2",
+          "kind": "fill",
+          "text": "Điền từ: \"We met once at a trade fair, so he is not a close friend. He is just an ___.\"",
+          "answer": "acquaintance",
+          "points": 3,
+          "glossaryId": "acquaintance"
+        },
+        {
+          "id": "q3",
+          "kind": "manual",
+          "text": "Viết 2 câu trả lời của người mua trong chủ đề \"Chào hỏi\".",
+          "hint": "Giảng viên chấm tay câu này.",
+          "points": 5
+        }
+      ],
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-12-28"
+    },
+    {
+      "id": "a-quote-vocab",
+      "title": "Hỏi giá – Từ vựng",
+      "topicId": "quote",
+      "type": "vocab",
+      "level": 2,
+      "teacherId": "u-trong",
+      "dueDates": {
+        "c-1": "2027-01-03",
+        "c-2": "2027-01-04",
+        "c-3": "2027-01-05",
+        "c-4": "2027-01-06"
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "mcq",
+          "text": "Chọn nghĩa đúng của \"quotation\"",
+          "options": [
+            "hóa đơn",
+            "báo giá",
+            "lô hàng"
+          ],
+          "answer": 1,
+          "points": 2,
+          "glossaryId": "quotation"
+        },
+        {
+          "id": "q2",
+          "kind": "fill",
+          "text": "Điền từ: \"How long must we wait? The ___ is twenty days after you place the order.\" (bắt đầu bằng “le”)",
+          "answer": "lead time",
+          "points": 3,
+          "glossaryId": "lead-time"
+        },
+        {
+          "id": "q3",
+          "kind": "manual",
+          "text": "Sắp xếp câu thành hội thoại hỏi giá hoàn chỉnh.",
+          "items": [
+            "Sure. The price is $5 per unit.",
+            "Good morning.",
+            "Could you send us a quotation for 500 units?"
+          ],
+          "hint": "Nhập thứ tự câu, ví dụ: 2 – 1 – 3…",
+          "points": 5
+        }
+      ],
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-12-28"
+    },
+    {
+      "id": "a-quote-dialog",
+      "title": "Hỏi giá – Hội thoại",
+      "topicId": "quote",
+      "type": "dialog",
+      "level": 1,
+      "teacherId": "u-trong",
+      "dueDates": {
+        "c-1": "2027-01-04",
+        "c-2": "2027-01-05",
+        "c-3": "2027-01-06",
+        "c-4": "2027-01-07"
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "mcq",
+          "text": "Chọn câu trả lời lịch sự nhất khi nhận được lời chào \"Good morning.\"",
+          "options": [
+            "Good morning. How can I help you?",
+            "I do not know your name.",
+            "The invoice is on the table."
+          ],
+          "answer": 0,
+          "points": 2
+        },
+        {
+          "id": "q2",
+          "kind": "fill",
+          "text": "Điền từ: \"You can see the prices of all our products in this ___.\" (bắt đầu bằng “pr”)",
+          "answer": "price list",
+          "points": 3,
+          "glossaryId": "price-list"
+        },
+        {
+          "id": "q3",
+          "kind": "manual",
+          "text": "Viết 2 câu trả lời của người mua trong chủ đề \"Hỏi giá\".",
+          "hint": "Giảng viên chấm tay câu này.",
+          "points": 5
+        }
+      ],
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-12-28"
+    },
+    {
+      "id": "a-nego-vocab",
+      "title": "Đàm phán – Từ vựng",
+      "topicId": "nego",
+      "type": "vocab",
+      "level": 1,
+      "teacherId": "u-trong",
+      "dueDates": {
+        "c-1": "2027-01-10",
+        "c-2": "2027-01-11",
+        "c-3": "2027-01-12",
+        "c-4": "2027-01-13"
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "mcq",
+          "text": "Chọn nghĩa đúng của \"discount\"",
+          "options": [
+            "chiết khấu, giảm giá",
+            "ngày giao hàng",
+            "tiền phạt"
+          ],
+          "answer": 0,
+          "points": 2,
+          "glossaryId": "discount"
+        },
+        {
+          "id": "q2",
+          "kind": "fill",
+          "text": "Điền từ: \"The lawyer will read the ___ before we sign it.\" (bắt đầu bằng “con”)",
+          "answer": "contract",
+          "points": 3,
+          "glossaryId": "contract"
+        },
+        {
+          "id": "q3",
+          "kind": "manual",
+          "text": "Viết một câu tiếng Anh có dùng từ \"deal\".",
+          "hint": "Giảng viên chấm tay câu này.",
+          "points": 5
+        }
+      ],
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-12-28"
+    },
+    {
+      "id": "a-nego-dialog",
+      "title": "Đàm phán – Hội thoại",
+      "topicId": "nego",
+      "type": "dialog",
+      "level": 1,
+      "teacherId": "u-trong",
+      "dueDates": {
+        "c-1": "2027-01-11",
+        "c-2": "2027-01-12",
+        "c-3": "2027-01-13",
+        "c-4": "2027-01-14"
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "mcq",
+          "text": "Chọn câu trả lời lịch sự nhất khi nhận được lời chào \"Good morning.\"",
+          "options": [
+            "Good morning. How can I help you?",
+            "I do not know your name.",
+            "The invoice is on the table."
+          ],
+          "answer": 0,
+          "points": 2
+        },
+        {
+          "id": "q2",
+          "kind": "fill",
+          "text": "Điền từ: \"The ___ has ten pages, and every page needs a signature.\" (bắt đầu bằng “con”)",
+          "answer": "contract",
+          "points": 3,
+          "glossaryId": "contract"
+        },
+        {
+          "id": "q3",
+          "kind": "manual",
+          "text": "Viết 2 câu trả lời của người mua trong chủ đề \"Đàm phán\".",
+          "hint": "Giảng viên chấm tay câu này.",
+          "points": 5
+        }
+      ],
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-12-28"
+    },
+    {
+      "id": "a-pay-vocab",
+      "title": "Thanh toán – Từ vựng",
+      "topicId": "pay",
+      "type": "vocab",
+      "level": 1,
+      "teacherId": "u-trong",
+      "dueDates": {
+        "c-1": "2027-01-18",
+        "c-2": "2027-01-19",
+        "c-3": "2027-01-20",
+        "c-4": "2027-01-21"
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "mcq",
+          "text": "Chọn nghĩa đúng của \"invoice\"",
+          "options": [
+            "hóa đơn",
+            "tiền đặt cọc",
+            "vận đơn"
+          ],
+          "answer": 0,
+          "points": 2,
+          "glossaryId": "invoice"
+        },
+        {
+          "id": "q2",
+          "kind": "fill",
+          "text": "Điền từ: \"You can make the ___ in cash or by card.\" (bắt đầu bằng “pa”)",
+          "answer": "payment",
+          "points": 3,
+          "glossaryId": "payment"
+        },
+        {
+          "id": "q3",
+          "kind": "manual",
+          "text": "Viết một câu tiếng Anh có dùng từ \"bank transfer\".",
+          "hint": "Giảng viên chấm tay câu này.",
+          "points": 5
+        }
+      ],
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-12-28"
+    },
+    {
+      "id": "a-pay-dialog",
+      "title": "Thanh toán – Hội thoại",
+      "topicId": "pay",
+      "type": "dialog",
+      "level": 1,
+      "teacherId": "u-trong",
+      "dueDates": {
+        "c-1": "2027-01-19",
+        "c-2": "2027-01-20",
+        "c-3": "2027-01-21",
+        "c-4": "2027-01-22"
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "mcq",
+          "text": "Chọn câu trả lời lịch sự nhất khi nhận được lời chào \"Good morning.\"",
+          "options": [
+            "Good morning. How can I help you?",
+            "I do not know your name.",
+            "The invoice is on the table."
+          ],
+          "answer": 0,
+          "points": 2
+        },
+        {
+          "id": "q2",
+          "kind": "fill",
+          "text": "Điền từ: \"If you are late with your ___, the bank will take a fee.\"",
+          "answer": "payment",
+          "points": 3,
+          "glossaryId": "payment"
+        },
+        {
+          "id": "q3",
+          "kind": "manual",
+          "text": "Viết 2 câu trả lời của người mua trong chủ đề \"Thanh toán\".",
+          "hint": "Giảng viên chấm tay câu này.",
+          "points": 5
+        }
+      ],
+      "createdAt": "2026-11-24",
+      "updatedAt": "2026-12-28"
+    }
+  ],
+  "submissions": [
+    {
+      "id": "s-1",
+      "exerciseId": "a-greet-vocab",
+      "studentId": "u-ha",
+      "answers": {
+        "q1": 0,
+        "q2": "acquaintance",
+        "q3": "We talked about the word \"networking\" at the meeting in room 100."
+      },
+      "score": 9,
+      "feedback": "",
+      "createdAt": "2026-12-28T21:10",
+      "updatedAt": "2026-12-28T21:10"
+    },
+    {
+      "id": "s-2",
+      "exerciseId": "a-greet-vocab",
+      "studentId": "u-an",
+      "answers": {
+        "q1": 0,
+        "q2": "acquaintance",
+        "q3": "We talked about the word \"networking\" at the meeting in room 101."
+      },
+      "score": 8,
+      "feedback": "Làm tốt phần chào hỏi. Nhớ viết hoa đầu câu.",
+      "createdAt": "2026-12-22T20:15",
+      "updatedAt": "2026-12-22T20:15"
+    },
+    {
+      "id": "s-19",
+      "exerciseId": "a-greet-vocab",
+      "studentId": "u-linh",
+      "answers": {
+        "q1": 0,
+        "q2": "acquaintance",
+        "q3": "We talked about the word \"networking\" at the meeting in room 118."
+      },
+      "score": 8,
+      "feedback": "",
+      "createdAt": "2026-12-23T14:30",
+      "updatedAt": "2026-12-23T14:30"
+    },
+    {
+      "id": "s-56",
+      "exerciseId": "a-greet-vocab",
+      "studentId": "u-nam",
+      "answers": {
+        "q1": 0,
+        "q2": "acquaintance",
+        "q3": "I networking very good number 1100."
+      },
+      "score": 7,
+      "feedback": "",
+      "createdAt": "2026-12-22T21:15",
+      "updatedAt": "2026-12-22T21:15"
+    },
+    {
+      "id": "s-119",
+      "exerciseId": "a-greet-dialog",
+      "studentId": "u-an",
+      "answers": {
+        "q1": 0,
+        "q2": "acquaintance",
+        "q3": "Nice to meet you. I am Minh from Pacific Foods. My office is room 218."
+      },
+      "score": 9,
+      "feedback": "Hội thoại tự nhiên, rất tốt.",
+      "createdAt": "2026-12-24T19:00",
+      "updatedAt": "2026-12-24T19:00"
+    },
+    {
+      "id": "s-136",
+      "exerciseId": "a-greet-dialog",
+      "studentId": "u-linh",
+      "answers": {
+        "q1": 0,
+        "q2": "acquaintance",
+        "q3": "Nice to meet you. I am Minh from Pacific Foods. My office is room 235."
+      },
+      "score": 8,
+      "feedback": "",
+      "createdAt": "2026-12-20T15:45",
+      "updatedAt": "2026-12-20T15:45"
+    },
+    {
+      "id": "s-173",
+      "exerciseId": "a-greet-dialog",
+      "studentId": "u-nam",
+      "answers": {
+        "q1": 0,
+        "q2": "acquaintance",
+        "q3": "Hello. Me is Minh. Room 1100."
+      },
+      "score": 5,
+      "feedback": "",
+      "createdAt": "2026-12-21T11:40",
+      "updatedAt": "2026-12-21T11:40"
+    },
+    {
+      "id": "s-228",
+      "exerciseId": "a-quote-vocab",
+      "studentId": "u-nam",
+      "answers": {
+        "q1": 1,
+        "q2": "lead time",
+        "q3": "1 – 2 – 3"
+      },
+      "score": null,
+      "feedback": "",
+      "createdAt": "2026-12-29T09:30",
+      "updatedAt": "2026-12-29T09:30"
+    }
+  ]
+}

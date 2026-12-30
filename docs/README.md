@@ -52,6 +52,7 @@ js/data.js     dữ liệu mẫu ban đầu
 js/guides.js   ghép nội dung 5 bước của một bài: máy tự dựng, nhóm soạn sẵn, giảng viên soạn (cái sau đè cái trước)
 js/guides/*.js nội dung soạn sẵn cho 24 bài, mỗi chủ đề một file
 js/replies.js  câu trả lời sai trong trang Hội thoại (cả vai mua và vai bán) và lý do sai
+js/story.js    lời dẫn "Trong thương vụ" của 24 bài mẫu và 4 giấy tờ trong Hồ sơ thương vụ
 js/dictionary.js  kho từ để bấm vào một từ bất kỳ trong bài học
 js/questions.js  nhận ra sửa chính tả đáp án khi giảng viên sửa câu hỏi
 js/grade.js    chấm câu tự viết trong bài 5 bước: dò ý, bắt lỗi chính tả
@@ -65,6 +66,7 @@ js/mouth.js      vẽ và cho chuyển động sơ đồ khoang miệng (SVG)
 audio/         file nghe, mỗi chủ đề một thư mục
 tools/         tạo file nghe, kiểm tra nội dung đề
 js/api.js      mock API: tải và lưu dữ liệu, hiện cất trong localStorage (xem docs/api.md)
+db.json        dữ liệu mẫu theo cấu trúc đề gợi ý, web không đọc khi chạy (xem docs/api.md)
 js/store.js    bản dữ liệu trang đang dùng + các hàm tính (mở level, điểm, tiến độ)
 js/csv.js      đọc, ghi file CSV (nhập thuật ngữ, xuất bảng điểm)
 js/report.js   tính số liệu cả lớp cho trang Tổng quan và Phân tích lớp của giảng viên
