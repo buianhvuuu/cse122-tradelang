@@ -16,6 +16,27 @@
 
   function $(id) { return document.getElementById(id); }
   function show(id, on) { $(id).hidden = !on; }
+
+  // ---------- Nhớ chỗ đang học ----------
+  // Lưu vào progress.guide[mã bài] mỗi khi đi thêm được một đoạn, để tải lại trang vẫn học tiếp. Học xong thì xóa.
+  function store() { var p = TL.progress(TL.me.id); return (p.guide = p.guide || {}); }
+  function keep() {
+    var mine = {};
+    guide.fields.forEach(function (f) { if (input(f[0])) mine[f[0]] = input(f[0]).value; });
+    store()[lesson.id] = { step: step, reached: reached, heard: heard, line: line, at: at, queue: queue.slice(), missed: missed.slice(), turn: turn, said: said.slice(), mine: mine };
+    TL.save();
+  }
+  // Lấy lại chỗ đang học. Giảng viên có thể đã sửa bài nên số nào vượt quá bài hiện tại thì học lại từ đầu
+  function resume() {
+    var s = store()[lesson.id];
+    if (!s || !steps[s.step] || s.line > lines.length || s.turn >= guide.turns.length ||
+      s.queue.some(function (k) { return !guide.recall[k]; })) return false;
+    reached = s.reached; heard = s.heard; line = s.line; at = s.at;
+    queue = s.queue.slice(); missed = s.missed.slice(); turn = s.turn; said = s.said.slice();
+    guide.fields.forEach(function (f) { if (s.mine[f[0]]) input(f[0]).value = s.mine[f[0]]; });
+    step = s.step;
+    return true;
+  }
   function plain(s) { return s.toLowerCase().replace(/’/g, "'").replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim(); }
 
   // Ô phản hồi xanh / đỏ dùng chung cho các bước
@@ -48,7 +69,8 @@
     });
     document.querySelectorAll('[data-step]').forEach(function (s) { s.hidden = Number(s.dataset.step) !== n; });
     [drawFirst, drawTalk, drawPatterns, drawRecall, drawTurn][n]();
-    if (keepFocus) return;
+    if (keepFocus) return; // vừa mở trang: chưa học thêm gì nên chưa cần lưu
+    keep();
     focusTitle(document.querySelector('[data-step="' + n + '"]'));
     window.scrollTo(0, 0);
   }
@@ -118,6 +140,7 @@
   function readNow() {
     quiet();
     heard = true;
+    keep();
     drawTalk();
     focusTitle($('g-read'));
     window.scrollTo(0, 0);
@@ -190,6 +213,7 @@
     if (word()) at++;
     if (!word()) { line++; at = 0; }
     wrong = [];
+    keep();
     drawTalk();
     // Nút vừa bấm đã bị vẽ lại: đưa con trỏ tới việc kế tiếp để dùng bàn phím liền mạch
     var to = line >= lines.length ? $('g-talk-next') : word() ? $('g-means').firstElementChild : $('g-line-btn');
@@ -303,6 +327,7 @@
     if (result === 'bad') queue.push(k);
     result = ''; picked = [];
     $('g-typed').value = '';
+    keep();
     drawRecall();
     if (!queue.length) $('g-recall-done').querySelector('button').focus();
     else if (guide.recall[queue[0]].tiles) $('g-in').firstElementChild.focus();
@@ -364,7 +389,8 @@
     $('g-said').value = '';
     show('g-hint-text', false);
     drawTurn();
-    if (turn < guide.turns.length) { $('g-said').focus(); return; }
+    if (turn < guide.turns.length) { keep(); $('g-said').focus(); return; }
+    delete store()[lesson.id]; // học xong, onFinish bên dưới sẽ lưu
     $('g-finish-title').textContent = guide.done;
     TL.fillList($('g-result'), said.map(function (s) { var p = document.createElement('p'); p.textContent = s; return p; }));
     $('g-say-all').dataset.say = said.join(' ');
@@ -447,6 +473,8 @@
     $('g-talk-next').textContent = steps[2] ? 'Lấy mẫu câu để dùng' : 'Cất bài đi và thử nhớ lại';
     restart();
     if (first) bind();
-    open(steps.indexOf(true), true);
+    if (!resume()) { open(steps.indexOf(true), true); return; }
+    open(step, true);
+    TL.toast('Học tiếp từ chỗ bạn đang dở', 'ok');
   };
 })();

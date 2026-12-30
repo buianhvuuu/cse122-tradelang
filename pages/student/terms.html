@@ -74,11 +74,13 @@
 
       <!-- Trạng thái 4: Thành công -->
       <section class="card" data-state="success" hidden aria-label="Danh sách thuật ngữ">
-        <form class="filters" id="filters" role="search">
+        <form class="filters filters-fold" id="filters" role="search">
           <div class="field">
             <label for="q">Tìm thuật ngữ</label>
             <input id="q" name="q" type="search" placeholder="Ví dụ: invoice">
           </div>
+          <!-- Chỉ hiện trên điện thoại: mở, gập các ô lọc bên dưới -->
+          <button type="button" class="btn filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filters">Lọc</button>
           <div class="field">
             <label for="tp">Chủ đề</label>
             <select id="tp" name="topic"></select>
