@@ -771,11 +771,11 @@
         {
           "id": "q1",
           "kind": "mcq",
-          "text": "Chọn câu trả lời lịch sự nhất khi nhận được lời chào \"Good morning.\"",
+          "text": "Khách hỏi: \"How much is it per unit?\" Chọn câu trả lời đúng ý khách.",
           "options": [
-            "Good morning. How can I help you?",
-            "I do not know your name.",
-            "The invoice is on the table."
+            "It is $12 per unit.",
+            "We open at nine o'clock every day.",
+            "I would like to buy 500 units."
           ],
           "answer": 0,
           "points": 2
@@ -862,11 +862,11 @@
         {
           "id": "q1",
           "kind": "mcq",
-          "text": "Chọn câu trả lời lịch sự nhất khi nhận được lời chào \"Good morning.\"",
+          "text": "Khách hỏi: \"Can you give us a better price?\" Chọn câu trả lời đúng ý khách.",
           "options": [
-            "Good morning. How can I help you?",
-            "I do not know your name.",
-            "The invoice is on the table."
+            "Yes, if you order 1,000 units.",
+            "The contract has ten pages.",
+            "Nice to meet you, too."
           ],
           "answer": 0,
           "points": 2
@@ -953,11 +953,11 @@
         {
           "id": "q1",
           "kind": "mcq",
-          "text": "Chọn câu trả lời lịch sự nhất khi nhận được lời chào \"Good morning.\"",
+          "text": "Khách hỏi: \"When should we pay the deposit?\" Chọn câu trả lời đúng ý khách.",
           "options": [
-            "Good morning. How can I help you?",
-            "I do not know your name.",
-            "The invoice is on the table."
+            "Within seven days of signing.",
+            "By bank transfer, please.",
+            "Yes, we received the goods yesterday."
           ],
           "answer": 0,
           "points": 2

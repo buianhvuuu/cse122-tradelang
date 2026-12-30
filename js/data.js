@@ -287,6 +287,10 @@
     db.assignments.forEach(function (a) {
       a.questions.forEach(function (q) {
         var t = q.kind === 'fill' && FILLS[a.id] && db.terms.filter(function (x) { return x.id === q.term; })[0];
+        // Bản cũ: câu trắc nghiệm của 4 đề Hội thoại giống hệt nhau. Đáp án đúng vẫn ở vị trí đầu nên điểm bài đã nộp không đổi
+        if (TALKS[a.id] && q.kind === 'mcq' && q.text === TALKS['a-greet-dialog'][0] && q.options.join() === TALKS['a-greet-dialog'][1].join()) {
+          q.text = TALKS[a.id][0]; q.options = TALKS[a.id][1].slice();
+        }
         if (t && (q.text === fillText(t.ex.replace(new RegExp(t.en, 'i'), '___')) || (q.text === fillText(FILLS[a.id]) && q.answer === t.en))) q.text = sampleFill(a.id);
       });
     });
@@ -302,6 +306,17 @@
     'a-nego-dialog': 'The ___ has ten pages, and every page needs a signature.',
     'a-pay-vocab': 'You can make the ___ in cash or by card.',
     'a-pay-dialog': 'If you are late with your ___, the bank will take a fee.'
+  };
+  // Câu trắc nghiệm của 4 đề Hội thoại, mỗi đề hỏi đúng việc của chủ đề đó. Đáp án đúng đứng đầu, lúc hiện ra web tự xáo thứ tự
+  var TALKS = {
+    'a-greet-dialog': ['Chọn câu trả lời lịch sự nhất khi nhận được lời chào "Good morning."',
+      ['Good morning. How can I help you?', 'I do not know your name.', 'The invoice is on the table.']],
+    'a-quote-dialog': ['Khách hỏi: "How much is it per unit?" Chọn câu trả lời đúng ý khách.',
+      ['It is $12 per unit.', "We open at nine o'clock every day.", 'I would like to buy 500 units.']],
+    'a-nego-dialog': ['Khách hỏi: "Can you give us a better price?" Chọn câu trả lời đúng ý khách.',
+      ['Yes, if you order 1,000 units.', 'The contract has ten pages.', 'Nice to meet you, too.']],
+    'a-pay-dialog': ['Khách hỏi: "When should we pay the deposit?" Chọn câu trả lời đúng ý khách.',
+      ['Within seven days of signing.', 'By bank transfer, please.', 'Yes, we received the goods yesterday.']]
   };
   // Web chỉ so với MỘT đáp án, mà vài câu trên điền từ khác vẫn đúng nghĩa (contract / agreement,
   // price list / catalogue). Những câu đó cho sẵn mấy chữ đầu để chỉ còn một cách điền.
@@ -502,8 +517,7 @@
         ];
       } else {
         a.questions = [
-          { id: 'q1', kind: 'mcq', text: 'Chọn câu trả lời lịch sự nhất khi nhận được lời chào "Good morning."',
-            options: ['Good morning. How can I help you?', 'I do not know your name.', 'The invoice is on the table.'], answer: 0, points: 2 },
+          { id: 'q1', kind: 'mcq', text: TALKS[a.id][0], options: TALKS[a.id][1].slice(), answer: 0, points: 2 },
           { id: 'q2', kind: 'fill', text: sampleFill(a.id), answer: t2.en, points: 3, term: t2.id },
           { id: 'q3', kind: 'manual', text: 'Viết 2 câu trả lời của người mua trong chủ đề "' + a.title.split(' – ')[0] + '".', hint: 'Giảng viên chấm tay câu này.', points: 5 }
         ];
