@@ -219,9 +219,16 @@
 
     // Trang mở ra ở trạng thái Đang tải (viết sẵn trong HTML). Mock API trả lời xong mới gọi show().
     // Bình thường nó trả lời ngay nên không thấy khung chờ; thêm ?slow=1 để xem.
+    // Trang Khách không dùng bài tập, bài nộp nên không chờ máy chủ.
     function open() {
-      return TL.api.load().then(show, function () { TL.showState('error'); });
+      if (area === 'guest' && TL.api.online && !TL.query('fail')) { show(); return null; }
+      return TL.api.load().then(fresh, function (e) {
+        if (!e.cached) { TL.showState('error'); return; }
+        fresh();
+        TL.toast('Không kết nối được máy chủ. Bạn đang xem bản lưu trong máy, bài tập và điểm có thể chưa mới.', 'bad');
+      });
     }
+    function fresh() { TL.sync(); drawBadges(); show(); }
     function show() {
       var forced = TL.forcedState();
       if (forced === 'loading') { TL.showState('loading'); return; } // giữ màn đang tải để xem
