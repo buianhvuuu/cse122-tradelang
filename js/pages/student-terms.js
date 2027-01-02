@@ -21,6 +21,7 @@
   }
 
   function sortTerms(list) {
+    if (state.sort === 'za') return list.slice().sort(function (a, b) { return b.en.localeCompare(a.en); });
     if (state.sort === 'az') return list.slice().sort(function (a, b) { return a.en.localeCompare(b.en); });
     if (state.sort === 'level') return list.slice().sort(function (a, b) { return a.level - b.level; });
     return list;
