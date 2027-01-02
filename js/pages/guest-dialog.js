@@ -16,6 +16,7 @@
         if (buyer) li.classList.add('me');
         return li;
       });
+      document.getElementById('dlg-count').textContent = 'Xem thử ' + rows.length + ' trên ' + d.turns.length + ' câu';
       TL.fillList(document.getElementById('chat'), rows);
     }
   });
