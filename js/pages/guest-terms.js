@@ -7,7 +7,7 @@
     isEmpty: function () { return samples().length === 0; },
     render: function () {
       var cards = samples().map(function (t) {
-        var card = TL.fromTemplate('tpl-term', { en: t.en, ipa: TL.ipa(t.en), vi: t.vi, ex: t.ex });
+        var card = TL.fromTemplate('tpl-term', { en: t.en, ipa: TL.ipa(t.en), vi: t.vi, ex: t.ex,pos:t.pos });
         card.querySelector('[data-say]').dataset.say = t.en;
         return card;
       });
