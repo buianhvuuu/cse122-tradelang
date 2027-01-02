@@ -35,6 +35,24 @@ Danh sách: `users`, `topics`, `terms`, `lessons`, `dialogs`, `assignments`, `su
 ## Thử tình huống mạng
 Thêm vào địa chỉ trang: `?slow=1` (chờ 1 giây), `?fail=load` (không tải được), `?fail=save` (không lưu được).
 
+## mockapi.io
+Bài tập (`assignments`) và bài nộp (`submissions`) nằm trên [mockapi.io](https://mockapi.io), mọi máy thấy chung. Gói miễn phí chỉ có 1 dự án và 2 bảng nên các danh sách khác vẫn nằm trong `localStorage`.
+
+Cài đặt: tạo một dự án, thêm hai bảng `assignments` và `submissions`, mỗi bảng chỉ giữ trường `id`, để 0 dòng dữ liệu. Rồi dán địa chỉ dự án vào biến `SERVER` ở đầu `js/api.js`. `SERVER` để trống thì cả web chạy bằng `localStorage` như cũ.
+
+- **Dữ liệu mẫu không đẩy lên.** Chỉ bài mới và bài vừa sửa được gửi, vì riêng bài nộp mẫu đã có hơn 600 dòng.
+- **Mở trang:** `TL.api.load()` gọi `GET` hai bảng, ghi phần mới vào `localStorage`, rồi `js/page.js` gọi `TL.sync()` trước khi vẽ. Trang Khách không dùng hai bảng này nên không chờ.
+- **Lưu:** máy chủ nhận xong mới ghi vào `localStorage` và báo đã lưu. Mất mạng, máy chủ báo lỗi hoặc quá 10 giây không trả lời đều là chưa lưu.
+- **Mất mạng lúc mở trang:** vẫn xem được bản lưu trong máy, có thông báo là dữ liệu có thể chưa mới.
+- **Mã:** mockapi.io tự đặt `id` cho từng dòng, nên mã của web nằm ở trường `key`.
+- **Xóa:** ghi `deleted: true`, không xóa dòng, để máy khác biết mà bỏ bài đó đi.
+- **Tên sinh viên không gửi lên**, chỉ gửi mã, vì ai có địa chỉ cũng đọc được.
+
+Muốn làm lại từ đầu: xóa hết dòng của hai bảng trên mockapi.io, rồi mỗi máy bấm "Đặt lại dữ liệu mẫu" ở trang Đăng nhập. Chỉ bấm nút đó thì bài đã gửi lên sẽ tải về lại.
+
 ## Giới hạn
-- "Máy chủ" nằm trong trình duyệt, nên mỗi máy có một bộ dữ liệu riêng, và ai mở DevTools vẫn sửa được.
-- Đổi sang máy chủ thật: chỉ sửa `js/api.js` là chưa đủ, vì `peek()` đọc đồng bộ còn `fetch` thì không. Cách làm: giữ `localStorage` làm bộ đệm; `load()` tải dữ liệu về ghi vào bộ đệm, rồi `js/page.js` gọi `TL.load()` đọc lại trước khi vẽ trang; `send()` dùng `fetch`, lỗi nào cũng phải có `status` khác 0 (kể cả mất mạng), nếu không `TL.save()` coi là đã lưu. Đăng nhập và chấm điểm khi đó phải chuyển lên máy chủ.
+- mockapi.io không có đăng nhập: ai có địa chỉ cũng đọc và sửa được hai bảng. Chỉ dùng cho dữ liệu mẫu.
+- Tài khoản, lớp, tiến độ học vẫn riêng từng máy. Bài của tài khoản chỉ có ở máy khác thì không hiện.
+- Hai người cùng sửa một bài ở hai máy thì lấy bản lưu sau.
+- Đổi đáp án của đề đã có nhiều bài nộp thì điểm các bài đó tính lại và được gửi lên từng dòng, nên chậm hơn và tốn nhiều dòng.
+- Đăng nhập và chấm điểm vẫn chạy trong trình duyệt. Làm thật thì phải chuyển lên máy chủ.
