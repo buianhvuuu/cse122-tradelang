@@ -20,10 +20,12 @@
   var params = new URLSearchParams(location.search);
   var WAIT = params.get('slow') ? 1000 : 0; // không bắt người dùng chờ giả khi không cần
   var FAIL = params.get('fail');
-  var SERVER = ''; // địa chỉ dự án trên mockapi.io, ví dụ https://abc123.mockapi.io (không có dấu / ở cuối)
+  var SERVER = 'https://6b39011df0e52c20ad38c602.mockapi.io'; // địa chỉ dự án trên mockapi.io, không có dấu / ở cuối. Để trống: chạy không cần mạng
   var SHARED = ['assignments', 'submissions']; // gói miễn phí chỉ có 2 bảng
   var TIMEOUT = 10000; // máy chủ không trả lời sau 10 giây thì coi là lỗi
   var AT_ONCE = 4;     // số lệnh gửi cùng lúc
+  var MAX_ROWS = 100;  // gói miễn phí: mỗi bảng tối đa 100 dòng
+  var REST = 5000, RETRY = 3; // gọi dồn quá thì mockapi.io trả 429: nghỉ 5 giây rồi gửi lại, tối đa 3 lần
 
   // ---------- Trả lời chậm, trả lời lỗi ----------
   function reply(value, error) {
@@ -99,7 +101,7 @@
 
   // ---------- Máy chủ mockapi.io ----------
   // Lỗi nào cũng có status khác 0, kể cả mất mạng, để TL.save() không coi là đã lưu.
-  function http(method, path, body) {
+  function http(method, path, body, tries) {
     var stop = new AbortController(), timer = setTimeout(function () { stop.abort(); }, TIMEOUT);
     var opt = { method: method, signal: stop.signal, cache: 'no-store' };
     if (body) { opt.headers = { 'Content-Type': 'application/json' }; opt.body = JSON.stringify(body); }
@@ -108,6 +110,9 @@
       return res.json();
     }).then(function (data) { clearTimeout(timer); return data; }, function (e) {
       clearTimeout(timer);
+      if (e.status === 429 && (tries || 0) < RETRY) {
+        return new Promise(function (go) { setTimeout(go, REST); }).then(function () { return http(method, path, body, (tries || 0) + 1); });
+      }
       throw e.status ? e : apiError(503, 'Không kết nối được máy chủ');
     });
   }
@@ -171,6 +176,11 @@
     calls = calls.filter(function (c) { return !(c.method === 'DELETE' && table(c) === 'submissions' && gone[owner[key(c)]]); });
     var names = SHARED.filter(function (n) { return calls.some(function (c) { return table(c) === n; }); });
     return Promise.all(names.map(rows)).then(function (maps) {
+      // Không đủ chỗ thì từ chối ngay từ đầu, không để lưu được một nửa
+      names.forEach(function (n, k) {
+        var more = calls.filter(function (c) { return table(c) === n && !maps[k][key(c)]; }).length;
+        if (more && Object.keys(maps[k]).length + more > MAX_ROWS) throw apiError(507, 'Bảng ' + n + ' trên mockapi.io đã đầy');
+      });
       var i = 0;
       function next() {
         if (i >= calls.length) return null;
