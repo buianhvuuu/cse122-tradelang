@@ -102,7 +102,7 @@
     $('deal-line').after($('deal-opts'));
     tomSays(t);
     showOrder();
-    $('deal-step').textContent = 'Câu ' + (turn + 1) + ' trên ' + TURNS.length;
+    $('deal-step').textContent = 'Câu ' + (turn + 1) + ' trên ' + TURNS.length+' còn '+(TURNS.length-turn-1)+'câu nữa';
     $('deal-react').hidden = true;
     TL.fillList($('deal-opts'), t.answers.map(function (a) {
       var b = document.createElement('button');
