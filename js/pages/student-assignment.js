@@ -143,6 +143,7 @@
       });
     } else if (el.dataset.q) {
       answers[el.dataset.q] = el.value;
+      if (el.tagName === 'TEXTAREA') el.closest('.field').querySelector('[data-words]').textContent = el.value.trim().split(/\s+/).filter(Boolean).length + ' từ';
     }
     document.getElementById('answered').textContent = answered();
     clearTimeout(timer);
