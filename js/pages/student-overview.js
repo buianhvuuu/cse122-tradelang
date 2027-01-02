@@ -123,6 +123,7 @@
         return todoRow(a.title, 'Hạn nộp ' + TL.fmtDate(a.due) + ', ' + left, w, a.href);
       });
       if (due) items.unshift(todoRow('Ôn ' + due + ' flashcard', 'Các từ đến hạn ôn hôm nay', ['Đến hạn', 'warn'], 'flashcards.html'));
+      document.getElementById('h-todo').textContent = 'Cần làm (' + work.length + ' bài tập)';
       TL.fillList(document.getElementById('todo-list'), items);
       document.getElementById('no-class').hidden = !!TL.classOf(user.id);
       document.getElementById('todo-empty').hidden = items.length > 0 || !TL.classOf(user.id);
