@@ -42,7 +42,15 @@
   // Các trang sửa thẳng TL.db rồi gọi TL.save(). Hàm này so với lần lưu trước, chỉ gửi những gì đã đổi.
   // Trả về Promise<true|false>: false là máy chủ không nhận, thay đổi vẫn còn trong TL.db và được gửi lại ở lần lưu sau.
   // Biểu mẫu thì dùng TL.commit() trong js/page.js, có khóa nút lúc chờ và báo lỗi.
-  TL.save = function () {
+  // Đang chờ mockapi.io trả lời mà lưu tiếp thì lượt sau xếp hàng, không gửi trùng lượt trước.
+  var line = null; // lượt lưu đang chờ mạng
+  function track(p) {
+    line = p;
+    p.then(function () { if (line === p) line = null; });
+    return p;
+  }
+  TL.save = function () { return line ? track(line.then(saveNow)) : saveNow(); };
+  function saveNow() {
     var calls;
     try {
       pull(TL.api.peek()); // tab khác vừa ghi thì gộp vào trước, không ghi đè mất
@@ -54,12 +62,15 @@
     if (!calls.length) return Promise.resolve(true);
     var sent = TL.api.send(calls);
     lastRaw = TL.api.peek();
-    return sent.then(function () { return true; }, function (e) {
+    var done = sent.then(function () { TL.sync(); return true; }, function (e) {
       if (e.status) return false;
       TL.persist = false; // đầy bộ nhớ
       return true;
     });
-  };
+    return sent.remote ? track(done) : done;
+  }
+  // Gộp bản vừa ghi trong localStorage vào TL.db. Sửa tại chỗ nên biến ở các trang vẫn trỏ đúng
+  TL.sync = function () { try { pull(TL.api.peek()); } catch (e) { /* trình duyệt chặn bộ nhớ */ } };
   // Bỏ các thay đổi chưa lưu được, đưa TL.db về đúng bản lưu gần nhất (sửa tại chỗ để biến ở các trang vẫn trỏ đúng)
   TL.undo = function () {
     if (!lastRaw) return;

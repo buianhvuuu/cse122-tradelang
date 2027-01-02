@@ -54,7 +54,7 @@
       login(u.email, u.pass);
     });
     document.getElementById('reset').addEventListener('click', function () {
-      TL.confirm({ title: 'Đặt lại dữ liệu mẫu?', message: 'Mọi thay đổi bạn đã làm trên trình duyệt này (tài khoản, bài tập, điểm...) sẽ bị xóa.', ok: 'Đặt lại', danger: true }).then(function (yes) {
+      TL.confirm({ title: 'Đặt lại dữ liệu mẫu?', message: 'Mọi thay đổi bạn đã làm trên trình duyệt này (tài khoản, bài tập, điểm...) sẽ bị xóa.' + (TL.api.online ? ' Bài tập và bài nộp đã gửi lên máy chủ vẫn còn.' : ''), ok: 'Đặt lại', danger: true }).then(function (yes) {
         if (yes) { TL.reset(); TL.toast('Đã đặt lại dữ liệu mẫu', 'ok'); }
       });
     });

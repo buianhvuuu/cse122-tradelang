@@ -87,7 +87,7 @@
   }
 
   TL.page({
-    isEmpty: function (u) { return !found(u); },
+    isEmpty: function (u) { a = TL.assignment(TL.query('id')); return !found(u); }, // tìm lại: đề mới có thể vừa tải về
     render: function (u) {
       user = u; p = TL.progress(user.id);
       document.title = a.title + ' · TradeLang';
