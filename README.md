@@ -55,7 +55,7 @@ Mỗi vai trò đăng nhập có trang Hướng dẫn sử dụng riêng. Tìm n
 ## Công nghệ và giới hạn
 - HTML, CSS, JavaScript thuần; không framework, không bước build. Phông Archivo để sẵn trong repo.
 - Dữ liệu đi qua một mock API (`js/api.js`): bài tập và bài nộp lưu chung trên mockapi.io, các dữ liệu khác lưu trong `localStorage`. Xem [docs/api.md](docs/api.md).
-- **Chưa có server thật:** mỗi trình duyệt có dữ liệu riêng, mã lớp chỉ dùng được trong cùng trình duyệt, ai mở DevTools vẫn xem và sửa được điểm. Mật khẩu lưu dạng chữ thường vì đây là bản demo, không dùng cho hệ thống thật.
+- **Trừ bài tập và bài nộp, mỗi trình duyệt có dữ liệu riêng:** mã lớp chỉ dùng được trong cùng trình duyệt, ai mở DevTools vẫn xem và sửa được điểm. Mật khẩu lưu dạng chữ thường vì đây là bản demo, không dùng cho hệ thống thật.
 - Số liệu lớp học trên màn hình là dữ liệu mẫu.
 
 ## Cấu trúc thư mục
