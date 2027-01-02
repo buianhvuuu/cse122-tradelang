@@ -44,6 +44,8 @@ Cài đặt: tạo một dự án, thêm hai bảng `assignments` và `submissio
 - **Mở trang:** `TL.api.load()` gọi `GET` hai bảng, ghi phần mới vào `localStorage`, rồi `js/page.js` gọi `TL.sync()` trước khi vẽ. Trang Khách không dùng hai bảng này nên không chờ.
 - **Lưu:** máy chủ nhận xong mới ghi vào `localStorage` và báo đã lưu. Mất mạng, máy chủ báo lỗi hoặc quá 10 giây không trả lời đều là chưa lưu.
 - **Mất mạng lúc mở trang:** vẫn xem được bản lưu trong máy, có thông báo là dữ liệu có thể chưa mới.
+- **Bảng đầy:** mỗi bảng tối đa 100 dòng (đã thử ngày 2/1/2027). Không đủ chỗ cho cả lượt lưu thì báo chưa lưu, không lưu một nửa.
+- **Gọi dồn:** quá khoảng 100 lượt trong vài chục giây thì mockapi.io trả lỗi 429. Web nghỉ 5 giây rồi gửi lại, tối đa 3 lần.
 - **Mã:** mockapi.io tự đặt `id` cho từng dòng, nên mã của web nằm ở trường `key`.
 - **Xóa:** ghi `deleted: true`, không xóa dòng, để máy khác biết mà bỏ bài đó đi.
 - **Tên sinh viên không gửi lên**, chỉ gửi mã, vì ai có địa chỉ cũng đọc được.
@@ -54,5 +56,5 @@ Muốn làm lại từ đầu: xóa hết dòng của hai bảng trên mockapi.i
 - mockapi.io không có đăng nhập: ai có địa chỉ cũng đọc và sửa được hai bảng. Chỉ dùng cho dữ liệu mẫu.
 - Tài khoản, lớp, tiến độ học vẫn riêng từng máy. Bài của tài khoản chỉ có ở máy khác thì không hiện.
 - Hai người cùng sửa một bài ở hai máy thì lấy bản lưu sau.
-- Đổi đáp án của đề đã có nhiều bài nộp thì điểm các bài đó tính lại và được gửi lên từng dòng, nên chậm hơn và tốn nhiều dòng.
+- Đổi đáp án của đề đã có nhiều bài nộp thì điểm các bài đó tính lại và được gửi lên từng dòng, nên chậm hơn. Đề có gần 100 bài nộp thì bảng đầy và không lưu được.
 - Đăng nhập và chấm điểm vẫn chạy trong trình duyệt. Làm thật thì phải chuyển lên máy chủ.
